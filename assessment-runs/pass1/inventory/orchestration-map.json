@@ -1,0 +1,170 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass1",
+  "generated_at": "2026-12-07T04:56:12Z",
+  "generator": "estate-assess@0.1.0",
+  "provisional": true,
+  "jobs": [
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20calendar%20close%20verification",
+      "scheduler": "SQL Server Agent",
+      "runs": [],
+      "proposed_target": "undecided",
+      "schedule": "Calendar close month end; freq_type=32; UTC",
+      "trigger": "time",
+      "calendar_sensitive": true,
+      "sla": null,
+      "notes": "Production fixture job metadata; msdb history is header-only with incomplete coverage. Invocation targets not exported."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20control%20history%20purge",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Weekly Sunday 0500; active_start_time=50000, freq_interval=1, freq_recurrence_factor=1, freq_subday_type=1, freq_type=8",
+      "trigger": "time",
+      "runs": [],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20customer%20master%20sync",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Nightly 0015; active_start_time=1500, freq_interval=1, freq_subday_type=1, freq_type=4",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_customer_sync"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20daily%20etl",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Nightly 0130; active_start_time=13000, freq_interval=1, freq_subday_type=1, freq_type=4",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_daily_etl"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20etl%20health%20check",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Every 30 Minutes; active_start_time=0, freq_interval=1, freq_subday_interval=30, freq_subday_type=4, freq_type=4",
+      "trigger": "time",
+      "runs": [],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20file%20ingestion",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Every 15 Minutes; active_start_time=0, freq_interval=1, freq_subday_interval=15, freq_subday_type=4, freq_type=4",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_file_ingestion"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20finance%20close",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Monthly Day1 0500; active_start_time=50000, freq_interval=1, freq_recurrence_factor=1, freq_subday_type=1, freq_type=16",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_finance_close"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": true,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20hourly%20incremental",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Hourly 0500-2300; active_start_time=50000, freq_interval=1, freq_subday_interval=1, freq_subday_type=8, freq_type=4",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_hourly_incremental"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20intraday%20inventory%20refresh",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Every 20 Minutes 0500-2200; active_start_time=50000, freq_interval=1, freq_subday_interval=20, freq_subday_type=4, freq_type=4",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_intraday_inventory"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20month%20end",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Nightly 0400 Calendar Gated; active_start_time=40000, freq_interval=1, freq_subday_type=1, freq_type=4",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_month_end"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": true,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20reject%20reprocessing",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Every 4 Hours 0010; active_start_time=1000, freq_interval=1, freq_subday_interval=4, freq_subday_type=8, freq_type=4",
+      "trigger": "time",
+      "runs": [],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20weekly%20maintenance",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Weekly Saturday 2200; active_start_time=220000, freq_interval=64, freq_recurrence_factor=1, freq_subday_type=1, freq_type=8",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_weekly_maintenance"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    },
+    {
+      "asset": "agent-wwi:etl_job:wwi%20-%20weekly%20reference%20refresh",
+      "scheduler": "SQL Server Agent",
+      "schedule": "WWI - Weekly Sunday 0300; active_start_time=30000, freq_interval=1, freq_recurrence_factor=1, freq_subday_type=1, freq_type=8",
+      "trigger": "time",
+      "runs": [
+        "ssis-wwi-custom:package:wwi_orchestration.master_weekly_reference_load"
+      ],
+      "proposed_target": "undecided",
+      "calendar_sensitive": false,
+      "sla": null,
+      "notes": "Static job only; scheduler history, timezone and runtime outcome unknown. Not in the complete WWI-prefix deployed Agent list on this fixture; retained as a static candidate."
+    }
+  ]
+}

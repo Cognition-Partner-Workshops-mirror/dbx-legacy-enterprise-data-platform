@@ -1,0 +1,10 @@
+# Working conventions
+Purpose: make outputs deterministic, portable and reviewable.
+Owner: assessment operator. Update format: UTC and append a decision reference for material changes.
+
+UTF-8; UTC ISO 8601 timestamps; stable system IDs from estate.yaml. Sort records by stable IDs and input path; distinguish unknown (null or explicit unknown status per schema) from false, empty and zero. Use schema version 0.1, run e1-wwi-pass1, ISO date-time and generator estate-assess@0.1.0 for published inventory.
+
+The published contracts in inventory/ are assets.json, lineage.json, target-map.json, work-packages.json, verification-spec.json, orchestration-map.json and open-questions.json. common.schema.json is shared schema support, not a published document. _state/ and _staging/ are reserved. Do not use example-*.json names.
+Keep portable evidence under the run root, with relative path and #Lx-Ly where appropriate, or refer to immutable Git source revision and path at intake. Before publishing inventory, stage permitted sanitized evidence where the applicable unit requires local file references. Do not stage raw PBIX, credentials, row data, host literals or unsanitized definitions. Gate probes record safe facts and non-secret reproduction paths.
+
+Breadth supplement: case-fold canonical names and percent-encode non-identifier bytes in the name segment (literal spaces become %20). Preserve source spelling in the display name. JSONL line anchors refer to normalized metadata records that contain the pinned source path/span or metadata row key. The required nonprod boolean means non-prod deployment/visibility verified; false for export-only or unmatched source declarations means not observed, not absent. Production unknown remains null.

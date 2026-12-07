@@ -1,0 +1,50 @@
+{
+  "deep": [
+    "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+    "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+  ],
+  "handcheck": {
+    "sql-wwi-dw:view:report.vw_dailysalestrend": {
+      "found": 3,
+      "expected": 3,
+      "emitted": 3,
+      "missing": [],
+      "extras": []
+    },
+    "sql-wwi-staging:view:stg.vw_orderlinereadyforfact": {
+      "found": 3,
+      "expected": 3,
+      "emitted": 3,
+      "missing": [],
+      "extras": []
+    }
+  },
+  "unresolved_edges": 6214,
+  "edges": 9038,
+  "ordered_assets": 827,
+  "full_packages": 133,
+  "cyclic_components": 82,
+  "waves": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "dispositions": {
+    "Undecided": 565,
+    "Repoint": 3,
+    "Migrate": 810,
+    "Refactor": 17
+  },
+  "method": "Dependency directions translated from supported edges; missing and inferred edges do not create readiness."
+}

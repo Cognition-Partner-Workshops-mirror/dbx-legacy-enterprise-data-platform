@@ -1,0 +1,2 @@
+job_name,job_id,enabled,schedule_name,freq_type,freq_interval,freq_subday_type,freq_subday_interval,freq_relative_interval,freq_recurrence_factor,active_start_date,active_start_time,source_timezone
+WWI - Calendar Close Verification,6DD21C1A-6870-466B-BB85-C4B04DD33C9A,1,Calendar close month end,32,8,1,0,16,1,20261207,230000,UTC

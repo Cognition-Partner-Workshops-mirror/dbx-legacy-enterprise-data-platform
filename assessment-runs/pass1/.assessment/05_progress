@@ -1,0 +1,35 @@
+# Progress ledger
+Purpose: append accountable phase transitions including failures, wait boundaries and spend.
+Owner: assessment operator. Update format: phase/unit ID, state, start/end UTC, inputs, outputs, ACU meter and exceptions.
+
+Customer bootstrap (outside assessment and ACU phase accounting): 2026-12-07T04:22:45Z–04:26:07Z UTC initial attempt; resumed 2026-12-07T04:26:44Z and completed 2026-12-07T04:26:44Z UTC. See 07_runbook.
+Run allowance 60 ACUs; Gate 1 soft share 3 ACUs including setup. No authorized usage API in this execution, so actual phase counters are unknown (not zero); org enforcement independent/unverified. No child consumption. The two-week clock is not started.
+2026-12-07T04:27:00Z | setup | running | .assessment/00_context input revisions | ACU start: unknown
+2026-12-07T04:28:05Z | setup | done | estate.yaml, .assessment/00_context–07_runbook, inventory/_state/run.json | ACU end: unknown | no approved mirror; sample count unknown
+2026-12-07T04:28:05Z | gate1 | running | assess-access-verify; estate.yaml and .assessment/00_context, 01_target_profile | ACU start: unknown
+2026-12-07T04:31:56Z | gate1:access attempt 1 | failed; waiting for technical owner, no gate release | active probe/write interval 00:03:51 | reports/gate1-access.md and reports/gate1-access-matrix.csv SHA-256 c2915674b89fa00ec25201de1e6b45867c8eef2d0bcaa0a02983cafc54214793 | ACU end: unknown | blockers: dbx-principal, dbx-constant, pbi-model
+2026-12-07T04:31:56Z | gate wait starts; no discover or downstream dispatch. Report and push are Gate 1 closeout, not approval.
+2026-12-07T04:34:15Z | gate1:access attempt 2 | running after parent-session owner reply (owner-supplied timestamp 04:47Z differs from execution host clock) | no ACU meter
+2026-12-07T04:35:20Z | gate1:access attempt 2 | done; Gate 1 released | .assessment/gate1-approval.md; current matrix SHA-256 46de96ca787a41ecc14938a80ef504bdeb984fa603afc62175ec3d1000c8e05e | 00:01:05 host-clock follow-up; prior host-clock wait 00:02:19; ACUs unknown
+2026-12-07T04:35:20Z | discover | running | assess-discover; Gate 1 approval, pinned scope and revisions | ACU start unknown
+2026-12-07T04:38:46Z | discover | done with accounted gaps | exports/discovery/manifest.json + git-omissions.jsonl | elapsed 00:03:26; ACU end unknown; data and live runtime omitted
+2026-12-07T04:38:46Z | analyze_breadth | running | assess-inventory and assess-lineage; discovery manifest and normalized SQL/git exports | ACU start unknown
+2026-12-07T04:42:25Z | analyze_breadth | done with accounted gaps; inventory-complete notify-only checkpoint | canonical inventory, static lineage and orchestration, unresolved fragment register and provisional scores | elapsed 00:03:39; ACU end unknown
+2026-12-07T04:41:28Z | plan:prod-pack-preparation | running | assess-prod-pack contract and DBA draft SQL; overlaps breadth closeout | ACU start unknown
+2026-12-07T04:42:05Z | plan:prod-pack-preparation | done | exports/prod-pack/ drafts only; no request, no execution | ACU end unknown
+2026-12-07T04:42:05Z | plan:sample-picks-and-gate2 | running | assess-sample-verify shortlist, provisional target mapping and proposal; no sample conversion | ACU start unknown
+2026-12-07T04:44:43Z | plan:sample-picks-and-gate2 | done; waiting for exact plan signoff | reports/gate2-plan.md and seven validator-checked provisional inventory documents | elapsed 00:02:38; ACU end unknown
+2026-12-07T04:44:43Z | Gate 2 wait starts; no production metadata request, dispatch, sandbox writes or two-week clock
+2026-12-07T04:46:49Z | Gate 2 released on host | approved exact revision 66318ec by DE and technical owner; owner timestamp 2026-12-07T05:02Z starts clock | host wait 00:02:06; owner-reported cumulative ~6 ACUs
+2026-12-07T04:46:49Z | prod-pack:request | running | assess-prod-pack; scope update, DBA instructions and local dry run | ACU start ~6, owner estimate
+2026-12-07T04:49:00Z | prod-pack:request | collection handoff ready; stop after push and parent-session request | exports/prod-pack/README.md and local dry-run evidence | host work interval 00:02:11; phase consumption unmetered; no samples
+2026-12-07T04:52:49Z | prod-pack:intake | running after owner delivery | owner-reported cumulative ~10 ACUs; host wait since request-ready 00:03:49
+2026-12-07T04:54:12Z | prod-pack:intake + canonical reconciliation | done with scoped gaps | 28 data files, 9 missing declarations, 830 confirmed fixture IDs; short/synthetic telemetry separated | ACU end unknown
+2026-12-07T04:54:12Z | depth and disposition | running | pack, breadth and pinned definitions; no usable observed ranking | ACU start unknown
+2026-12-07T04:54:42Z | sample checks | running against approved draft packages, overlaps depth and wave finalization | ACU start unknown
+2026-12-07T04:54:59Z | sample checks | SQL execution done | 4 successful target queries, 2 source key guards and 2 synthetic cross-engine aggregate checks; no full parity | ACU end unknown
+2026-12-07T04:56:12Z | depth and disposition | done with scoped gaps; draft dispositions notify-only | 2 deep routines; 133 migration packages across waves 2–15 | ACU end unknown
+2026-12-07T04:56:49Z | sample evidence | running | normalize aggregates and status | ACU start unknown
+2026-12-07T04:56:54Z | sample evidence | done | four full parity statuses not_run | ACU end unknown
+2026-12-07T04:57:09Z | readout | running; seven docs validated | ACU start unknown
+2026-12-07T04:58:12Z | readout | generated and cross-checked | eight domain appendices; independent audit pending, not inferred pass | ACU end unknown

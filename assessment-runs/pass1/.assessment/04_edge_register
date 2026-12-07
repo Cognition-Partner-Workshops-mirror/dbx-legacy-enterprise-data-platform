@@ -1,0 +1,7 @@
+# Edge handoff ledger
+Purpose: append unresolved or reviewed cross-asset handoffs, not speculative published lineage.
+Owner: lineage unit. Update format: UTC, edge or pending ID, source ref, target ref, kind, confidence, status, owner.
+No lineage work authorized before Gate 1.
+2026-12-07T04:42:25Z | breadth | exports/discovery/manifest.json and inventory/_staging/breadth/sql-fragments.jsonl | inventory/lineage.json | catalog, parsed and declared; 6,212 unresolved at breadth | technical owner for runtime bindings
+2026-12-07T04:56:12Z | depth | evidence/discovery/depth.md | inventory/lineage.json | temporal branches and stock projection reviewed; stg.StockPosition binding and dynamic scratch lifecycle remain unresolved | technical owner, Q-006
+2026-12-07T04:56:12Z | BI and Agent holds | inventory/orchestration-map.json and two report layouts | invocation/semantic model targets not evidenced | do not fabricate path | technical owner, Q-007

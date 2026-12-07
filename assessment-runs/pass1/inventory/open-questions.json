@@ -1,0 +1,134 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass1",
+  "generated_at": "2026-12-07T04:56:12Z",
+  "generator": "estate-assess@0.1.0",
+  "provisional": true,
+  "questions": [
+    {
+      "id": "Q-001",
+      "question": "Approve this exact Gate 2 plan revision as both DE and technical owner, including in-scope systems and the production-pack contract?",
+      "assumption": "No approval until explicit role- and revision-bound parent-session response.",
+      "owner": "DE and technical owner",
+      "status": "answered",
+      "blocking": "gate",
+      "affects": [],
+      "raised_at": "2026-12-07T04:41:16Z",
+      "answer": "Approved as is: exact plan 66318ec, as both DE and technical owner.",
+      "answered_by": "Mason's delegate (DE and technical owner)",
+      "answered_at": "2026-12-07T05:02Z",
+      "revisited": true
+    },
+    {
+      "id": "Q-002",
+      "question": "Approve the bounded non-Federation copy and fixture route, its sandbox grants, proposed TTL, cleanup owner and the per-sample caps?",
+      "assumption": "No data access for samples, transfer or sandbox writes before approval and prerequisites.",
+      "owner": "DE and technical owner",
+      "status": "answered",
+      "blocking": "gate",
+      "affects": [
+        "sql-wwi-oltp:table:sales.orders",
+        "sql-wwi-dw:table:fact.sale",
+        "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+      ],
+      "raised_at": "2026-12-07T04:41:16Z",
+      "answer": "Approved the copy and fixture route, caps, 24h TTL and devin_dev sandbox. Mason’s delegate owns cleanup. Transport and grants remain unverified.",
+      "answered_by": "Mason's delegate (DE and technical owner)",
+      "answered_at": "2026-12-07T05:02Z",
+      "revisited": true
+    },
+    {
+      "id": "Q-003",
+      "question": "Confirm the production database and scheduler scope, and which of the human-owned sanitized usage exports can be supplied?",
+      "assumption": "Unknown production presence and usage; no collection requested yet.",
+      "owner": "DBA",
+      "status": "answered",
+      "blocking": "none",
+      "affects": [],
+      "raised_at": "2026-12-07T04:41:16Z",
+      "answer": "WWI OLTP, WWI DW and custom databases. Can provide catalog and definition checksums, real short Query Store query/procedure stats, separate synthetic 90-day fixture, SQL Agent msdb jobs/history, grants and stats. SSIS catalog run history and Power BI usage unavailable.",
+      "answered_by": "Mason's delegate (DE and technical owner)",
+      "answered_at": "2026-12-07T05:02Z",
+      "revisited": true
+    },
+    {
+      "id": "Q-004",
+      "question": "Provide an authorized ACU meter or designate a cap monitor and budget stop signal before sample dispatch?",
+      "assumption": "Actual spend unknown; planned ceilings are not measured spend; hold dispatch until confirmed remaining allowance.",
+      "owner": "technical owner",
+      "status": "answered",
+      "blocking": "none",
+      "affects": [
+        "sql-wwi-oltp:table:sales.orders",
+        "sql-wwi-dw:table:fact.sale",
+        "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+      ],
+      "raised_at": "2026-12-07T04:41:16Z",
+      "answer": "Mason’s delegate monitors the 60-ACU cap with the session meter, estimated about 6 ACUs at Gate 2, and will notify on stop; continue self-estimating.",
+      "answered_by": "Mason's delegate (DE and technical owner)",
+      "answered_at": "2026-12-07T05:02Z",
+      "revisited": true
+    },
+    {
+      "id": "Q-005",
+      "question": "Who owns production retention, BI repointing and authorization of downstream target paths by domain?",
+      "assumption": "No retirement or final publish path proposed; provisional pattern mapping only.",
+      "owner": "technical owner",
+      "status": "answered",
+      "blocking": "disposition",
+      "affects": [],
+      "raised_at": "2026-12-07T04:41:16Z",
+      "answer": "Mason’s delegate owns all domains in this test, including retention, BI repointing and target paths.",
+      "answered_by": "Mason's delegate (DE and technical owner)",
+      "answered_at": "2026-12-07T05:02Z",
+      "revisited": true
+    },
+    {
+      "id": "Q-006",
+      "question": "Can the owner provide safe definition or bindings for the unresolved production-only objects and the StockPosition source?",
+      "assumption": "Hold production-only work and unverified upstream readiness.",
+      "owner": "technical owner",
+      "status": "open",
+      "blocking": "disposition",
+      "affects": [
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+        "agent-wwi:etl_job:wwi%20-%20calendar%20close%20verification",
+        "sql-wwi-oltp:procedure:sales.usp_getorderactivitycount",
+        "sql-wwi-oltp:view:sales.vw_orderactivitysummary"
+      ],
+      "raised_at": "2026-12-07T04:56:12Z"
+    },
+    {
+      "id": "Q-007",
+      "question": "Can the owner verify the report/model bindings and deployed Agent invocation targets before cutover?",
+      "assumption": "Keep BI and deployed Agent cutover on hold.",
+      "owner": "technical owner",
+      "status": "open",
+      "blocking": "disposition",
+      "affects": [
+        "agent-wwi:etl_job:wwi%20-%20calendar%20close%20verification",
+        "pbi-wwi:report:wwi-salesorders",
+        "pbi-wwi:report:wwidw-sales",
+        "ssas-wwi:semantic_model:wide%20world%20importers"
+      ],
+      "raised_at": "2026-12-07T04:56:12Z"
+    },
+    {
+      "id": "Q-008",
+      "question": "Can the owner supply complete observed workload coverage, calibrated effort rates and vetted sample transport before implementation?",
+      "assumption": "No retirements, rates not calibrated, and no real-row parity claim.",
+      "owner": "technical owner",
+      "status": "open",
+      "blocking": "disposition",
+      "affects": [
+        "sql-wwi-oltp:table:sales.orders",
+        "sql-wwi-dw:table:fact.sale",
+        "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+      ],
+      "raised_at": "2026-12-07T04:56:12Z"
+    }
+  ]
+}

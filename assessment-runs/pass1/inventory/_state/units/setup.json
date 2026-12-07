@@ -1,0 +1,16 @@
+{
+  "unit_id": "setup:intake",
+  "unit": "assess-setup",
+  "attempt": 1,
+  "status": "done",
+  "started_at": "2026-12-07T04:27:00Z",
+  "ended_at": "2026-12-07T04:28:05Z",
+  "input_refs": [
+    ".assessment/00_context"
+  ],
+  "output_refs": [
+    "estate.yaml",
+    ".assessment/01_target_profile",
+    "inventory/_state/run.json"
+  ]
+}

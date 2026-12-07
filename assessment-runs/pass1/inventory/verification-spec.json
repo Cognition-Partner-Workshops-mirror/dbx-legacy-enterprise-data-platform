@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass1",
+  "generated_at": "2026-12-07T04:54:59Z",
+  "generator": "estate-assess@0.1.0",
+  "provisional": true,
+  "specs": [
+    {
+      "asset": "sql-wwi-oltp:table:sales.orders",
+      "target": "devin_dev.e1_wwi_pass1_s01.orders",
+      "legacy_ref": "Sales.Orders (local non-prod; no federated name)",
+      "keys": [
+        "OrderID"
+      ],
+      "compare_columns": [
+        "OrderDate",
+        "ExpectedDeliveryDate",
+        "IsUndersupplyBackordered"
+      ],
+      "exclude_columns": [
+        "CustomerID",
+        "SalespersonPersonID",
+        "PickedByPersonID",
+        "ContactPersonID",
+        "BackorderOrderID",
+        "CustomerPurchaseOrderNumber",
+        "Comments",
+        "DeliveryInstructions",
+        "InternalComments",
+        "PickingCompletedWhen",
+        "LastEditedBy",
+        "LastEditedWhen",
+        "SalesChannelID",
+        "SalesTerritoryID",
+        "PriceListID",
+        "SourceQuoteID",
+        "OrderStatusCode",
+        "FulfilmentFlags",
+        "CurrencyCode",
+        "ExchangeRateToUsd",
+        "TaxRegimeCode",
+        "IsTaxInclusivePricing",
+        "OrderValueExTax",
+        "TotalDiscountAmount",
+        "AmendmentCount",
+        "CreditHoldAppliedWhen",
+        "WebCartID",
+        "ExtractedRowVersion"
+      ],
+      "filter": "OrderDate >= :start_date AND OrderDate < :end_date",
+      "tolerances": {},
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "not_run",
+        "run_at": "2026-12-07T04:54:59Z",
+        "details_ref": "evidence/samples/results.md#wp-001"
+      },
+      "keys_source": "constraint"
+    },
+    {
+      "asset": "sql-wwi-dw:table:fact.sale",
+      "target": "devin_dev.e1_wwi_pass1_s02.sale",
+      "legacy_ref": "Fact.Sale (local non-prod; no federated name)",
+      "keys": [
+        "Sale Key",
+        "Invoice Date Key"
+      ],
+      "compare_columns": [
+        "Quantity",
+        "Unit Price",
+        "Tax Rate",
+        "Total Excluding Tax",
+        "Total Including Tax",
+        "Delivery Date Key"
+      ],
+      "exclude_columns": [
+        "City Key",
+        "Customer Key",
+        "Bill To Customer Key",
+        "Stock Item Key",
+        "Salesperson Key",
+        "WWI Invoice ID",
+        "Description",
+        "Package",
+        "Tax Amount",
+        "Profit",
+        "Total Dry Items",
+        "Total Chiller Items",
+        "Lineage Key",
+        "Transaction Currency Code",
+        "Currency Key",
+        "FX Rate To Reporting",
+        "FX Rate Effective Date",
+        "FX Rate Source Code",
+        "Total Excluding Tax Reporting",
+        "Tax Amount Reporting",
+        "Region Code",
+        "Sales Territory Key",
+        "Fiscal Year",
+        "Fiscal Period",
+        "Tax Regime Code",
+        "VAT Rate",
+        "VAT Reverse Charge Flag",
+        "Customer Tax Registration",
+        "GST Rate",
+        "GST Free Flag",
+        "Sales Channel Key",
+        "Promotion Key",
+        "Line Discount Amount",
+        "Freight Amount",
+        "Cost Of Sale Amount",
+        "Quantity Base UOM",
+        "Source UOM Code",
+        "Gross Amount",
+        "Net Amount",
+        "Net Amount Reporting",
+        "Gross Margin Amount",
+        "Customer Segment Key",
+        "Source Row Version",
+        "Invoice Number",
+        "Order Number",
+        "Invoice Line Number",
+        "Natural Key Hash",
+        "Correction Type Code",
+        "Corrected Sale Key",
+        "Inferred Member Flag",
+        "Batch Id",
+        "Load Datetime"
+      ],
+      "filter": "invoice date >= :start_date and invoice date < :end_date (use quoted physical column on each engine)",
+      "tolerances": {
+        "Quantity": {
+          "abs": 0,
+          "rel": 0
+        },
+        "Unit Price": {
+          "abs": 0,
+          "rel": 0
+        },
+        "Tax Rate": {
+          "abs": 0,
+          "rel": 0
+        },
+        "Total Excluding Tax": {
+          "abs": 0,
+          "rel": 0
+        },
+        "Total Including Tax": {
+          "abs": 0,
+          "rel": 0
+        }
+      },
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "not_run",
+        "run_at": "2026-12-07T04:54:59Z",
+        "details_ref": "evidence/samples/results.md#wp-002"
+      },
+      "keys_source": "constraint"
+    },
+    {
+      "asset": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "target": "devin_dev.e1_wwi_pass1_s03.customer_updates",
+      "legacy_ref": "Integration.GetCustomerUpdates (local non-prod; no federated name)",
+      "keys": [],
+      "compare_columns": [
+        "Valid From",
+        "Valid To"
+      ],
+      "exclude_columns": [
+        "WWI Customer ID",
+        "Customer",
+        "Bill To Customer",
+        "Category",
+        "Buying Group",
+        "Primary Contact",
+        "Postal Code"
+      ],
+      "filter": "Valid From > :last_cutoff and Valid From <= :new_cutoff; exact 100ns boundary test on fixtures",
+      "tolerances": {},
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "not_run",
+        "run_at": "2026-12-07T04:54:59Z",
+        "details_ref": "evidence/samples/results.md#wp-003"
+      }
+    },
+    {
+      "asset": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "target": "devin_dev.e1_wwi_pass1_s04.stock_holding_fixture",
+      "legacy_ref": "Integration.usp_LoadFactStockHolding (local non-prod; no federated name)",
+      "keys": [],
+      "compare_columns": [
+        "Quantity On Hand"
+      ],
+      "exclude_columns": [
+        "non-allowlisted fields and audit IDs"
+      ],
+      "filter": "fixed reviewed synthetic fixture only; no real stage or live source procedure execution",
+      "tolerances": {
+        "Quantity On Hand": {
+          "abs": 0,
+          "rel": 0
+        }
+      },
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "not_run",
+        "run_at": "2026-12-07T04:54:59Z",
+        "details_ref": "evidence/samples/results.md#wp-004"
+      }
+    }
+  ]
+}
