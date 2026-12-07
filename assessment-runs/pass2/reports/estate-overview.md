@@ -10,7 +10,9 @@ The DBA-designated **production fixture** confirmed 868 asset identities under t
 
 **Recommended first step:** validate the source-to-report dependencies and select a supported slice before setting a cutover date. The existing target design identifies Daily Sales, but current workload evidence cannot rank it by use. Keep application authentication in its existing trust boundary pending an owner decision, and require DBA and BI owners to confirm release conditions. [Draft waves](migration-plan.md) reflect structural dependencies, not an approved production migration.
 
-**Sample verification:** 3 of 4 bounded fixture checks passed. They compare two inline implementations, not the deployed legacy objects. The deployed string function returned a permission error; the deployed daily view cannot accept the identical VALUES input. S-04 failed the exact rolling-average comparison. No real-data comparison, performance test or live workload run was performed. The [independent audit](audit-findings.md) did not pass on its candidate. See [sample results](sample-results.md).
+**Sample verification:** 3 of 4 bounded fixture checks passed. They compare two inline implementations, not the deployed legacy objects. The deployed string function returned a permission error; the deployed daily view cannot accept the identical VALUES input. S-04 failed the exact rolling-average comparison. No real-data comparison, performance test or live workload run was performed. See [sample results](sample-results.md).
+
+**Independent audit:** The [original audit](audit-findings.md) did not pass; the [bounded recheck](audit-recheck.md) of `badc3c3` returned **PASS (conditional)**. Open findings: F-05, F-09, F-13, F-14, F-15.
 
 ## Inventory details
 

@@ -53,17 +53,19 @@ The 37.0 ACU cumulative estimate above is historical and **superseded**, not ble
 
 | Devin v3 session API snapshot (`acus_consumed`) | Session updated_at (UTC) | Metered ACUs |
 | --- | --- | ---: |
-| Assessment `devin-783dc56390b942d7be930b3d367d2d3f` | 2026-12-07T05:42:15Z | 11.85 |
-| Independent audit `devin-42fe12c5634146e9af526076f6aeed66` | 2026-12-07T05:53:07Z | 7.43 |
-| **Measured total (audit counted exactly once)** | Owner-supplied snapshots | **19.28 / 60** |
+| Assessment `devin-783dc56390b942d7be930b3d367d2d3f` | 2026-12-07T05:42:15Z (stale) | 15.51 |
+| Independent audit and recheck `devin-42fe12c5634146e9af526076f6aeed66` | 2026-12-07T06:05:32Z | 12.09 |
+| **Metered snapshot total (audit child counted once)** | Owner-supplied snapshots | **27.60 / 60** |
 
-There are no per-phase meter deltas for the original assessment. The snapshots leave 40.72 ACUs before remediation; the later estimate below is incremental and not a second meter reading.
+No per-phase meter deltas are available. These snapshots leave 32.40 ACUs against the cap; the assessment snapshot's `updated_at` is stale, so the total is not a final session tally. Historical phase estimates are not added to the current snapshots.
 
 | Closure phase | Status | UTC start / end (2026-12-07) | ACUs |
 | --- | --- | --- | --- |
-| Independent audit of `9a5d5ae` | failed | 05:42:19 / 05:51:39 | 7.43 metered child snapshot |
+| Independent audit of `9a5d5ae` | failed | 05:42:19 / 05:51:39 | Included in the metered child total |
 | Lineage, disposition ordering and deeper-review remediation | done | 05:54:14 / 05:56:55 | 2.0 estimated after snapshot |
 | Sample follow-up (overlaps lineage) | done; S-04 failed comparison | 05:56:08 / 05:56:22 | 0.5 estimated after snapshot |
-| Audit closure reporting and validation | done | 05:56:55 / 05:59:26 | 1.0 estimated after snapshot |
+| Operator audit closure reporting and validation | done | 05:56:55 / 05:59:26 | 1.0 historical estimate |
+| Independent recheck of `badc3c3` | PASS (conditional) | 06:03:04 / 06:05:08 | Included in the metered child total; no separate phase delta |
+| Recheck publication and validator rerun | done | 06:06:06 / 06:06:59 | No separate metered delta |
 
-[Verbatim audit](../reports/audit-findings.md) and [finding closure register](../reports/audit-remediation.md). The original audit result is immutable. Remediation was checked by the assessment operator, not a second independent session.
+[Verbatim original audit](../reports/audit-findings.md), [independent recheck](../reports/audit-recheck.md) and [finding closure register](../reports/audit-remediation.md). The original failed verdict is preserved. The same independent reviewer conditionally passed the bounded recheck; the open findings are F-05, F-09 and F-13–F-15.

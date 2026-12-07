@@ -8,7 +8,7 @@ Fix commit: [`d6b359c4f97f6a05282424be184052a0ce61f158`](https://github.com/Cogn
 | --- | --- | --- | --- |
 | F-01 | Fixed | `d6b359c` | 81 resolved function-call pairs with pinned line citations; all 17 CleanString callers recovered. Recomputed fan, scores, reach and waves. |
 | F-02 | Fixed | `d6b359c` | Classified 301 local/cursor references, 218 parser tokens/built-ins and 849 system/utility references separately; 1,336 unresolved migration records remain. |
-| F-03 | Fixed | `d6b359c` | 19.28 metered through owner-supplied session API snapshots, audit counted once. Five additional pinned high-reach definitions reviewed; 3.5 post-snapshot ACUs estimated separately. |
+| F-03 | Fixed | `d6b359c` | Refreshed metered snapshots total 27.60 ACUs, audit and recheck counted once. The assessment snapshot timestamp is stale. Five additional pinned high-reach definitions were reviewed. |
 | F-04 | Fixed | `d6b359c` | Exact plugin SHA in the brief and validator receipt. The original audit file was not edited. |
 | F-05 | Open; recorded, no change | — | Gate 1 intake changes were not re-approved at that checkpoint; Gate 2 later covered the corrected intake. |
 | F-06 | Fixed disclosure; deployed comparison blocked | `d6b359c` | Overview says inline-vs-inline. S-01 deployed execution got error 229 under the approved reader. S-04 view cannot accept equivalent VALUES without changing its underlying relations. |
@@ -22,4 +22,4 @@ Fix commit: [`d6b359c4f97f6a05282424be184052a0ce61f158`](https://github.com/Cogn
 | F-14 | Open; recorded, no change | — | Manifest claim stays verbatim; row comparison reports 827 of 829 catalog objects match. |
 | F-15 | Open; accepted known issue, no change | — | Legacy static check unchanged. Final run before closure metadata reported 20 forbidden-content failures and 8 SQL header warnings. |
 
-No further production or migration workload was run. No second fresh-session audit was commissioned.
+The same independent reviewer returned **PASS (conditional)** on the [bounded recheck](audit-recheck.md) of `badc3c3` (06:03:04–06:05:08 UTC). All High and Medium findings were verified fixed or, for F-06, disclosed with a blocker. No regressions were found. F-05, F-09 and F-13–F-15 remain open as recorded above. This was not a full re-audit, and S-04 remains a failed sample. No further production or migration workload was run.

@@ -10,6 +10,8 @@ def read(path):
 A,L,T,W,V,O,Q=(read(f"inventory/{n}.json") for n in (
     "assets","lineage","target-map","work-packages","verification-spec","orchestration-map","open-questions"))
 state=read("inventory/_state/run.json")
+recheck=state["gate2_handoff"]["audit_recheck"]
+open_findings=", ".join(recheck["open_findings"])
 recon=read("inventory/_state/prod-pack-reconciliation.json")
 planning=read("inventory/_state/planning-evidence.json")
 desk=read("inventory/_state/disposition-desk-check.json")
@@ -47,7 +49,9 @@ The DBA-designated **production fixture** confirmed {known:,} asset identities u
 
 **Recommended first step:** validate the source-to-report dependencies and select a supported slice before setting a cutover date. The existing target design identifies Daily Sales, but current workload evidence cannot rank it by use. Keep application authentication in its existing trust boundary pending an owner decision, and require DBA and BI owners to confirm release conditions. [Draft waves](migration-plan.md) reflect structural dependencies, not an approved production migration.
 
-**Sample verification:** {result['pass']} of {len(evidence['samples'])} bounded fixture checks passed. They compare two inline implementations, not the deployed legacy objects. The deployed string function returned a permission error; the deployed daily view cannot accept the identical VALUES input. S-04 failed the exact rolling-average comparison. No real-data comparison, performance test or live workload run was performed. The [independent audit](audit-findings.md) did not pass on its candidate. See [sample results](sample-results.md).
+**Sample verification:** {result['pass']} of {len(evidence['samples'])} bounded fixture checks passed. They compare two inline implementations, not the deployed legacy objects. The deployed string function returned a permission error; the deployed daily view cannot accept the identical VALUES input. S-04 failed the exact rolling-average comparison. No real-data comparison, performance test or live workload run was performed. See [sample results](sample-results.md).
+
+**Independent audit:** The [original audit](audit-findings.md) did not pass; the [bounded recheck](audit-recheck.md) of `{recheck['candidate'][:7]}` returned **PASS (conditional)**. Open findings: {open_findings}.
 
 ## Inventory details
 
@@ -124,11 +128,11 @@ write("sample-results.md","Synthetic fixture sample results",
 
 depth=Counter(x["assessed_depth"] for x in assets)
 write("run-summary.md","Run and evaluation summary",f"""
-- Assessment budget: {state['budget']['used_acu']} of {state['budget']['run_acu']} ACUs metered through the recorded Devin session API snapshots; later remediation is estimated separately, not a metered phase delta. See [timings, source snapshots and exceptions](../.assessment/05_progress.md).
+- Assessment budget: {state['budget']['used_acu']:.2f} of {state['budget']['run_acu']} ACUs metered through Devin session API snapshots. The assessment snapshot timestamp is stale; the child snapshot includes both audit rounds and is counted once. See [timings, source snapshots and exceptions](../.assessment/05_progress.md).
 - Gates: [Gate 1](../.assessment/gate1-approval.md) and [Gate 2](../.assessment/gate2-approval.md). Evidence: [manifest](../exports/prod-pack/manifest.json), [production reconciliation](../inventory/_state/prod-pack-reconciliation.json), and [priority review](priority-lineage-review.md).
 - Validation: [pinned validator receipt](validator-receipt.md). The legacy static check is a [known issue](dba-pack-intake.md), unchanged by owner direction.
 - Depth counts: {dict(sorted(depth.items()))}. The operator's [decision desk check](../inventory/_state/disposition-desk-check.json) screened {len(desk['highest_tiers'])} HIGH/VERY_HIGH rows, {len(desk['reviewed_non_rule_or_refactor'])} non-rule/refactor rows and {len(desk['default_spot_checked'])}/{desk['default_pool']} deterministic default proposals for evidence, owner and ordering. It did not reread all of their original sources end to end; do not promote the draft to a cutover plan.
 - Benchmark recall and precision are **not run**: the independent reference set was not supplied to the assessment operator. The priority review is an evidence trace on a small source slice, not an estate-wide lineage accuracy estimate.
-- Independent audit: **did not pass** on `9a5d5ae`. See the [verbatim findings](audit-findings.md) and [operator remediation status](audit-remediation.md). No fresh-session re-audit was performed.
+- Independent audit: the [original audit](audit-findings.md) **did not pass** on `9a5d5ae`. After [remediation](audit-remediation.md), the same independent reviewer returned **PASS (conditional)** on the [bounded recheck](audit-recheck.md) of `{recheck['candidate'][:7]}`. All High and Medium findings were verified fixed or, for F-06, disclosed with a blocker. No regressions were found. Open findings: {open_findings}.
 """)
 print(f"Rendered overview, plan, questions, {len(systems)} domain appendices, sample results and run summary.")
