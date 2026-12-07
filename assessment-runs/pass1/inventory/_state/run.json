@@ -1,0 +1,81 @@
+{
+  "run_id": "e1-wwi-pass1",
+  "session_id": "devin-574bc7b8c9954d4698b995f9de1d8536",
+  "status": "waiting_gate1",
+  "wait_started_utc": "2026-12-07T04:31:56Z",
+  "cap_acu": 60,
+  "acu_used": null,
+  "meter_source": "unknown; no authorized usage API available",
+  "two_week_clock_start_utc": null,
+  "inputs": {
+    "legacy": {
+      "revision": "137c0c044ae9f19e3e29f16dabe02a7a863d2fce",
+      "git_tree": "37c2879849c7fe807d42a79f81dccfbf720ea9a1"
+    },
+    "target": {
+      "revision": "92f6e39d4fcefc6a6b02eaf8464949a89e1382c6",
+      "git_tree": "6af6140c1ecdb9a17945d0e792fee35a1788c31d"
+    },
+    "plugin": {
+      "revision": "af020b3f58f860a77f46f3ec0086622de522b82f",
+      "git_tree": "5f94d8e27a7452b91dc3f366a50be1595191f3c3"
+    }
+  },
+  "phases": [
+    {
+      "id": "setup",
+      "unit": "assess-setup",
+      "status": "done",
+      "started_at": "2026-12-07T04:27:00Z",
+      "ended_at": "2026-12-07T04:28:05Z",
+      "acu_start": null,
+      "acu_end": null
+    },
+    {
+      "id": "gate1",
+      "unit": "assess-access-verify",
+      "status": "failed",
+      "started_at": "2026-12-07T04:28:05Z",
+      "ended_at": "2026-12-07T04:31:56Z",
+      "acu_start": null,
+      "acu_end": null,
+      "blockers": ["dbx-principal", "dbx-constant", "pbi-model"],
+      "report_ref": "reports/gate1-access.md",
+      "matrix_ref": "reports/gate1-access-matrix.csv"
+    }
+  ],
+  "planned_units": [
+    "setup:intake",
+    "gate1:access",
+    "discover:source",
+    "breadth:inventory",
+    "breadth:lineage",
+    "plan:prod-pack",
+    "plan:sample-picks",
+    "intake:prod-pack",
+    "reconcile:inventory",
+    "reconcile:lineage",
+    "depth:lineage",
+    "decide:disposition-waves",
+    "samples:approved",
+    "close:readout",
+    "close:audit"
+  ],
+  "approvals": {
+    "gate1": null,
+    "gate2": null,
+    "prod_pack": null
+  },
+  "output_checksums": {
+    "estate.yaml": "43b3ae7b0bfaa706040e2428caf7b35ca3263414873e13a035df96c85e6a863c",
+    ".assessment/00_context": "bd2937bcf292a339f0fd36e29cd601286dbffc2fa222f2c66fb480c046d146b0",
+    ".assessment/01_target_profile": "c9dbfd6d7832861c2515ab2b7b468c1fe0adea41849aa466036fe00cfc53df42",
+    "reports/gate1-access-matrix.csv": "c2915674b89fa00ec25201de1e6b45867c8eef2d0bcaa0a02983cafc54214793",
+    "reports/gate1-access.md": "e4b9840964e3784a865324e65a64a2db02e31f16fc74be10aca4609191969e78",
+    "evidence/gate1/databricks-results.md": "1c0d5cc8a44dbe2be976c13cfaa208e24b7890acd427c5ef940ceebe5eed94c7",
+    "evidence/gate1/git-results.md": "42f4d99a0afea9ec90cde0c37452f4ba5bae202a4b3c902e1b91e7f29a6fe108",
+    "evidence/gate1/sql-results.md": "3d3614b03b319855cbf83edce8b9df8b6bbf088cb9ca0301c965483d879784ad",
+    "evidence/gate1/probe_git.py": "f4340265d680b35a663b3562adbed6012b6fb012ed78a9442d2aaa68ddb57648",
+    "evidence/gate1/probe_sql.py": "07b54c904f4e89d0d0f84b1022e0416366671f6340c4180e36b69b1e3d5f8d20"
+  }
+}

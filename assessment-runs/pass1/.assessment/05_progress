@@ -1,0 +1,11 @@
+# Progress ledger
+Purpose: append accountable phase transitions including failures, wait boundaries and spend.
+Owner: assessment operator. Update format: phase/unit ID, state, start/end UTC, inputs, outputs, ACU meter and exceptions.
+
+Customer bootstrap (outside assessment and ACU phase accounting): 2026-12-07T04:22:45Z–04:26:07Z UTC initial attempt; resumed 2026-12-07T04:26:44Z and completed 2026-12-07T04:26:44Z UTC. See 07_runbook.
+Run allowance 60 ACUs; Gate 1 soft share 3 ACUs including setup. No authorized usage API in this execution, so actual phase counters are unknown (not zero); org enforcement independent/unverified. No child consumption. The two-week clock is not started.
+2026-12-07T04:27:00Z | setup | running | .assessment/00_context input revisions | ACU start: unknown
+2026-12-07T04:28:05Z | setup | done | estate.yaml, .assessment/00_context–07_runbook, inventory/_state/run.json | ACU end: unknown | no approved mirror; sample count unknown
+2026-12-07T04:28:05Z | gate1 | running | assess-access-verify; estate.yaml and .assessment/00_context, 01_target_profile | ACU start: unknown
+2026-12-07T04:31:56Z | gate1:access attempt 1 | failed; waiting for technical owner, no gate release | active probe/write interval 00:03:51 | reports/gate1-access.md and reports/gate1-access-matrix.csv SHA-256 c2915674b89fa00ec25201de1e6b45867c8eef2d0bcaa0a02983cafc54214793 | ACU end: unknown | blockers: dbx-principal, dbx-constant, pbi-model
+2026-12-07T04:31:56Z | gate wait starts; no discover or downstream dispatch. Report and push are Gate 1 closeout, not approval.

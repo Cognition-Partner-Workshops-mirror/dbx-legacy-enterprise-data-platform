@@ -1,0 +1,7 @@
+# Target profile
+Purpose: distinguish read-only target conventions from assessment sandbox proposals.
+Owner: customer DE. Update format: UTC, observation/proposal, reference and decision ID.
+
+Observed in migration target at 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6 (README.md, infra/databricks/README.md, bundle/README.md): Unity Catalog mig_sqlserver_ssis, per-slice schemas such as daily_sales_bronze, daily_sales_silver, daily_sales_gold and daily_sales_evidence; Terraform infrastructure in infra/databricks/ and Declarative Automation Bundle in bundle/. Target pattern is a Lakeflow declarative pipeline, Lakeflow Job and reconciliation tasks/evidence. The target repo is a convention reference, not permission to deploy or change it. Exact object-level conventions not confirmed at intake.
+
+The only writable Databricks catalog for the assessment is devin_dev, isolated from the reference and production. Run-scoped schema naming and a least-privilege sample path are proposals for Gate 2, not approved writes. Lakehouse Federation cannot reach this VM's SQL Server. No source rows should be transferred until an explicit sample route is approved; any proposal must specify isolation, data shape, access, evidence and cleanup. No production runtime or write access.

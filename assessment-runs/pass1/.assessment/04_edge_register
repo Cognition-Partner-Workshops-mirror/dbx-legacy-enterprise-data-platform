@@ -1,0 +1,4 @@
+# Edge handoff ledger
+Purpose: append unresolved or reviewed cross-asset handoffs, not speculative published lineage.
+Owner: lineage unit. Update format: UTC, edge or pending ID, source ref, target ref, kind, confidence, status, owner.
+No lineage work authorized before Gate 1.

@@ -1,0 +1,17 @@
+{
+  "unit_id": "gate1:access",
+  "unit": "assess-access-verify",
+  "attempt": 1,
+  "status": "failed",
+  "started_at": "2026-12-07T04:28:05Z",
+  "ended_at": "2026-12-07T04:31:56Z",
+  "meter_source": null,
+  "acu_start": null,
+  "acu_end": null,
+  "input_refs": ["estate.yaml", ".assessment/00_context", ".assessment/01_target_profile"],
+  "output_refs": ["reports/gate1-access-matrix.csv", "reports/gate1-access.md"],
+  "matrix_sha256": "c2915674b89fa00ec25201de1e6b45867c8eef2d0bcaa0a02983cafc54214793",
+  "blockers": ["dbx-principal", "dbx-constant", "pbi-model"],
+  "approval": null,
+  "next_action": "Technical owner answers the report questions in the parent session. Append any retests or rescope; obtain explicit approval of the exact final evidence revision before downstream work."
+}

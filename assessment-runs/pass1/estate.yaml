@@ -1,0 +1,105 @@
+run_id: e1-wwi-pass1
+session_id: devin-574bc7b8c9954d4698b995f9de1d8536
+contract_version: '0.1'
+technical_owner: customer in parent session
+data_engineer: customer in parent session
+dba: customer in parent session
+approval_channel: parent session messages only
+review_channel: single run PR, review evidence only
+work_root: assessment-runs/pass1
+branch: run/e1-wwi-pass1
+source_revision: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce
+target_revision: 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6
+excludes: [oracle/, assessment-runs/]
+acu_cap: 60
+sample_count: null
+usage_window_days_requested: 90
+usage_window_days_observed: null
+phase_shares_percent: {gate1: 5, discover: 15, analyze_breadth: 15, plan: 5, depth: 25, decide: 10, samples: 20, readout_audit: 5}
+systems:
+  - id: sql-wwi-oltp
+    family: sql
+    type: sql_server_database
+    environment: nonprod
+    intent: assess
+    dialect: tsql
+    recipe: sqlserver_catalog_and_ssdt
+    source: [WideWorldImporters, wwi-ssdt/, sqlserver/oltp/, sqlserver/control/]
+    route: loopback with read-only metadata login and pinned Git definitions
+    workload_evidence: DBA-deployed objects and normalized usage file if available
+  - id: sql-wwi-dw
+    family: sql
+    type: sql_server_database
+    environment: nonprod
+    intent: assess
+    dialect: tsql
+    recipe: sqlserver_catalog_and_ssdt
+    source: [WideWorldImportersDW, wwi-dw-ssdt/, sqlserver/warehouse/, sqlserver/control/]
+    route: loopback with read-only metadata login and pinned Git definitions
+    workload_evidence: DBA-deployed objects and normalized usage file if available
+  - id: sql-wwi-staging
+    family: sql
+    type: sql_server_database
+    environment: nonprod
+    intent: assess
+    dialect: tsql
+    recipe: sqlserver_catalog_and_ddl
+    source: [WideWorldImportersStaging, sqlserver/staging/, sqlserver/control/]
+    route: loopback with read-only metadata login and pinned Git definitions
+    workload_evidence: DBA-deployed objects and normalized usage file if available
+  - id: ssis-wwi-stock
+    family: etl
+    type: ssis
+    environment: export-only
+    intent: assess
+    recipe: ssis_project_and_dtsx_xml
+    source: wwi-ssis/
+    route: pinned Git definitions
+    workload_evidence: package definitions only; actual runs unknown
+  - id: ssis-wwi-custom
+    family: etl
+    type: ssis
+    environment: export-only
+    intent: assess
+    recipe: ssis_project_and_dtsx_xml
+    source: ssis/
+    route: pinned Git definitions
+    workload_evidence: package definitions only; actual runs unknown
+  - id: agent-wwi
+    family: orchestration
+    type: sql_agent
+    environment: export-only
+    intent: assess
+    dialect: tsql
+    recipe: sqlagent_job_and_schedule_ddl
+    source: sqlserver/agent/
+    route: pinned Git definitions
+    workload_evidence: job and schedule definitions; actual run history unknown
+  - id: ssas-wwi
+    family: bi
+    type: ssas_multidimensional
+    environment: export-only
+    intent: assess
+    recipe: ssas_project_and_cube_xml
+    source: wwi-ssasmd/
+    route: pinned Git definitions
+    workload_evidence: model definitions; refresh and usage unknown
+  - id: pbi-wwi
+    family: bi
+    type: power_bi
+    environment: export-only
+    intent: assess
+    recipe: pbix_report_metadata_only
+    source: power-bi-dashboards/
+    route: pinned Git definitions with metadata-only extraction
+    workload_evidence: report definitions; deployed semantic model, refresh and usage need separate evidence
+  - id: dbx-assessment
+    family: target
+    type: databricks_unity_catalog
+    environment: nonprod
+    intent: sandbox_only
+    dialect: databricks_sql
+    recipe: databricks_cli_metadata_identity_and_grants
+    source: devin_dev
+    route: authorized Databricks CLI; Gate 2 approval required before sample writes
+    workload_evidence: no workload at Gate 1; constant compute probe only
