@@ -62,7 +62,7 @@ Please review this plan and the DBA scripts under `assessment-runs/pass3/prod-pa
 
 ## Approval Record (Devin fills this in)
 
-- Gate, run ID, session ID and reviewed revision or checksum: *Pending*
-- Approver and role: *Pending*
-- Approval link and timestamp: *Pending*
-- Blocking questions and the evidence that closes them: *Pending (`Q-001`)*
+- Gate, run ID, session ID and reviewed revision or checksum: Gate 2, `e1-wwi-pass3`, `devin-2bb44c2c943841e1b87da118275714a6`, commit `d497087e4a4ca6a3dc98b5ac55dadbbfe8ffe5c7` (PR #3)
+- Approver and role: Parent Devin Session (`devin-d3493c2d48894a47900ad71a8131acc3`), Technical Owner
+- Approval link and timestamp: Chat message `event-01a24f391c507e41ad2c9b02cce0c60e` at `2026-12-07T06:37:52Z`
+- Blocking questions and the evidence that closes them: `Q-001` closed by `event-01a24f391c507e41ad2c9b02cce0c60e` — Option A approved (deterministic synthetic fixture parity on both local SQL Server non-prod and Databricks `devin_dev.e1_pass3_samples`, labeled synthetic-fixture-parity-only).

@@ -25,11 +25,11 @@
       "reviewed_revision": "f2a7537881baf5ae1ce34c9e71290e0574b698e0"
     },
     "gate2": {
-      "status": "pending_approval",
+      "status": "approved",
       "report_path": "reports/gate2-plan.md",
-      "approver": null,
-      "approved_at": null,
-      "reviewed_revision": null
+      "approver": "Parent Devin Session (devin-d3493c2d48894a47900ad71a8131acc3), Technical Owner",
+      "approved_at": "2026-12-07T06:37:52Z",
+      "reviewed_revision": "d497087e4a4ca6a3dc98b5ac55dadbbfe8ffe5c7"
     }
   },
   "phases": {
@@ -52,40 +52,40 @@
       "est_acus": 6.0
     },
     "phase4_plan_gate2": {
-      "status": "running",
+      "status": "done",
       "start_utc": "2026-12-07T06:34:34Z",
-      "end_utc": null,
+      "end_utc": "2026-12-07T06:37:52Z",
       "est_acus": 2.5
     },
     "phase5_prod_pack": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:40:30Z",
+      "end_utc": "2026-12-07T06:42:56Z",
+      "est_acus": 2.5
     },
     "phase6_deeper_review": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:42:54Z",
+      "end_utc": "2026-12-07T06:42:56Z",
+      "est_acus": 2.0
     },
     "phase7_decide_waves": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:42:54Z",
+      "end_utc": "2026-12-07T06:45:20Z",
+      "est_acus": 3.0
     },
     "phase8_samples": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:50:35Z",
+      "end_utc": "2026-12-07T06:51:05Z",
+      "est_acus": 6.0
     },
     "phase9_readout_audit": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:52:23Z",
+      "end_utc": "2026-12-07T06:53:00Z",
+      "est_acus": 2.5
     }
   }
 }

@@ -1,0 +1,78 @@
+{
+  "sample_id": "S-004",
+  "asset": "sql-dw:procedure:integration.usp_loadfactsale",
+  "tier": "VERY_HIGH",
+  "label": "synthetic fixture parity only",
+  "real_data_parity": "not_run",
+  "deployed_object_check": "not_run",
+  "comparison": "Converted Databricks SQL in devin_dev.e1_pass3_samples vs inline T-SQL model of the legacy logic on local non-prod SQL Server, same deterministic fixture.",
+  "fixture_recipe": "samples/S-004_*.sql (fixed literal VALUES; zero real rows)",
+  "row_values_allowed": false,
+  "aggregate_columns": [
+    "row_count",
+    "sum_qty_base_uom",
+    "sum_gross",
+    "sum_net",
+    "sum_tax",
+    "sum_gross_margin",
+    "distinct_invoices"
+  ],
+  "databricks_aggregates": [
+    3.0,
+    39.0,
+    570.0,
+    535.0,
+    54.8,
+    203.0,
+    3.0
+  ],
+  "sqlserver_aggregates": [
+    3.0,
+    39.0,
+    570.0,
+    535.0,
+    54.8,
+    203.0,
+    3.0
+  ],
+  "status": "pass",
+  "behaviors_covered": [
+    "latest-row-version dedup (replaces cursor/temp-table dedup)",
+    "UOM conversion",
+    "GST-free tax zeroing",
+    "decimal rounding order"
+  ],
+  "behaviors_not_covered": [
+    "cursor correction detection",
+    "natural key hashing",
+    "late-arriving dimension holds",
+    "XML/JSON payload handling",
+    "watermark & back-dating window",
+    "dimension key lookups"
+  ],
+  "elapsed_sec": 3.81,
+  "run_at": "2026-12-07T06:51:05Z",
+  "attempts": [
+    {
+      "engine": "databricks",
+      "label": "S-004 convert fact",
+      "statement_id": "01f1f20a-90c1-1666-935d-ccb3f3e40c5c",
+      "state": "SUCCEEDED",
+      "at": "2026-12-07T06:51:04Z"
+    },
+    {
+      "engine": "databricks",
+      "label": "S-004 aggregates",
+      "statement_id": "01f1f20a-9265-1d2c-b0b8-5659fd1d5f20",
+      "state": "SUCCEEDED",
+      "at": "2026-12-07T06:51:05Z"
+    },
+    {
+      "engine": "sqlserver-nonprod",
+      "label": "S-004 legacy model aggregates",
+      "exit_code": 0,
+      "at": "2026-12-07T06:51:05Z"
+    }
+  ],
+  "meter": "self-estimate (no session ACU meter available)"
+}

@@ -51,3 +51,11 @@
 - **Alternatives**: Move output to a separate repo or edit the legacy repo checker (forbidden by `assess-setup` and intake write boundary).
 - **Rationale**: `validation/static/run_all_checks.py` flags `Databricks`, `Unity Catalog`, and `Lakeflow` under `[forbidden-content]` (13 failures across `assessment-runs/pass3/`). The technical owner explicitly accepted this conflict for E1 pass 3.
 - **Impact**: Reported in `reports/gate1-access.md` and Gate 1 message; will be rechecked before publishing materially changed output.
+
+## DEC-007 — Production Pack Reconciliation & Synthetic Usage Exclusion (2026-12-07T06:42:56Z)
+- **Decision**: Keep `coverage.prod_objects: null` (`provisional: true`), populate `coverage.assessed` (827) + `coverage.unresolved` (3) = 830 confirmed prod objects, keep `usage_tier: "unknown"` / `executions: null`, and assign 0 `Retire` dispositions.
+- **Rationale**: Observed Query Store window is < 1 day (`coverage_days: 0`), synthetic usage files are `synthetic_fixture` (excluded from usage/retirement per `assess-prod-pack`), and SSIS/SSAS/Power BI have no live prod server (`validate.py` rejects integer `prod_objects` when any asset has `presence.prod: null`).
+
+## DEC-008 — Gate 2 Approved Option A: Synthetic Fixture Parity for Samples S-001..S-004 (2026-12-07T06:51:05Z)
+- **Decision**: Executed all 4 approved samples (`S-001`–`S-004`) in `devin_dev.e1_pass3_samples` against inline T-SQL models on local non-prod SQL Server over identical deterministic synthetic fixtures; labeled all results `synthetic fixture parity only` and kept real-data / deployed-object parity `not_run`.
+- **Rationale**: Approved by Technical Owner at Gate 2 (`event-01a24f391c507e41ad2c9b02cce0c60e`, `Q-001`) because Lakehouse Federation cannot reach VM-local SQL Server (`127.0.0.1:14331`).

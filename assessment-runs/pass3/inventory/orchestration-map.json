@@ -1,10 +1,22 @@
 {
   "schema_version": "0.1",
   "run_id": "e1-wwi-pass3",
-  "generated_at": "2026-12-07T06:32:00Z",
+  "generated_at": "2026-12-07T06:44:00Z",
   "generator": "estate-assess@0.3.0",
   "provisional": true,
   "jobs": [
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+      "scheduler": "sql_server_agent",
+      "schedule": null,
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": true,
+      "proposed_target": "databricks_job",
+      "notes": "Prod-only calendar-sensitive fixture job; 0 runs in unverified partial msdb window (not proof of zero use)."
+    },
     {
       "asset": "sql-agent:etl_job:wwi%20-%20control%20history%20purge",
       "scheduler": "sql_server_agent",
@@ -16,7 +28,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI Platform - Maintenance; 4 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -30,7 +42,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Nightly; 5 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -45,7 +57,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Nightly; 6 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -60,7 +72,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI Platform - Monitoring; 5 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -75,7 +87,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Intraday; 5 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -89,7 +101,7 @@
       ],
       "sla": null,
       "calendar_sensitive": true,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Period Close; 5 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -101,7 +113,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Intraday; 4 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -113,7 +125,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Intraday; 3 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -125,7 +137,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": true,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Period Close; 4 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -140,7 +152,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Recovery; 5 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -156,7 +168,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI Platform - Maintenance; 5 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -170,7 +182,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Category: WWI ETL - Reference; 4 job step(s). Run history unknown until DBA prod pack."
     },
     {
@@ -182,7 +194,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Nightly customer master synchronisation from the ERP. Runs ahead of the main nightly load so that the regional customer dimensions and the customer-360 mart see the same ERP snapshot; the three region"
     },
     {
@@ -194,7 +206,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Nightly full warehouse load: extract -> stage -> quality -> reference -> dimensions -> facts -> aggregates -> domain marts -> publish. Supports resuming a failed batch from a named step and retries th"
     },
     {
@@ -206,7 +218,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Partner and carrier file ingestion cycle. The three regional partner drops arrive on different schedules and in different formats, so each is ingested in its own stream; anything unparsable is quarant"
     },
     {
@@ -218,7 +230,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": true,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Month-end finance close sequence. Gated on the accounting period being open, runs the subledger loads, revalues open items at the month-end rate, ties the subledger to the GL and only then locks the p"
     },
     {
@@ -238,7 +250,7 @@
       ],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Hourly incremental order, invoice and shipment load. Runs 06:00-22:00 on the hour, skips itself when the nightly batch is still running, and keeps its own watermark window."
     },
     {
@@ -250,7 +262,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Intraday inventory movement refresh. Runs every two hours during warehouse operating hours, keeps the movement fact and the on-hand position current, and stands the replenishment suggestion refresh do"
     },
     {
@@ -262,7 +274,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": true,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Month-end snapshot, corrections and aggregate rebuild. Applies the accounting corrections the business raised during the month, rebuilds every monthly aggregate and refreshes the customer marts on top"
     },
     {
@@ -274,7 +286,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Weekend maintenance window. Pre-flight checks first, then purge, then index and statistics maintenance, then archive. Everything after the pre-flight uses completion precedence so a single failed hous"
     },
     {
@@ -286,7 +298,7 @@
       "runs": [],
       "sla": null,
       "calendar_sensitive": false,
-      "proposed_target": "undecided",
+      "proposed_target": "databricks_job",
       "notes": "Weekly full refresh of reference data. Reference tables are small and are always reloaded in full, then the unknown members are re-seeded and the code translation map is rebuilt before any dimension c"
     }
   ]
