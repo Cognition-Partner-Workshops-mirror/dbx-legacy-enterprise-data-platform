@@ -1,0 +1,1352 @@
+schema_name,name,index_name,type_desc,is_primary_key,is_unique,column_name,key_ordinal,partition_ordinal
+Aggregate,Customer 360,CX_Aggregate_Customer_360_Customer,CLUSTERED,False,True,Customer Key,1,0
+Aggregate,Customer 360,IX_Aggregate_Customer_360_Churn,NONCLUSTERED,False,False,Churn Risk Band,1,0
+Aggregate,Customer 360,IX_Aggregate_Customer_360_Churn,NONCLUSTERED,False,False,Region Code,2,0
+Aggregate,Customer 360,IX_Aggregate_Customer_360_Churn,NONCLUSTERED,False,False,Lifetime Net Revenue,0,0
+Aggregate,Customer 360,IX_Aggregate_Customer_360_Churn,NONCLUSTERED,False,False,Days Since Last Order,0,0
+Aggregate,Customer 360,IX_Aggregate_Customer_360_Churn,NONCLUSTERED,False,False,Churn Risk Score,0,0
+Aggregate,Customer 360,PK_Aggregate_Customer_360,NONCLUSTERED,True,True,Customer 360 Key,1,0
+Aggregate,Customer Rolling 12 Month,CX_Aggregate_Customer_Rolling_12_Month_Grain,CLUSTERED,False,True,Customer Key,1,0
+Aggregate,Customer Rolling 12 Month,CX_Aggregate_Customer_Rolling_12_Month_Grain,CLUSTERED,False,True,Calendar Month,2,0
+Aggregate,Customer Rolling 12 Month,PK_Aggregate_Customer_Rolling_12_Month,NONCLUSTERED,True,True,Customer Rolling Key,1,0
+Aggregate,Daily Inventory Health,CX_Aggregate_Daily_Inventory_Health_Grain,CLUSTERED,False,True,Snapshot Date,1,0
+Aggregate,Daily Inventory Health,CX_Aggregate_Daily_Inventory_Health_Grain,CLUSTERED,False,True,Warehouse Site Key,2,0
+Aggregate,Daily Inventory Health,CX_Aggregate_Daily_Inventory_Health_Grain,CLUSTERED,False,True,Product Category Key,3,0
+Aggregate,Daily Inventory Health,PK_Aggregate_Daily_Inventory_Health,NONCLUSTERED,True,True,Daily Inventory Health Key,1,0
+Aggregate,Daily Sales Summary,CX_Aggregate_Daily_Sales_Summary_Grain,CLUSTERED,False,True,Sales Date,1,0
+Aggregate,Daily Sales Summary,CX_Aggregate_Daily_Sales_Summary_Grain,CLUSTERED,False,True,Stock Item Key,2,0
+Aggregate,Daily Sales Summary,CX_Aggregate_Daily_Sales_Summary_Grain,CLUSTERED,False,True,Sales Territory Key,3,0
+Aggregate,Daily Sales Summary,CX_Aggregate_Daily_Sales_Summary_Grain,CLUSTERED,False,True,Sales Channel Key,4,0
+Aggregate,Daily Sales Summary,IX_Aggregate_Daily_Sales_Summary_Region,NONCLUSTERED,False,False,Region Code,1,0
+Aggregate,Daily Sales Summary,IX_Aggregate_Daily_Sales_Summary_Region,NONCLUSTERED,False,False,Sales Date,2,0
+Aggregate,Daily Sales Summary,IX_Aggregate_Daily_Sales_Summary_Region,NONCLUSTERED,False,False,Net Sales Amount Reporting,0,0
+Aggregate,Daily Sales Summary,IX_Aggregate_Daily_Sales_Summary_Region,NONCLUSTERED,False,False,Gross Margin Amount,0,0
+Aggregate,Daily Sales Summary,PK_Aggregate_Daily_Sales_Summary,NONCLUSTERED,True,True,Daily Sales Summary Key,1,0
+Aggregate,Delivery Performance Summary,CX_Aggregate_Delivery_Performance_Summary_Grain,CLUSTERED,False,True,Iso Week Start Date,1,0
+Aggregate,Delivery Performance Summary,CX_Aggregate_Delivery_Performance_Summary_Grain,CLUSTERED,False,True,Carrier Key,2,0
+Aggregate,Delivery Performance Summary,CX_Aggregate_Delivery_Performance_Summary_Grain,CLUSTERED,False,True,Warehouse Site Key,3,0
+Aggregate,Delivery Performance Summary,CX_Aggregate_Delivery_Performance_Summary_Grain,CLUSTERED,False,True,Service Level Code,4,0
+Aggregate,Delivery Performance Summary,IX_Aggregate_Delivery_Performance_Summary_Breach,NONCLUSTERED,False,False,Sla Breach Flag,1,0
+Aggregate,Delivery Performance Summary,IX_Aggregate_Delivery_Performance_Summary_Breach,NONCLUSTERED,False,False,Iso Week Start Date,2,0
+Aggregate,Delivery Performance Summary,IX_Aggregate_Delivery_Performance_Summary_Breach,NONCLUSTERED,False,False,Carrier Key,0,0
+Aggregate,Delivery Performance Summary,IX_Aggregate_Delivery_Performance_Summary_Breach,NONCLUSTERED,False,False,On Time Percent,0,0
+Aggregate,Delivery Performance Summary,IX_Aggregate_Delivery_Performance_Summary_Breach,NONCLUSTERED,False,False,Service Credit Reporting,0,0
+Aggregate,Delivery Performance Summary,PK_Aggregate_Delivery_Performance_Summary,NONCLUSTERED,True,True,Delivery Performance Key,1,0
+Aggregate,Finance Close Summary,CX_Aggregate_Finance_Close_Summary_Grain,CLUSTERED,False,True,Fiscal Year,1,0
+Aggregate,Finance Close Summary,CX_Aggregate_Finance_Close_Summary_Grain,CLUSTERED,False,True,Fiscal Period,2,0
+Aggregate,Finance Close Summary,CX_Aggregate_Finance_Close_Summary_Grain,CLUSTERED,False,True,Legal Entity Code,3,0
+Aggregate,Finance Close Summary,CX_Aggregate_Finance_Close_Summary_Grain,CLUSTERED,False,True,Account Group Code,4,0
+Aggregate,Finance Close Summary,IX_Aggregate_Finance_Close_Summary_Exceptions,NONCLUSTERED,False,False,Within Tolerance Flag,1,0
+Aggregate,Finance Close Summary,IX_Aggregate_Finance_Close_Summary_Exceptions,NONCLUSTERED,False,False,Fiscal Year,2,0
+Aggregate,Finance Close Summary,IX_Aggregate_Finance_Close_Summary_Exceptions,NONCLUSTERED,False,False,Fiscal Period,3,0
+Aggregate,Finance Close Summary,IX_Aggregate_Finance_Close_Summary_Exceptions,NONCLUSTERED,False,False,Legal Entity Code,0,0
+Aggregate,Finance Close Summary,IX_Aggregate_Finance_Close_Summary_Exceptions,NONCLUSTERED,False,False,Sub Ledger To GL Difference,0,0
+Aggregate,Finance Close Summary,IX_Aggregate_Finance_Close_Summary_Exceptions,NONCLUSTERED,False,False,Close Status Code,0,0
+Aggregate,Finance Close Summary,PK_Aggregate_Finance_Close_Summary,NONCLUSTERED,True,True,Finance Close Summary Key,1,0
+Aggregate,Monthly Margin Analysis,CX_Aggregate_Monthly_Margin_Analysis_Grain,CLUSTERED,False,True,Fiscal Year,1,0
+Aggregate,Monthly Margin Analysis,CX_Aggregate_Monthly_Margin_Analysis_Grain,CLUSTERED,False,True,Fiscal Period,2,0
+Aggregate,Monthly Margin Analysis,CX_Aggregate_Monthly_Margin_Analysis_Grain,CLUSTERED,False,True,Product Category Key,3,0
+Aggregate,Monthly Margin Analysis,CX_Aggregate_Monthly_Margin_Analysis_Grain,CLUSTERED,False,True,Region Code,4,0
+Aggregate,Monthly Margin Analysis,PK_Aggregate_Monthly_Margin_Analysis,NONCLUSTERED,True,True,Monthly Margin Analysis Key,1,0
+Aggregate,Monthly Sales Summary,CX_Aggregate_Monthly_Sales_Summary_Grain,CLUSTERED,False,True,Fiscal Year,1,0
+Aggregate,Monthly Sales Summary,CX_Aggregate_Monthly_Sales_Summary_Grain,CLUSTERED,False,True,Fiscal Period,2,0
+Aggregate,Monthly Sales Summary,CX_Aggregate_Monthly_Sales_Summary_Grain,CLUSTERED,False,True,Customer Key,3,0
+Aggregate,Monthly Sales Summary,CX_Aggregate_Monthly_Sales_Summary_Grain,CLUSTERED,False,True,Sales Channel Key,4,0
+Aggregate,Monthly Sales Summary,PK_Aggregate_Monthly_Sales_Summary,NONCLUSTERED,True,True,Monthly Sales Summary Key,1,0
+Aggregate,Product Performance,CX_Aggregate_Product_Performance_Grain,CLUSTERED,False,True,Calendar Month,1,0
+Aggregate,Product Performance,CX_Aggregate_Product_Performance_Grain,CLUSTERED,False,True,Stock Item Key,2,0
+Aggregate,Product Performance,CX_Aggregate_Product_Performance_Grain,CLUSTERED,False,True,Region Code,3,0
+Aggregate,Product Performance,IX_Aggregate_Product_Performance_Category_Rank,NONCLUSTERED,False,False,Product Category Key,1,0
+Aggregate,Product Performance,IX_Aggregate_Product_Performance_Category_Rank,NONCLUSTERED,False,False,Calendar Month,2,0
+Aggregate,Product Performance,IX_Aggregate_Product_Performance_Category_Rank,NONCLUSTERED,False,False,Rank In Category By Revenue,3,0
+Aggregate,Product Performance,IX_Aggregate_Product_Performance_Category_Rank,NONCLUSTERED,False,False,Net Revenue Reporting,0,0
+Aggregate,Product Performance,IX_Aggregate_Product_Performance_Category_Rank,NONCLUSTERED,False,False,Gross Margin Reporting,0,0
+Aggregate,Product Performance,IX_Aggregate_Product_Performance_Category_Rank,NONCLUSTERED,False,False,Return Rate Percent,0,0
+Aggregate,Product Performance,PK_Aggregate_Product_Performance,NONCLUSTERED,True,True,Product Performance Key,1,0
+Aggregate,Promotion Effectiveness,CX_Aggregate_Promotion_Effectiveness_Grain,CLUSTERED,False,True,Promotion Key,1,0
+Aggregate,Promotion Effectiveness,CX_Aggregate_Promotion_Effectiveness_Grain,CLUSTERED,False,True,Product Category Key,2,0
+Aggregate,Promotion Effectiveness,CX_Aggregate_Promotion_Effectiveness_Grain,CLUSTERED,False,True,Sales Channel Key,4,0
+Aggregate,Promotion Effectiveness,CX_Aggregate_Promotion_Effectiveness_Grain,CLUSTERED,False,True,Region Code,3,0
+Aggregate,Promotion Effectiveness,PK_Aggregate_Promotion_Effectiveness,NONCLUSTERED,True,True,Promotion Effectiveness Key,1,0
+Aggregate,Regional Sales Performance,CX_Aggregate_Regional_Sales_Performance_Grain,CLUSTERED,False,True,Fiscal Year,1,0
+Aggregate,Regional Sales Performance,CX_Aggregate_Regional_Sales_Performance_Grain,CLUSTERED,False,True,Fiscal Period,2,0
+Aggregate,Regional Sales Performance,CX_Aggregate_Regional_Sales_Performance_Grain,CLUSTERED,False,True,Region Code,3,0
+Aggregate,Regional Sales Performance,CX_Aggregate_Regional_Sales_Performance_Grain,CLUSTERED,False,True,Sales Territory Key,4,0
+Aggregate,Regional Sales Performance,CX_Aggregate_Regional_Sales_Performance_Grain,CLUSTERED,False,True,Sales Channel Key,5,0
+Aggregate,Regional Sales Performance,PK_Aggregate_Regional_Sales_Performance,NONCLUSTERED,True,True,Regional Sales Perf Key,1,0
+Aggregate,Supplier Performance,CX_Aggregate_Supplier_Performance_Grain,CLUSTERED,False,True,Calendar Month,1,0
+Aggregate,Supplier Performance,CX_Aggregate_Supplier_Performance_Grain,CLUSTERED,False,True,Supplier Key,2,0
+Aggregate,Supplier Performance,CX_Aggregate_Supplier_Performance_Grain,CLUSTERED,False,True,Product Category Key,3,0
+Aggregate,Supplier Performance,IX_Aggregate_Supplier_Performance_Scorecard,NONCLUSTERED,False,False,Scorecard Rating Code,1,0
+Aggregate,Supplier Performance,IX_Aggregate_Supplier_Performance_Scorecard,NONCLUSTERED,False,False,Calendar Month,2,0
+Aggregate,Supplier Performance,IX_Aggregate_Supplier_Performance_Scorecard,NONCLUSTERED,False,False,Recognised Spend Reporting,0,0
+Aggregate,Supplier Performance,IX_Aggregate_Supplier_Performance_Scorecard,NONCLUSTERED,False,False,On Time In Full Percent,0,0
+Aggregate,Supplier Performance,IX_Aggregate_Supplier_Performance_Scorecard,NONCLUSTERED,False,False,Quality Reject Rate Percent,0,0
+Aggregate,Supplier Performance,PK_Aggregate_Supplier_Performance,NONCLUSTERED,True,True,Supplier Performance Key,1,0
+Dimension,Buying Group,IX_Dimension_Buying_Group_Current,NONCLUSTERED,False,False,Buying Group Code,1,0
+Dimension,Buying Group,IX_Dimension_Buying_Group_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Buying Group,PK_Dimension_Buying_Group,CLUSTERED,True,True,Buying Group Key,1,0
+Dimension,Carrier,PK_Dimension_Carrier,CLUSTERED,True,True,Carrier Key,1,0
+Dimension,Carrier,UQ_Dimension_Carrier_Service,NONCLUSTERED,False,True,Carrier Code,1,0
+Dimension,Carrier,UQ_Dimension_Carrier_Service,NONCLUSTERED,False,True,Service Code,2,0
+Dimension,City,IX_Dimension_City_Current,NONCLUSTERED,False,False,WWI City ID,1,0
+Dimension,City,IX_Dimension_City_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,City,IX_Dimension_City_Current,NONCLUSTERED,False,False,City Key,0,0
+Dimension,City,IX_Dimension_City_Current,NONCLUSTERED,False,False,Geography Key,0,0
+Dimension,City,IX_Dimension_City_Current,NONCLUSTERED,False,False,Tax Jurisdiction Key,0,0
+Dimension,City,IX_Dimension_City_WWICityID,NONCLUSTERED,False,False,WWI City ID,1,0
+Dimension,City,IX_Dimension_City_WWICityID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,City,IX_Dimension_City_WWICityID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,City,PK_Dimension_City,CLUSTERED,True,True,City Key,1,0
+Dimension,Cost Center,IX_Dimension_Cost_Center_Current,NONCLUSTERED,False,False,Cost Center Code,1,0
+Dimension,Cost Center,IX_Dimension_Cost_Center_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Cost Center,IX_Dimension_Cost_Center_Current,NONCLUSTERED,False,False,Cost Center Key,0,0
+Dimension,Cost Center,IX_Dimension_Cost_Center_Current,NONCLUSTERED,False,False,Parent Cost Center Key,0,0
+Dimension,Cost Center,IX_Dimension_Cost_Center_Current,NONCLUSTERED,False,False,Hierarchy Level,0,0
+Dimension,Cost Center,PK_Dimension_Cost_Center,CLUSTERED,True,True,Cost Center Key,1,0
+Dimension,Country,IX_Dimension_Country_Legacy_Code,NONCLUSTERED,False,False,Legacy Order Entry Code,1,0
+Dimension,Country,PK_Dimension_Country,CLUSTERED,True,True,Country Key,1,0
+Dimension,Country,UQ_Dimension_Country_Code,NONCLUSTERED,False,True,Country Code,1,0
+Dimension,Currency,PK_Dimension_Currency,CLUSTERED,True,True,Currency Key,1,0
+Dimension,Currency,UQ_Dimension_Currency_Code,NONCLUSTERED,False,True,Currency Code,1,0
+Dimension,Customer,IX_Dimension_Customer_Current,NONCLUSTERED,False,False,WWI Customer ID,1,0
+Dimension,Customer,IX_Dimension_Customer_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Customer,IX_Dimension_Customer_Current,NONCLUSTERED,False,False,Customer Key,0,0
+Dimension,Customer,IX_Dimension_Customer_Current,NONCLUSTERED,False,False,Region Code,0,0
+Dimension,Customer,IX_Dimension_Customer_Current,NONCLUSTERED,False,False,Row Hash Type 2,0,0
+Dimension,Customer,IX_Dimension_Customer_Current,NONCLUSTERED,False,False,Version Number,0,0
+Dimension,Customer,IX_Dimension_Customer_Inferred,NONCLUSTERED,False,False,Is Inferred Member,1,0
+Dimension,Customer,IX_Dimension_Customer_Inferred,NONCLUSTERED,False,False,Customer Key,0,0
+Dimension,Customer,IX_Dimension_Customer_Inferred,NONCLUSTERED,False,False,WWI Customer ID,0,0
+Dimension,Customer,IX_Dimension_Customer_Inferred,NONCLUSTERED,False,False,Source System Code,0,0
+Dimension,Customer,IX_Dimension_Customer_WWICustomerID,NONCLUSTERED,False,False,WWI Customer ID,1,0
+Dimension,Customer,IX_Dimension_Customer_WWICustomerID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,Customer,IX_Dimension_Customer_WWICustomerID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,Customer,PK_Dimension_Customer,CLUSTERED,True,True,Customer Key,1,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Current,NONCLUSTERED,False,False,Is Current Membership,1,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Current,NONCLUSTERED,False,False,WWI Customer ID,2,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Current,NONCLUSTERED,False,False,Buying Group Key,0,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Current,NONCLUSTERED,False,False,Allocation Factor,0,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Group,NONCLUSTERED,False,False,Buying Group Code,1,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Group,NONCLUSTERED,False,False,Membership From,2,0
+Dimension,Customer Buying Group Bridge,IX_Dimension_Customer_Buying_Group_Bridge_Group,NONCLUSTERED,False,False,Membership To,3,0
+Dimension,Customer Buying Group Bridge,PK_Dimension_Customer_Buying_Group_Bridge,CLUSTERED,True,True,Customer Buying Group Bridge Key,1,0
+Dimension,Customer Buying Group Bridge,UQ_Dimension_Customer_Buying_Group_Bridge_Period,NONCLUSTERED,False,True,WWI Customer ID,1,0
+Dimension,Customer Buying Group Bridge,UQ_Dimension_Customer_Buying_Group_Bridge_Period,NONCLUSTERED,False,True,Buying Group Code,2,0
+Dimension,Customer Buying Group Bridge,UQ_Dimension_Customer_Buying_Group_Bridge_Period,NONCLUSTERED,False,True,Membership From,3,0
+Dimension,Customer Category,PK_Dimension_Customer_Category,CLUSTERED,True,True,Customer Category Key,1,0
+Dimension,Customer Category,UQ_Dimension_Customer_Category_Code,NONCLUSTERED,False,True,Category Code,1,0
+Dimension,Customer Demographic,IX_Dimension_Customer_Demographic_Bands,NONCLUSTERED,False,False,Region Code,1,0
+Dimension,Customer Demographic,IX_Dimension_Customer_Demographic_Bands,NONCLUSTERED,False,False,Credit Risk Class,2,0
+Dimension,Customer Demographic,IX_Dimension_Customer_Demographic_Bands,NONCLUSTERED,False,False,Annual Spend Band,3,0
+Dimension,Customer Demographic,PK_Dimension_Customer_Demographic,CLUSTERED,True,True,Customer Demographic Key,1,0
+Dimension,Customer Demographic,UQ_Dimension_Customer_Demographic_Profile,NONCLUSTERED,False,True,Profile Hash,1,0
+Dimension,Customer Segment,IX_Dimension_Customer_Segment_Current,NONCLUSTERED,False,False,Segment Code,1,0
+Dimension,Customer Segment,IX_Dimension_Customer_Segment_Current,NONCLUSTERED,False,False,Region Code,2,0
+Dimension,Customer Segment,IX_Dimension_Customer_Segment_Current,NONCLUSTERED,False,False,Is Current Row,3,0
+Dimension,Customer Segment,PK_Dimension_Customer_Segment,CLUSTERED,True,True,Customer Segment Key,1,0
+Dimension,Date,IX_Dimension_Date_Calendar_Month,NONCLUSTERED,False,False,Calendar Year,1,0
+Dimension,Date,IX_Dimension_Date_Calendar_Month,NONCLUSTERED,False,False,Calendar Month Number,2,0
+Dimension,Date,IX_Dimension_Date_Calendar_Month,NONCLUSTERED,False,False,Date,0,0
+Dimension,Date,PK_Dimension_Date,CLUSTERED,True,True,Date,1,0
+Dimension,Employee,IX_Dimension_Employee_Current,NONCLUSTERED,False,False,WWI Employee ID,1,0
+Dimension,Employee,IX_Dimension_Employee_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Employee,IX_Dimension_Employee_Current,NONCLUSTERED,False,False,Employee Key,0,0
+Dimension,Employee,IX_Dimension_Employee_Current,NONCLUSTERED,False,False,Manager Employee Key,0,0
+Dimension,Employee,IX_Dimension_Employee_Current,NONCLUSTERED,False,False,Organisation Level,0,0
+Dimension,Employee,IX_Dimension_Employee_WWIEmployeeID,NONCLUSTERED,False,False,WWI Employee ID,1,0
+Dimension,Employee,IX_Dimension_Employee_WWIEmployeeID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,Employee,IX_Dimension_Employee_WWIEmployeeID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,Employee,PK_Dimension_Employee,CLUSTERED,True,True,Employee Key,1,0
+Dimension,Employee Territory Bridge,IX_Dimension_Employee_Territory_Bridge_Territory,NONCLUSTERED,False,False,Sales Territory Code,1,0
+Dimension,Employee Territory Bridge,IX_Dimension_Employee_Territory_Bridge_Territory,NONCLUSTERED,False,False,Alignment Year,2,0
+Dimension,Employee Territory Bridge,IX_Dimension_Employee_Territory_Bridge_Territory,NONCLUSTERED,False,False,WWI Employee ID,0,0
+Dimension,Employee Territory Bridge,IX_Dimension_Employee_Territory_Bridge_Territory,NONCLUSTERED,False,False,Allocation Factor,0,0
+Dimension,Employee Territory Bridge,IX_Dimension_Employee_Territory_Bridge_Territory,NONCLUSTERED,False,False,Coverage Role Code,0,0
+Dimension,Employee Territory Bridge,PK_Dimension_Employee_Territory_Bridge,CLUSTERED,True,True,Employee Territory Bridge Key,1,0
+Dimension,Employee Territory Bridge,UQ_Dimension_Employee_Territory_Bridge_Period,NONCLUSTERED,False,True,WWI Employee ID,1,0
+Dimension,Employee Territory Bridge,UQ_Dimension_Employee_Territory_Bridge_Period,NONCLUSTERED,False,True,Sales Territory Code,2,0
+Dimension,Employee Territory Bridge,UQ_Dimension_Employee_Territory_Bridge_Period,NONCLUSTERED,False,True,Coverage From,3,0
+Dimension,Fiscal Calendar,IX_Dimension_Fiscal_Calendar_Date,NONCLUSTERED,False,False,DateKey,1,0
+Dimension,Fiscal Calendar,IX_Dimension_Fiscal_Calendar_Date,NONCLUSTERED,False,False,Country Code,2,0
+Dimension,Fiscal Calendar,IX_Dimension_Fiscal_Calendar_Date,NONCLUSTERED,False,False,Is Working Day,0,0
+Dimension,Fiscal Calendar,IX_Dimension_Fiscal_Calendar_Date,NONCLUSTERED,False,False,Working Day Of Month,0,0
+Dimension,Fiscal Calendar,IX_Dimension_Fiscal_Calendar_Date,NONCLUSTERED,False,False,Fiscal Period Label,0,0
+Dimension,Fiscal Calendar,PK_Dimension_Fiscal_Calendar,CLUSTERED,True,True,Fiscal Calendar Key,1,0
+Dimension,Fiscal Calendar,UQ_Dimension_Fiscal_Calendar_Country_Date,NONCLUSTERED,False,True,Country Code,1,0
+Dimension,Fiscal Calendar,UQ_Dimension_Fiscal_Calendar_Country_Date,NONCLUSTERED,False,True,Date,2,0
+Dimension,Geography,PK_Dimension_Geography,CLUSTERED,True,True,Geography Key,1,0
+Dimension,Geography,UQ_Dimension_Geography_Country_Subdivision,NONCLUSTERED,False,True,Country Code,1,0
+Dimension,Geography,UQ_Dimension_Geography_Country_Subdivision,NONCLUSTERED,False,True,Subdivision Code,2,0
+Dimension,GL Account,IX_Dimension_GL_Account_Parent,NONCLUSTERED,False,False,Parent GL Account Key,1,0
+Dimension,GL Account,IX_Dimension_GL_Account_Parent,NONCLUSTERED,False,False,GL Account Code,0,0
+Dimension,GL Account,IX_Dimension_GL_Account_Parent,NONCLUSTERED,False,False,Hierarchy Level,0,0
+Dimension,GL Account,IX_Dimension_GL_Account_Parent,NONCLUSTERED,False,False,Is Leaf Node,0,0
+Dimension,GL Account,PK_Dimension_GL_Account,CLUSTERED,True,True,GL Account Key,1,0
+Dimension,GL Account,UQ_Dimension_GL_Account_Code,NONCLUSTERED,False,True,GL Account Code,1,0
+Dimension,Loyalty Tier,PK_Dimension_Loyalty_Tier,CLUSTERED,True,True,Loyalty Tier Key,1,0
+Dimension,Loyalty Tier,UQ_Dimension_Loyalty_Tier_Code,NONCLUSTERED,False,True,Programme Code,1,0
+Dimension,Loyalty Tier,UQ_Dimension_Loyalty_Tier_Code,NONCLUSTERED,False,True,Loyalty Tier Code,2,0
+Dimension,Order Status Junk,PK_Dimension_Order_Status_Junk,CLUSTERED,True,True,Order Status Junk Key,1,0
+Dimension,Order Status Junk,UQ_Dimension_Order_Status_Junk_Hash,NONCLUSTERED,False,True,Combination Hash,1,0
+Dimension,Payment Method,IX_Dimension_Payment_Method_WWIPaymentMethodID,NONCLUSTERED,False,False,WWI Payment Method ID,1,0
+Dimension,Payment Method,IX_Dimension_Payment_Method_WWIPaymentMethodID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,Payment Method,IX_Dimension_Payment_Method_WWIPaymentMethodID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,Payment Method,PK_Dimension_Payment_Method,CLUSTERED,True,True,Payment Method Key,1,0
+Dimension,Payment Terms,PK_Dimension_Payment_Terms,CLUSTERED,True,True,Payment Terms Key,1,0
+Dimension,Payment Terms,UQ_Dimension_Payment_Terms_Code,NONCLUSTERED,False,True,Payment Terms Code,1,0
+Dimension,Product Category,PK_Dimension_Product_Category,CLUSTERED,True,True,Product Category Key,1,0
+Dimension,Product Category,UQ_Dimension_Product_Category_Code,NONCLUSTERED,False,True,Category Code,1,0
+Dimension,Product Hierarchy,IX_Dimension_Product_Hierarchy_Parent,NONCLUSTERED,False,False,Parent Product Hierarchy Key,1,0
+Dimension,Product Hierarchy,IX_Dimension_Product_Hierarchy_Parent,NONCLUSTERED,False,False,Hierarchy Node Code,0,0
+Dimension,Product Hierarchy,IX_Dimension_Product_Hierarchy_Parent,NONCLUSTERED,False,False,Hierarchy Level,0,0
+Dimension,Product Hierarchy,IX_Dimension_Product_Hierarchy_Parent,NONCLUSTERED,False,False,Is Leaf Node,0,0
+Dimension,Product Hierarchy,IX_Dimension_Product_Hierarchy_Path,NONCLUSTERED,False,False,Hierarchy Path,1,0
+Dimension,Product Hierarchy,PK_Dimension_Product_Hierarchy,CLUSTERED,True,True,Product Hierarchy Key,1,0
+Dimension,Product Hierarchy,UQ_Dimension_Product_Hierarchy_Node,NONCLUSTERED,False,True,Hierarchy Node Code,1,0
+Dimension,Promotion,IX_Dimension_Promotion_Current,NONCLUSTERED,False,False,Promotion Code,1,0
+Dimension,Promotion,IX_Dimension_Promotion_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Promotion,IX_Dimension_Promotion_Current,NONCLUSTERED,False,False,Promotion Key,0,0
+Dimension,Promotion,IX_Dimension_Promotion_Current,NONCLUSTERED,False,False,Start Date,0,0
+Dimension,Promotion,IX_Dimension_Promotion_Current,NONCLUSTERED,False,False,End Date,0,0
+Dimension,Promotion,IX_Dimension_Promotion_Current,NONCLUSTERED,False,False,Row Hash Type 2,0,0
+Dimension,Promotion,PK_Dimension_Promotion,CLUSTERED,True,True,Promotion Key,1,0
+Dimension,Region,PK_Dimension_Region,CLUSTERED,True,True,Region Key,1,0
+Dimension,Region,UQ_Dimension_Region_Code,NONCLUSTERED,False,True,Region Code,1,0
+Dimension,Return Reason,PK_Dimension_Return_Reason,CLUSTERED,True,True,Return Reason Key,1,0
+Dimension,Return Reason,UQ_Dimension_Return_Reason_Code,NONCLUSTERED,False,True,Return Reason Code,1,0
+Dimension,Return Reason,UQ_Dimension_Return_Reason_Code,NONCLUSTERED,False,True,Reason Source Set,2,0
+Dimension,Sales Channel,PK_Dimension_Sales_Channel,CLUSTERED,True,True,Sales Channel Key,1,0
+Dimension,Sales Channel,UQ_Dimension_Sales_Channel_Code,NONCLUSTERED,False,True,Sales Channel Code,1,0
+Dimension,Sales Channel,UQ_Dimension_Sales_Channel_Code,NONCLUSTERED,False,True,Region Code,2,0
+Dimension,Sales Territory,PK_Dimension_Sales_Territory,CLUSTERED,True,True,Sales Territory Key,1,0
+Dimension,Sales Territory,UQ_Dimension_Sales_Territory_Code,NONCLUSTERED,False,True,Sales Territory Code,1,0
+Dimension,Salesperson,IX_Dimension_Salesperson_Current,NONCLUSTERED,False,False,WWI Employee ID,1,0
+Dimension,Salesperson,IX_Dimension_Salesperson_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Salesperson,IX_Dimension_Salesperson_Current,NONCLUSTERED,False,False,Salesperson Key,0,0
+Dimension,Salesperson,IX_Dimension_Salesperson_Current,NONCLUSTERED,False,False,Sales Territory Key,0,0
+Dimension,Salesperson,IX_Dimension_Salesperson_Current,NONCLUSTERED,False,False,Row Hash Type 2,0,0
+Dimension,Salesperson,PK_Dimension_Salesperson,CLUSTERED,True,True,Salesperson Key,1,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_Current,NONCLUSTERED,False,False,WWI Stock Item ID,1,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_Current,NONCLUSTERED,False,False,Listing Region Code,2,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_Current,NONCLUSTERED,False,False,Is Current Row,3,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_Current,NONCLUSTERED,False,False,Stock Item Key,0,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_Current,NONCLUSTERED,False,False,Row Hash Type 2,0,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_Current,NONCLUSTERED,False,False,Version Number,0,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_WWIStockItemID,NONCLUSTERED,False,False,WWI Stock Item ID,1,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_WWIStockItemID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,Stock Item,IX_Dimension_Stock_Item_WWIStockItemID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,Stock Item,PK_Dimension_Stock_Item,CLUSTERED,True,True,Stock Item Key,1,0
+Dimension,Supplier,IX_Dimension_Supplier_Current,NONCLUSTERED,False,False,WWI Supplier ID,1,0
+Dimension,Supplier,IX_Dimension_Supplier_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Supplier,IX_Dimension_Supplier_Current,NONCLUSTERED,False,False,Supplier Key,0,0
+Dimension,Supplier,IX_Dimension_Supplier_Current,NONCLUSTERED,False,False,Row Hash Type 2,0,0
+Dimension,Supplier,IX_Dimension_Supplier_Current,NONCLUSTERED,False,False,Region Code,0,0
+Dimension,Supplier,IX_Dimension_Supplier_WWISupplierID,NONCLUSTERED,False,False,WWI Supplier ID,1,0
+Dimension,Supplier,IX_Dimension_Supplier_WWISupplierID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,Supplier,IX_Dimension_Supplier_WWISupplierID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,Supplier,PK_Dimension_Supplier,CLUSTERED,True,True,Supplier Key,1,0
+Dimension,Supplier Category,IX_Dimension_Supplier_Category_Legacy,NONCLUSTERED,False,False,Legacy Purchasing Code,1,0
+Dimension,Supplier Category,PK_Dimension_Supplier_Category,CLUSTERED,True,True,Supplier Category Key,1,0
+Dimension,Supplier Category,UQ_Dimension_Supplier_Category_Code,NONCLUSTERED,False,True,Supplier Category Code,1,0
+Dimension,Tax Jurisdiction,IX_Dimension_Tax_Jurisdiction_Lookup,NONCLUSTERED,False,False,Country Code,1,0
+Dimension,Tax Jurisdiction,IX_Dimension_Tax_Jurisdiction_Lookup,NONCLUSTERED,False,False,Subdivision Code,2,0
+Dimension,Tax Jurisdiction,IX_Dimension_Tax_Jurisdiction_Lookup,NONCLUSTERED,False,False,Rate Effective From,3,0
+Dimension,Tax Jurisdiction,IX_Dimension_Tax_Jurisdiction_Lookup,NONCLUSTERED,False,False,Tax Jurisdiction Key,0,0
+Dimension,Tax Jurisdiction,IX_Dimension_Tax_Jurisdiction_Lookup,NONCLUSTERED,False,False,Combined Rate,0,0
+Dimension,Tax Jurisdiction,IX_Dimension_Tax_Jurisdiction_Lookup,NONCLUSTERED,False,False,Standard Rate,0,0
+Dimension,Tax Jurisdiction,PK_Dimension_Tax_Jurisdiction,CLUSTERED,True,True,Tax Jurisdiction Key,1,0
+Dimension,Tax Jurisdiction,UQ_Dimension_Tax_Jurisdiction_Period,NONCLUSTERED,False,True,Tax Jurisdiction Code,1,0
+Dimension,Tax Jurisdiction,UQ_Dimension_Tax_Jurisdiction_Period,NONCLUSTERED,False,True,Rate Effective From,2,0
+Dimension,Time,PK_Dimension_Time,CLUSTERED,True,True,Time Key,1,0
+Dimension,Transaction Type,IX_Dimension_Transaction_Type_WWITransactionTypeID,NONCLUSTERED,False,False,WWI Transaction Type ID,1,0
+Dimension,Transaction Type,IX_Dimension_Transaction_Type_WWITransactionTypeID,NONCLUSTERED,False,False,Valid From,2,0
+Dimension,Transaction Type,IX_Dimension_Transaction_Type_WWITransactionTypeID,NONCLUSTERED,False,False,Valid To,3,0
+Dimension,Transaction Type,PK_Dimension_Transaction_Type,CLUSTERED,True,True,Transaction Type Key,1,0
+Dimension,Vendor Contract,IX_Dimension_Vendor_Contract_Current,NONCLUSTERED,False,False,Contract Number,1,0
+Dimension,Vendor Contract,IX_Dimension_Vendor_Contract_Current,NONCLUSTERED,False,False,Is Current Row,2,0
+Dimension,Vendor Contract,IX_Dimension_Vendor_Contract_Current,NONCLUSTERED,False,False,Vendor Contract Key,0,0
+Dimension,Vendor Contract,IX_Dimension_Vendor_Contract_Current,NONCLUSTERED,False,False,Amendment Number,0,0
+Dimension,Vendor Contract,IX_Dimension_Vendor_Contract_Current,NONCLUSTERED,False,False,Supplier Key,0,0
+Dimension,Vendor Contract,PK_Dimension_Vendor_Contract,CLUSTERED,True,True,Vendor Contract Key,1,0
+Dimension,Warehouse Site,PK_Dimension_Warehouse_Site,CLUSTERED,True,True,Warehouse Site Key,1,0
+Dimension,Warehouse Site,UQ_Dimension_Warehouse_Site_Code,NONCLUSTERED,False,True,Warehouse Site Code,1,0
+etl,ArchiveExpiryList,PK_ArchiveExpiryList,CLUSTERED,True,True,ArchiveExpiryListId,1,0
+etl,ArchiveExpiryList,UQ_ArchiveExpiryList_Path,NONCLUSTERED,False,True,ArchivePath,1,0
+etl,Batch,IX_Batch_BusinessDate,NONCLUSTERED,False,False,BusinessDate,1,0
+etl,Batch,IX_Batch_BusinessDate,NONCLUSTERED,False,False,BatchType,2,0
+etl,Batch,IX_Batch_BusinessDate,NONCLUSTERED,False,False,Status,0,0
+etl,Batch,PK_Batch,CLUSTERED,True,True,BatchId,1,0
+etl,BatchArchive,PK_BatchArchive,CLUSTERED,True,True,BatchArchiveId,1,0
+etl,BatchArchive,UQ_BatchArchive_Batch,NONCLUSTERED,False,True,BatchId,1,0
+etl,BatchHold,IX_BatchHold_Open,NONCLUSTERED,False,False,IsCleared,1,0
+etl,BatchHold,IX_BatchHold_Open,NONCLUSTERED,False,False,RaisedAtUtc,2,0
+etl,BatchHold,PK_BatchHold,CLUSTERED,True,True,BatchHoldId,1,0
+etl,BatchStep,IX_BatchStep_BatchId,NONCLUSTERED,False,False,BatchId,1,0
+etl,BatchStep,IX_BatchStep_BatchId,NONCLUSTERED,False,False,StepSequence,2,0
+etl,BatchStep,PK_BatchStep,CLUSTERED,True,True,BatchStepId,1,0
+etl,BatchStepRerunRequest,IX_BatchStepRerunRequest_Batch,NONCLUSTERED,False,False,BatchId,1,0
+etl,BatchStepRerunRequest,IX_BatchStepRerunRequest_Batch,NONCLUSTERED,False,False,RequestStatus,2,0
+etl,BatchStepRerunRequest,PK_BatchStepRerunRequest,CLUSTERED,True,True,RerunRequestId,1,0
+etl,Configuration,PK_Configuration,CLUSTERED,True,True,ConfigurationId,1,0
+etl,Configuration,UQ_Configuration_Key,NONCLUSTERED,False,True,ConfigurationKey,1,0
+etl,Configuration,UQ_Configuration_Key,NONCLUSTERED,False,True,EnvironmentCode,2,0
+etl,ControlPurgeAudit,PK_ControlPurgeAudit,CLUSTERED,True,True,ControlPurgeAuditId,1,0
+etl,DataQualityResult,IX_DataQualityResult_Batch,NONCLUSTERED,False,False,BatchId,1,0
+etl,DataQualityResult,IX_DataQualityResult_Batch,NONCLUSTERED,False,False,RuleCode,2,0
+etl,DataQualityResult,IX_DataQualityResult_Batch,NONCLUSTERED,False,False,MeasuredValue,0,0
+etl,DataQualityResult,IX_DataQualityResult_Batch,NONCLUSTERED,False,False,ThresholdValue,0,0
+etl,DataQualityResult,IX_DataQualityResult_Batch,NONCLUSTERED,False,False,ResultStatus,0,0
+etl,DataQualityResult,IX_DataQualityResult_Object,NONCLUSTERED,False,False,ObjectName,1,0
+etl,DataQualityResult,IX_DataQualityResult_Object,NONCLUSTERED,False,False,EvaluatedAtUtc,2,0
+etl,DataQualityResult,PK_DataQualityResult,CLUSTERED,True,True,DataQualityResultId,1,0
+etl,DataQualityRule,IX_DataQualityRule_Group,NONCLUSTERED,False,False,RuleGroupCode,1,0
+etl,DataQualityRule,IX_DataQualityRule_Group,NONCLUSTERED,False,False,IsActive,2,0
+etl,DataQualityRule,IX_DataQualityRule_Group,NONCLUSTERED,False,False,RuleCode,0,0
+etl,DataQualityRule,IX_DataQualityRule_Group,NONCLUSTERED,False,False,ObjectName,0,0
+etl,DataQualityRule,IX_DataQualityRule_Group,NONCLUSTERED,False,False,SeverityCode,0,0
+etl,DataQualityRule,IX_DataQualityRule_Group,NONCLUSTERED,False,False,ThresholdValue,0,0
+etl,DataQualityRule,IX_DataQualityRule_Object,NONCLUSTERED,False,False,ObjectName,1,0
+etl,DataQualityRule,IX_DataQualityRule_Object,NONCLUSTERED,False,False,IsActive,2,0
+etl,DataQualityRule,PK_DataQualityRule,CLUSTERED,True,True,DataQualityRuleId,1,0
+etl,DataQualityRule,UQ_DataQualityRule_RuleCode,NONCLUSTERED,False,True,RuleCode,1,0
+etl,DataQualityRuleException,IX_DataQualityRuleException_Rule,NONCLUSTERED,False,False,RuleCode,1,0
+etl,DataQualityRuleException,IX_DataQualityRuleException_Rule,NONCLUSTERED,False,False,EffectiveFrom,2,0
+etl,DataQualityRuleException,IX_DataQualityRuleException_Rule,NONCLUSTERED,False,False,EffectiveTo,3,0
+etl,DataQualityRuleException,PK_DataQualityRuleException,CLUSTERED,True,True,RuleExceptionId,1,0
+etl,ErrorLog,IX_ErrorLog_Batch,NONCLUSTERED,False,False,BatchId,1,0
+etl,ErrorLog,IX_ErrorLog_Batch,NONCLUSTERED,False,False,LoggedAtUtc,2,0
+etl,ErrorLog,PK_ErrorLog,CLUSTERED,True,True,ErrorLogId,1,0
+etl,FactRekeyQueue,IX_FactRekeyQueue_Open,NONCLUSTERED,False,False,QueueStatus,1,0
+etl,FactRekeyQueue,IX_FactRekeyQueue_Open,NONCLUSTERED,False,False,DimensionName,2,0
+etl,FactRekeyQueue,IX_FactRekeyQueue_Open,NONCLUSTERED,False,False,FactTableName,0,0
+etl,FactRekeyQueue,IX_FactRekeyQueue_Open,NONCLUSTERED,False,False,BusinessKey,0,0
+etl,FactRekeyQueue,IX_FactRekeyQueue_Open,NONCLUSTERED,False,False,AttemptCount,0,0
+etl,FactRekeyQueue,PK_FactRekeyQueue,CLUSTERED,True,True,FactRekeyQueueId,1,0
+etl,FileControlTotal,PK_FileControlTotal,CLUSTERED,True,True,FileControlTotalId,1,0
+etl,FileControlTotal,UQ_FileControlTotal_File,NONCLUSTERED,False,True,FileName,1,0
+etl,FileIngestionLog,IX_FileIngestionLog_File,NONCLUSTERED,False,False,FileName,1,0
+etl,FileIngestionLog,IX_FileIngestionLog_File,NONCLUSTERED,False,False,ReceivedAtUtc,2,0
+etl,FileIngestionLog,PK_FileIngestionLog,CLUSTERED,True,True,FileIngestionLogId,1,0
+etl,FxRateAvailability,PK_FxRateAvailability,CLUSTERED,True,True,FxRateAvailabilityId,1,0
+etl,FxRateAvailability,UQ_FxRateAvailability,NONCLUSTERED,False,True,RateDate,1,0
+etl,FxRateAvailability,UQ_FxRateAvailability,NONCLUSTERED,False,True,RegionCode,2,0
+etl,InboundFileRegister,IX_InboundFileRegister_Archive,NONCLUSTERED,False,False,IsArchived,1,0
+etl,InboundFileRegister,IX_InboundFileRegister_Archive,NONCLUSTERED,False,False,ArchivedAtUtc,2,0
+etl,InboundFileRegister,IX_InboundFileRegister_Feed,NONCLUSTERED,False,False,FeedCode,1,0
+etl,InboundFileRegister,IX_InboundFileRegister_Feed,NONCLUSTERED,False,False,ReceivedAtUtc,2,0
+etl,InboundFileRegister,IX_InboundFileRegister_Feed,NONCLUSTERED,False,False,ProcessingStatus,0,0
+etl,InboundFileRegister,IX_InboundFileRegister_Feed,NONCLUSTERED,False,False,IsQuarantined,0,0
+etl,InboundFileRegister,IX_InboundFileRegister_Feed,NONCLUSTERED,False,False,IsArchived,0,0
+etl,InboundFileRegister,PK_InboundFileRegister,CLUSTERED,True,True,InboundFileId,1,0
+etl,LoadVolumeHistory,PK_LoadVolumeHistory,CLUSTERED,True,True,LoadVolumeHistoryId,1,0
+etl,LoadVolumeHistory,UQ_LoadVolumeHistory,NONCLUSTERED,False,True,VolumeMountPoint,1,0
+etl,LoadVolumeHistory,UQ_LoadVolumeHistory,NONCLUSTERED,False,True,LoadDate,2,0
+etl,MaintenanceLog,IX_MaintenanceLog_Task,NONCLUSTERED,False,False,TaskName,1,0
+etl,MaintenanceLog,IX_MaintenanceLog_Task,NONCLUSTERED,False,False,RecordedAtUtc,2,0
+etl,MaintenanceLog,PK_MaintenanceLog,CLUSTERED,True,True,MaintenanceLogId,1,0
+etl,OperatorNotification,IX_OperatorNotification_Open,NONCLUSTERED,False,False,IsAcknowledged,1,0
+etl,OperatorNotification,IX_OperatorNotification_Open,NONCLUSTERED,False,False,RaisedAtUtc,2,0
+etl,OperatorNotification,IX_OperatorNotification_Open,NONCLUSTERED,False,False,Severity,0,0
+etl,OperatorNotification,IX_OperatorNotification_Open,NONCLUSTERED,False,False,NotificationTypeCode,0,0
+etl,OperatorNotification,IX_OperatorNotification_Open,NONCLUSTERED,False,False,Subject,0,0
+etl,OperatorNotification,PK_OperatorNotification,CLUSTERED,True,True,OperatorNotificationId,1,0
+etl,PackageDependency,PK_PackageDependency,CLUSTERED,True,True,PackageDependencyId,1,0
+etl,PackageDependency,UQ_PackageDependency,NONCLUSTERED,False,True,PackageName,1,0
+etl,PackageDependency,UQ_PackageDependency,NONCLUSTERED,False,True,DependsOnPackage,2,0
+etl,PackageExecution,IX_PackageExecution_Batch,NONCLUSTERED,False,False,BatchId,1,0
+etl,PackageExecution,IX_PackageExecution_Batch,NONCLUSTERED,False,False,PackageName,2,0
+etl,PackageExecution,IX_PackageExecution_Batch,NONCLUSTERED,False,False,Status,0,0
+etl,PackageExecution,IX_PackageExecution_Batch,NONCLUSTERED,False,False,RowsInserted,0,0
+etl,PackageExecution,IX_PackageExecution_Package,NONCLUSTERED,False,False,PackageName,1,0
+etl,PackageExecution,IX_PackageExecution_Package,NONCLUSTERED,False,False,StartedAtUtc,2,0
+etl,PackageExecution,PK_PackageExecution,CLUSTERED,True,True,PackageExecutionId,1,0
+etl,PreflightResult,IX_PreflightResult_Check,NONCLUSTERED,False,False,CheckName,1,0
+etl,PreflightResult,IX_PreflightResult_Check,NONCLUSTERED,False,False,CheckedAtUtc,2,0
+etl,PreflightResult,PK_PreflightResult,CLUSTERED,True,True,PreflightResultId,1,0
+etl,PurgeAudit,PK_PurgeAudit,CLUSTERED,True,True,PurgeAuditId,1,0
+etl,ReconciliationExemption,PK_ReconciliationExemption,CLUSTERED,True,True,ExemptionId,1,0
+etl,ReconciliationExemption,UQ_ReconciliationExemption,NONCLUSTERED,False,True,ObjectName,1,0
+etl,ReconciliationResult,IX_ReconciliationResult_Batch,NONCLUSTERED,False,False,BatchId,1,0
+etl,ReconciliationResult,IX_ReconciliationResult_Batch,NONCLUSTERED,False,False,VarianceStatus,2,0
+etl,ReconciliationResult,IX_ReconciliationResult_Batch,NONCLUSTERED,False,False,ReconciliationName,0,0
+etl,ReconciliationResult,IX_ReconciliationResult_Batch,NONCLUSTERED,False,False,ObjectName,0,0
+etl,ReconciliationResult,IX_ReconciliationResult_Batch,NONCLUSTERED,False,False,VarianceAmount,0,0
+etl,ReconciliationResult,IX_ReconciliationResult_Period,NONCLUSTERED,False,False,AccountingPeriod,1,0
+etl,ReconciliationResult,IX_ReconciliationResult_Period,NONCLUSTERED,False,False,VarianceStatus,2,0
+etl,ReconciliationResult,IX_ReconciliationResult_Period,NONCLUSTERED,False,False,LedgerCode,0,0
+etl,ReconciliationResult,IX_ReconciliationResult_Period,NONCLUSTERED,False,False,AccountCode,0,0
+etl,ReconciliationResult,IX_ReconciliationResult_Period,NONCLUSTERED,False,False,VarianceAmount,0,0
+etl,ReconciliationResult,PK_ReconciliationResult,CLUSTERED,True,True,ReconciliationResultId,1,0
+etl,RegionPeriodStatus,PK_RegionPeriodStatus,CLUSTERED,True,True,RegionPeriodStatusId,1,0
+etl,RegionPeriodStatus,UQ_RegionPeriodStatus_Region,NONCLUSTERED,False,True,RegionCode,1,0
+etl,RejectedRecord,IX_RejectedRecord_Object,NONCLUSTERED,False,False,ObjectName,1,0
+etl,RejectedRecord,IX_RejectedRecord_Object,NONCLUSTERED,False,False,LoggedAtUtc,2,0
+etl,RejectedRecord,IX_RejectedRecord_Object,NONCLUSTERED,False,False,RejectReasonCode,0,0
+etl,RejectedRecord,IX_RejectedRecord_Object,NONCLUSTERED,False,False,IsReprocessed,0,0
+etl,RejectedRecord,PK_RejectedRecord,CLUSTERED,True,True,RejectedRecordId,1,0
+etl,RejectedRecordStaging,IX_RejectedRecordStaging_LoadTag,NONCLUSTERED,False,False,LoadTag,1,0
+etl,RejectedRecordStaging,PK_RejectedRecordStaging,CLUSTERED,True,True,RejectedRecordStagingId,1,0
+etl,RequiredConfigurationKey,PK_RequiredConfigurationKey,CLUSTERED,True,True,RequiredConfigurationKeyId,1,0
+etl,RequiredConfigurationKey,UQ_RequiredConfigurationKey,NONCLUSTERED,False,True,ConfigurationKey,1,0
+etl,RequiredConfigurationKey,UQ_RequiredConfigurationKey,NONCLUSTERED,False,True,EnvironmentCode,2,0
+etl,RowCountAudit,IX_RowCountAudit_Object,NONCLUSTERED,False,False,ObjectName,1,0
+etl,RowCountAudit,IX_RowCountAudit_Object,NONCLUSTERED,False,False,RecordedAtUtc,2,0
+etl,RowCountAudit,PK_RowCountAudit,CLUSTERED,True,True,RowCountAuditId,1,0
+etl,RowCountTolerance,PK_RowCountTolerance,CLUSTERED,True,True,RowCountToleranceId,1,0
+etl,RowCountTolerance,UQ_RowCountTolerance_Object,NONCLUSTERED,False,True,ObjectName,1,0
+etl,SourceSystem,PK_SourceSystem,CLUSTERED,True,True,SourceSystemId,1,0
+etl,SourceSystem,UQ_SourceSystem_Code,NONCLUSTERED,False,True,SourceSystemCode,1,0
+etl,StagingTableRegister,PK_StagingTableRegister,CLUSTERED,True,True,StagingTableId,1,0
+etl,StagingTableRegister,UQ_StagingTableRegister,NONCLUSTERED,False,True,SchemaName,1,0
+etl,StagingTableRegister,UQ_StagingTableRegister,NONCLUSTERED,False,True,TableName,2,0
+etl,SupplierScoringWeight,PK_SupplierScoringWeight,CLUSTERED,True,True,SupplierScoringWeightId,1,0
+etl,SupplierScoringWeight,UQ_SupplierScoringWeight_Region,NONCLUSTERED,False,True,RegionCode,1,0
+etl,Watermark,PK_Watermark,CLUSTERED,True,True,WatermarkId,1,0
+etl,Watermark,UQ_Watermark_Object,NONCLUSTERED,False,True,SourceSystemCode,1,0
+etl,Watermark,UQ_Watermark_Object,NONCLUSTERED,False,True,ObjectName,2,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Note Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Note Date Key,0,1
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Original Invoice Date Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Bill To Customer Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Salesperson Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Return Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Note Number,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Note Line Number,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Original Invoice Number,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Reason Code,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Tax Adjustment Reason Code,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Approved By Employee Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Quantity Credited,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Excluding Tax,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Tax Credit Amount,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Including Tax,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Credit Including Tax Reporting,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Tax Regime Code,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,VAT Rate,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,GST Rate,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Sales Tax Rate,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Goodwill Flag,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Rebate Settlement Flag,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Credit Note,CCX_Fact_Credit_Note,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Credit Note,IX_Fact_Credit_Note_Original_Invoice,NONCLUSTERED,False,False,Original Invoice Number,1,0
+Fact,Credit Note,IX_Fact_Credit_Note_Original_Invoice,NONCLUSTERED,False,False,Credit Including Tax Reporting,0,0
+Fact,Credit Note,IX_Fact_Credit_Note_Original_Invoice,NONCLUSTERED,False,False,Credit Reason Code,0,0
+Fact,Credit Note,IX_Fact_Credit_Note_Original_Invoice,NONCLUSTERED,False,False,Credit Note Date Key,0,1
+Fact,Credit Note,PK_Fact_Credit_Note,NONCLUSTERED,True,True,Credit Note Key,1,0
+Fact,Credit Note,PK_Fact_Credit_Note,NONCLUSTERED,True,True,Credit Note Date Key,2,1
+Fact,Credit Note,UX_Fact_Credit_Note_Natural_Key,NONCLUSTERED,False,True,Credit Note Number,1,0
+Fact,Credit Note,UX_Fact_Credit_Note_Natural_Key,NONCLUSTERED,False,True,Credit Note Line Number,2,0
+Fact,Credit Note,UX_Fact_Credit_Note_Natural_Key,NONCLUSTERED,False,True,Credit Note Date Key,3,1
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Customer Transaction Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Date Key,0,1
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Due Date Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Bill To Customer Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Type Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Payment Method Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Customer Segment Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,WWI Customer Transaction ID,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Invoice Number,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Credit Note Number,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Source System Code,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Amount Excluding Tax,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Tax Amount,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Amount,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Outstanding Balance,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Amount Reporting,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Tax Regime Code,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,VAT Reverse Charge Flag,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,GST Free Flag,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Credit Limit At Transaction,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Credit Hold Flag,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Is Finalized,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Correction Type Code,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Customer Transaction,CCX_Fact_Customer_Transaction,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Invoice_Number,NONCLUSTERED,False,False,Invoice Number,1,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Invoice_Number,NONCLUSTERED,False,False,Transaction Date Key,0,1
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Open_Items,NONCLUSTERED,False,False,Customer Key,1,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Open_Items,NONCLUSTERED,False,False,Due Date Key,2,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Open_Items,NONCLUSTERED,False,False,Outstanding Balance,0,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Open_Items,NONCLUSTERED,False,False,Transaction Amount Reporting,0,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Open_Items,NONCLUSTERED,False,False,Region Code,0,0
+Fact,Customer Transaction,IX_Fact_Customer_Transaction_Open_Items,NONCLUSTERED,False,False,Transaction Date Key,0,1
+Fact,Customer Transaction,PK_Fact_Customer_Transaction,NONCLUSTERED,True,True,Customer Transaction Key,1,0
+Fact,Customer Transaction,PK_Fact_Customer_Transaction,NONCLUSTERED,True,True,Transaction Date Key,2,1
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Daily Backlog Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Snapshot Date Key,0,1
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Order Date Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Requested Delivery Date Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Promised Delivery Date Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Salesperson Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Warehouse Site Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Sales Channel Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Order Number,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Order Line Number,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Backorder Reason Code,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Quantity Ordered,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Quantity Despatched To Date,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Quantity Open,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Quantity Available At Site,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Coverable Quantity,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Open Value Reporting,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Open Margin Reporting,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Backlog Age Days,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Days Past Promise,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Past Promise Flag,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Stock Constrained Flag,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Credit Hold Constrained Flag,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Expedite Requested Flag,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Backlog Aging Bucket,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Daily Backlog,CCX_Fact_Daily_Backlog,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Daily Backlog,IX_Fact_Daily_Backlog_Aging,NONCLUSTERED,False,False,Snapshot Date Key,1,1
+Fact,Daily Backlog,IX_Fact_Daily_Backlog_Aging,NONCLUSTERED,False,False,Backlog Aging Bucket,2,0
+Fact,Daily Backlog,IX_Fact_Daily_Backlog_Aging,NONCLUSTERED,False,False,Region Code,3,0
+Fact,Daily Backlog,IX_Fact_Daily_Backlog_Aging,NONCLUSTERED,False,False,Open Value Reporting,0,0
+Fact,Daily Backlog,IX_Fact_Daily_Backlog_Aging,NONCLUSTERED,False,False,Quantity Open,0,0
+Fact,Daily Backlog,IX_Fact_Daily_Backlog_Aging,NONCLUSTERED,False,False,Stock Constrained Flag,0,0
+Fact,Daily Backlog,PK_Fact_Daily_Backlog,NONCLUSTERED,True,True,Daily Backlog Key,1,0
+Fact,Daily Backlog,PK_Fact_Daily_Backlog,NONCLUSTERED,True,True,Snapshot Date Key,2,1
+Fact,Daily Backlog,UX_Fact_Daily_Backlog_Grain,NONCLUSTERED,False,True,Snapshot Date Key,1,1
+Fact,Daily Backlog,UX_Fact_Daily_Backlog_Grain,NONCLUSTERED,False,True,Order Number,2,0
+Fact,Daily Backlog,UX_Fact_Daily_Backlog_Grain,NONCLUSTERED,False,True,Order Line Number,3,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Daily Inventory Snapshot Key,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Snapshot Date Key,0,1
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Warehouse Site Key,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Product Category Key,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Supplier Key,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Opening Quantity,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity On Hand,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Allocated,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Available,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity On Order,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity In Transit,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Quarantined,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Received Today,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Issued Today,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Adjusted Today,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Unit Cost At Snapshot,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Costing Method Code,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Stock Value At Cost,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Stock Value Reporting,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Reorder Level,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Target Stock Level,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Below Reorder Level Flag,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Stockout Flag,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Excess Stock Flag,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Days Of Cover,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Rolling 30 Day Issue Qty,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Days Since Last Movement,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Slow Moving Flag,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Obsolescence Provision Amount,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Shelf Life Days Remaining,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Stock Age Bucket Code,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Daily Inventory Snapshot,CCX_Fact_Daily_Inventory_Snapshot,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Daily Inventory Snapshot,IX_Fact_Daily_Inventory_Snapshot_Exceptions,NONCLUSTERED,False,False,Snapshot Date Key,1,1
+Fact,Daily Inventory Snapshot,IX_Fact_Daily_Inventory_Snapshot_Exceptions,NONCLUSTERED,False,False,Stockout Flag,2,0
+Fact,Daily Inventory Snapshot,IX_Fact_Daily_Inventory_Snapshot_Exceptions,NONCLUSTERED,False,False,Below Reorder Level Flag,3,0
+Fact,Daily Inventory Snapshot,IX_Fact_Daily_Inventory_Snapshot_Exceptions,NONCLUSTERED,False,False,Stock Value Reporting,0,0
+Fact,Daily Inventory Snapshot,IX_Fact_Daily_Inventory_Snapshot_Exceptions,NONCLUSTERED,False,False,Days Of Cover,0,0
+Fact,Daily Inventory Snapshot,IX_Fact_Daily_Inventory_Snapshot_Exceptions,NONCLUSTERED,False,False,Warehouse Site Key,0,0
+Fact,Daily Inventory Snapshot,PK_Fact_Daily_Inventory_Snapshot,NONCLUSTERED,True,True,Daily Inventory Snapshot Key,1,0
+Fact,Daily Inventory Snapshot,PK_Fact_Daily_Inventory_Snapshot,NONCLUSTERED,True,True,Snapshot Date Key,2,1
+Fact,Daily Inventory Snapshot,UX_Fact_Daily_Inventory_Snapshot_Grain,NONCLUSTERED,False,True,Snapshot Date Key,1,1
+Fact,Daily Inventory Snapshot,UX_Fact_Daily_Inventory_Snapshot_Grain,NONCLUSTERED,False,True,Stock Item Key,2,0
+Fact,Daily Inventory Snapshot,UX_Fact_Daily_Inventory_Snapshot_Grain,NONCLUSTERED,False,True,Warehouse Site Key,3,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Daily Sales Snapshot Key,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Snapshot Date Key,0,1
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Salesperson Key,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Sales Channel Key,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Customer Segment Key,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Fiscal Week,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Fiscal Calendar Code,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Invoice Count,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Order Count,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Distinct Customer Count,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Line Count,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quantity Sold,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Gross Sales Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Discount Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Net Sales Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Tax Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Freight Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Cost Of Sales Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Gross Margin Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Margin Percent,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Returns Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Credit Note Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Net Sales Amount Reporting,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Average Order Value,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Commissionable Revenue,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Commission Rate,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Month To Date Net Sales,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Year To Date Net Sales,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Month To Date Margin,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quota Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Quota Attainment Percent,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Commission Accrued Amount,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Bonus Locked Flag,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Restated Flag,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Daily Sales Snapshot,CCX_Fact_Daily_Sales_Snapshot,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Region Code,1,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Fiscal Year,2,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Fiscal Period,3,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Net Sales Amount Reporting,0,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Gross Margin Amount,0,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Quota Attainment Percent,0,0
+Fact,Daily Sales Snapshot,IX_Fact_Daily_Sales_Snapshot_Fiscal,NONCLUSTERED,False,False,Snapshot Date Key,0,1
+Fact,Daily Sales Snapshot,PK_Fact_Daily_Sales_Snapshot,NONCLUSTERED,True,True,Daily Sales Snapshot Key,1,0
+Fact,Daily Sales Snapshot,PK_Fact_Daily_Sales_Snapshot,NONCLUSTERED,True,True,Snapshot Date Key,2,1
+Fact,Daily Sales Snapshot,UX_Fact_Daily_Sales_Snapshot_Grain,NONCLUSTERED,False,True,Snapshot Date Key,1,1
+Fact,Daily Sales Snapshot,UX_Fact_Daily_Sales_Snapshot_Grain,NONCLUSTERED,False,True,Salesperson Key,2,0
+Fact,Daily Sales Snapshot,UX_Fact_Daily_Sales_Snapshot_Grain,NONCLUSTERED,False,True,Sales Territory Key,3,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Natural_Key,NONCLUSTERED,False,False,Target Fact Name,1,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Natural_Key,NONCLUSTERED,False,False,Natural Key Hash,2,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Sweep,NONCLUSTERED,False,False,Hold Status Code,1,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Sweep,NONCLUSTERED,False,False,Missing Dimension Name,2,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Sweep,NONCLUSTERED,False,False,Retry Count,3,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Sweep,NONCLUSTERED,False,False,Target Fact Name,0,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Sweep,NONCLUSTERED,False,False,Missing Business Key,0,0
+Fact,Fact Load Hold,IX_Fact_Fact_Load_Hold_Sweep,NONCLUSTERED,False,False,Natural Key Hash,0,0
+Fact,Fact Load Hold,PK_Fact_Fact_Load_Hold,CLUSTERED,True,True,Fact Load Hold Key,1,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,GL Posting Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Posting Date Key,0,1
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Effective Date Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Cost Center Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Employee Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Legal Entity Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Journal Number,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Journal Line Number,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Journal Source Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Journal Category Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Local Account Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Group Account Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Statutory Account Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Account Segment String,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Source Document Reference,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Invoice Number,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Purchase Order Number,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Ledger Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,GL Account Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Ledger Currency Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Debit Amount,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Credit Amount,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Signed Amount,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Consolidation Rate,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Consolidation Rate Type Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Signed Amount Reporting,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Period Status Code,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Reversal Flag,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Reversed Journal Number,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Manual Journal Flag,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Late Posting Flag,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Journal Description,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,GL Posting,CCX_Fact_GL_Posting,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Fiscal Year,1,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Fiscal Period,2,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Legal Entity Code,3,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Group Account Code,0,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Signed Amount Reporting,0,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Period Status Code,0,0
+Fact,GL Posting,IX_Fact_GL_Posting_Close,NONCLUSTERED,False,False,Posting Date Key,0,1
+Fact,GL Posting,PK_Fact_GL_Posting,NONCLUSTERED,True,True,GL Posting Key,1,0
+Fact,GL Posting,PK_Fact_GL_Posting,NONCLUSTERED,True,True,Posting Date Key,2,1
+Fact,GL Posting,UX_Fact_GL_Posting_Natural_Key,NONCLUSTERED,False,True,Legal Entity Code,1,0
+Fact,GL Posting,UX_Fact_GL_Posting_Natural_Key,NONCLUSTERED,False,True,Journal Number,2,0
+Fact,GL Posting,UX_Fact_GL_Posting_Natural_Key,NONCLUSTERED,False,True,Journal Line Number,3,0
+Fact,GL Posting,UX_Fact_GL_Posting_Natural_Key,NONCLUSTERED,False,True,Posting Date Key,4,1
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Loyalty Points Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Movement Date Key,0,1
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Points Expiry Date Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Loyalty Tier Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Loyalty Scheme Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Sales Channel Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Promotion Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Loyalty Account Number,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Movement Reference,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Movement Type Code,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Invoice Number,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Points Delta,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Points Balance After,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Bonus Multiplier,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Qualifying Spend Amount,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Point Liability Amount,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Point Liability Reporting,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Redemption Value Amount,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Breakage Amount,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Tier At Movement Code,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Tier Change Flag,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Marketing Consent Flag,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Consent Basis Code,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Opt Out Flag,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Anonymise After Date,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Movement Note,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Loyalty Points,CCX_Fact_Loyalty_Points,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Loyalty Points,IX_Fact_Loyalty_Points_Expiry_Sweep,NONCLUSTERED,False,False,Points Expiry Date Key,1,0
+Fact,Loyalty Points,IX_Fact_Loyalty_Points_Expiry_Sweep,NONCLUSTERED,False,False,Movement Type Code,2,0
+Fact,Loyalty Points,IX_Fact_Loyalty_Points_Expiry_Sweep,NONCLUSTERED,False,False,Points Delta,0,0
+Fact,Loyalty Points,IX_Fact_Loyalty_Points_Expiry_Sweep,NONCLUSTERED,False,False,Point Liability Reporting,0,0
+Fact,Loyalty Points,IX_Fact_Loyalty_Points_Expiry_Sweep,NONCLUSTERED,False,False,Movement Date Key,0,1
+Fact,Loyalty Points,PK_Fact_Loyalty_Points,NONCLUSTERED,True,True,Loyalty Points Key,1,0
+Fact,Loyalty Points,PK_Fact_Loyalty_Points,NONCLUSTERED,True,True,Movement Date Key,2,1
+Fact,Loyalty Points,UX_Fact_Loyalty_Points_Natural_Key,NONCLUSTERED,False,True,Loyalty Account Number,1,0
+Fact,Loyalty Points,UX_Fact_Loyalty_Points_Natural_Key,NONCLUSTERED,False,True,Movement Reference,2,0
+Fact,Loyalty Points,UX_Fact_Loyalty_Points_Natural_Key,NONCLUSTERED,False,True,Movement Date Key,3,1
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Monthly Ap Aging Key,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Month End Date Key,0,1
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Supplier Key,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Payment Terms Key,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Cost Center Key,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Aging Bucket Code,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Aging Bucket Sort Order,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Open Invoice Count,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Balance Transaction Currency,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Balance Reporting,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Not Yet Due Reporting,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Blocked For Payment Reporting,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Discount Still Capturable,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Discount Lost To Date,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Grni Accrual Reporting,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Recoverable Tax Reporting,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Days Payable Outstanding,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Average Days Beyond Terms,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Match Exception Count,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Supplier Risk Rating Code,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Snapshot Frozen Flag,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Monthly Ap Aging,CCX_Fact_Monthly_Ap_Aging,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Monthly Ap Aging,PK_Fact_Monthly_Ap_Aging,NONCLUSTERED,True,True,Monthly Ap Aging Key,1,0
+Fact,Monthly Ap Aging,PK_Fact_Monthly_Ap_Aging,NONCLUSTERED,True,True,Month End Date Key,2,1
+Fact,Monthly Ap Aging,UX_Fact_Monthly_Ap_Aging_Grain,NONCLUSTERED,False,True,Month End Date Key,1,1
+Fact,Monthly Ap Aging,UX_Fact_Monthly_Ap_Aging_Grain,NONCLUSTERED,False,True,Supplier Key,2,0
+Fact,Monthly Ap Aging,UX_Fact_Monthly_Ap_Aging_Grain,NONCLUSTERED,False,True,Aging Bucket Code,3,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Monthly Ar Aging Key,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Month End Date Key,0,1
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Customer Segment Key,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Aging Bucket Code,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Aging Bucket Sort Order,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Aging Basis Code,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Open Item Count,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Oldest Item Age Days,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Balance Transaction Currency,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Balance Reporting,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Disputed Balance Reporting,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,On Credit Hold Flag,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Credit Limit Reporting,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Credit Utilisation Percent,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Bad Debt Provision Amount,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Provision Rate Percent,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Days Sales Outstanding,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Collection Status Code,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Snapshot Frozen Flag,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Monthly Ar Aging,CCX_Fact_Monthly_Ar_Aging,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Monthly Ar Aging,PK_Fact_Monthly_Ar_Aging,NONCLUSTERED,True,True,Monthly Ar Aging Key,1,0
+Fact,Monthly Ar Aging,PK_Fact_Monthly_Ar_Aging,NONCLUSTERED,True,True,Month End Date Key,2,1
+Fact,Monthly Ar Aging,UX_Fact_Monthly_Ar_Aging_Grain,NONCLUSTERED,False,True,Month End Date Key,1,1
+Fact,Monthly Ar Aging,UX_Fact_Monthly_Ar_Aging_Grain,NONCLUSTERED,False,True,Customer Key,2,0
+Fact,Monthly Ar Aging,UX_Fact_Monthly_Ar_Aging_Grain,NONCLUSTERED,False,True,Aging Bucket Code,3,0
+Fact,Monthly Customer Balance,,HEAP,False,False,Month End Date Key,0,1
+Fact,Monthly Customer Balance,IX_Fact_Monthly_Customer_Balance_Variance,NONCLUSTERED,False,False,Month End Date Key,1,1
+Fact,Monthly Customer Balance,IX_Fact_Monthly_Customer_Balance_Variance,NONCLUSTERED,False,False,Region Code,2,0
+Fact,Monthly Customer Balance,IX_Fact_Monthly_Customer_Balance_Variance,NONCLUSTERED,False,False,Reconciliation Variance,0,0
+Fact,Monthly Customer Balance,IX_Fact_Monthly_Customer_Balance_Variance,NONCLUSTERED,False,False,Closing Balance Reporting,0,0
+Fact,Monthly Customer Balance,PK_Fact_Monthly_Customer_Balance,NONCLUSTERED,True,True,Monthly Customer Balance Key,1,0
+Fact,Monthly Customer Balance,PK_Fact_Monthly_Customer_Balance,NONCLUSTERED,True,True,Month End Date Key,2,1
+Fact,Monthly Customer Balance,UX_Fact_Monthly_Customer_Balance_Grain,NONCLUSTERED,False,True,Month End Date Key,1,1
+Fact,Monthly Customer Balance,UX_Fact_Monthly_Customer_Balance_Grain,NONCLUSTERED,False,True,Customer Key,2,0
+Fact,Monthly Salesperson Performance,,HEAP,False,False,Period End Date Key,0,1
+Fact,Monthly Salesperson Performance,PK_Fact_Monthly_Salesperson_Performance,NONCLUSTERED,True,True,Monthly Salesperson Perf Key,1,0
+Fact,Monthly Salesperson Performance,PK_Fact_Monthly_Salesperson_Performance,NONCLUSTERED,True,True,Period End Date Key,2,1
+Fact,Monthly Salesperson Performance,UX_Fact_Monthly_Salesperson_Performance_Grain,NONCLUSTERED,False,True,Fiscal Year,1,0
+Fact,Monthly Salesperson Performance,UX_Fact_Monthly_Salesperson_Performance_Grain,NONCLUSTERED,False,True,Fiscal Period,2,0
+Fact,Monthly Salesperson Performance,UX_Fact_Monthly_Salesperson_Performance_Grain,NONCLUSTERED,False,True,Salesperson Key,3,0
+Fact,Monthly Salesperson Performance,UX_Fact_Monthly_Salesperson_Performance_Grain,NONCLUSTERED,False,True,Period End Date Key,4,1
+Fact,Movement,FK_Fact_Movement_Customer_Key,NONCLUSTERED,False,False,Customer Key,1,0
+Fact,Movement,FK_Fact_Movement_Date_Key,NONCLUSTERED,False,False,Date Key,1,0
+Fact,Movement,FK_Fact_Movement_Stock_Item_Key,NONCLUSTERED,False,False,Stock Item Key,1,0
+Fact,Movement,FK_Fact_Movement_Supplier_Key,NONCLUSTERED,False,False,Supplier Key,1,0
+Fact,Movement,FK_Fact_Movement_Transaction_Type_Key,NONCLUSTERED,False,False,Transaction Type Key,1,0
+Fact,Movement,IX_Fact_Movement_Site_Item_Date,NONCLUSTERED,False,False,Warehouse Site Key,1,0
+Fact,Movement,IX_Fact_Movement_Site_Item_Date,NONCLUSTERED,False,False,Stock Item Key,2,0
+Fact,Movement,IX_Fact_Movement_Site_Item_Date,NONCLUSTERED,False,False,Date Key,3,1
+Fact,Movement,IX_Fact_Movement_Site_Item_Date,NONCLUSTERED,False,False,Quantity Base UOM,0,0
+Fact,Movement,IX_Fact_Movement_Site_Item_Date,NONCLUSTERED,False,False,Movement Value Reporting,0,0
+Fact,Movement,IX_Integration_Movement_WWI_Stock_Item_Transaction_ID,NONCLUSTERED,False,False,WWI Stock Item Transaction ID,1,0
+Fact,Movement,PK_Fact_Movement,CLUSTERED,True,True,Movement Key,1,0
+Fact,Order,FK_Fact_Order_City_Key,NONCLUSTERED,False,False,City Key,1,0
+Fact,Order,FK_Fact_Order_Customer_Key,NONCLUSTERED,False,False,Customer Key,1,0
+Fact,Order,FK_Fact_Order_Order_Date_Key,NONCLUSTERED,False,False,Order Date Key,1,0
+Fact,Order,FK_Fact_Order_Picked_Date_Key,NONCLUSTERED,False,False,Picked Date Key,1,0
+Fact,Order,FK_Fact_Order_Picker_Key,NONCLUSTERED,False,False,Picker Key,1,0
+Fact,Order,FK_Fact_Order_Salesperson_Key,NONCLUSTERED,False,False,Salesperson Key,1,0
+Fact,Order,FK_Fact_Order_Stock_Item_Key,NONCLUSTERED,False,False,Stock Item Key,1,0
+Fact,Order,IX_Fact_Order_Open_Lines,NONCLUSTERED,False,False,Order Status Code,1,0
+Fact,Order,IX_Fact_Order_Open_Lines,NONCLUSTERED,False,False,Order Date Key,2,1
+Fact,Order,IX_Fact_Order_Open_Lines,NONCLUSTERED,False,False,Quantity Open,0,0
+Fact,Order,IX_Fact_Order_Open_Lines,NONCLUSTERED,False,False,Open Value Reporting,0,0
+Fact,Order,IX_Fact_Order_Open_Lines,NONCLUSTERED,False,False,Region Code,0,0
+Fact,Order,IX_Integration_Order_WWI_Order_ID,NONCLUSTERED,False,False,WWI Order ID,1,0
+Fact,Order,PK_Fact_Order,CLUSTERED,True,True,Order Key,1,0
+Fact,Order Fulfilment,,HEAP,False,False,Order Date Key,0,1
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Invoice_Number,NONCLUSTERED,False,False,Invoice Number,1,0
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Invoice_Number,NONCLUSTERED,False,False,Order Date Key,0,1
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Open_Pipeline,NONCLUSTERED,False,False,Open Milestone Count,1,0
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Open_Pipeline,NONCLUSTERED,False,False,Order Date Key,2,1
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Open_Pipeline,NONCLUSTERED,False,False,Order Number,0,0
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Open_Pipeline,NONCLUSTERED,False,False,Order Line Number,0,0
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Open_Pipeline,NONCLUSTERED,False,False,Pipeline Status Code,0,0
+Fact,Order Fulfilment,IX_Fact_Order_Fulfilment_Open_Pipeline,NONCLUSTERED,False,False,Region Code,0,0
+Fact,Order Fulfilment,PK_Fact_Order_Fulfilment,NONCLUSTERED,True,True,Order Fulfilment Key,1,0
+Fact,Order Fulfilment,PK_Fact_Order_Fulfilment,NONCLUSTERED,True,True,Order Date Key,2,1
+Fact,Order Fulfilment,UX_Fact_Order_Fulfilment_Natural_Key,NONCLUSTERED,False,True,Order Number,1,0
+Fact,Order Fulfilment,UX_Fact_Order_Fulfilment_Natural_Key,NONCLUSTERED,False,True,Order Line Number,2,0
+Fact,Order Fulfilment,UX_Fact_Order_Fulfilment_Natural_Key,NONCLUSTERED,False,True,Order Date Key,3,1
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Date Key,0,1
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Value Date Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Invoice Date Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Bill To Customer Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Method Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Cost Center Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Receipt Number,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Receipt Line Number,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Invoice Number,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Remittance Reference,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Lockbox Batch Reference,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,SEPA End To End Id,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Allocated Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Unallocated Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Settlement Discount Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Withholding Tax Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Bank Charge Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Write Off Amount,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,FX Rate Source Code,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Allocated Amount Reporting,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Realised FX Gain Loss,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Days To Pay,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Days Beyond Terms,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Status Code,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Restatement Version,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Restated Datetime,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Payment,CCX_Fact_Payment,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Payment,IX_Fact_Payment_Customer_Period,NONCLUSTERED,False,False,Customer Key,1,0
+Fact,Payment,IX_Fact_Payment_Customer_Period,NONCLUSTERED,False,False,Payment Date Key,2,1
+Fact,Payment,IX_Fact_Payment_Customer_Period,NONCLUSTERED,False,False,Allocated Amount Reporting,0,0
+Fact,Payment,IX_Fact_Payment_Customer_Period,NONCLUSTERED,False,False,Days Beyond Terms,0,0
+Fact,Payment,IX_Fact_Payment_Customer_Period,NONCLUSTERED,False,False,Region Code,0,0
+Fact,Payment,IX_Fact_Payment_Invoice_Number,NONCLUSTERED,False,False,Invoice Number,1,0
+Fact,Payment,IX_Fact_Payment_Invoice_Number,NONCLUSTERED,False,False,Allocated Amount Reporting,0,0
+Fact,Payment,IX_Fact_Payment_Invoice_Number,NONCLUSTERED,False,False,Days To Pay,0,0
+Fact,Payment,IX_Fact_Payment_Invoice_Number,NONCLUSTERED,False,False,Payment Date Key,0,1
+Fact,Payment,PK_Fact_Payment,NONCLUSTERED,True,True,Payment Key,1,0
+Fact,Payment,PK_Fact_Payment,NONCLUSTERED,True,True,Payment Date Key,2,1
+Fact,Payment,UX_Fact_Payment_Natural_Key,NONCLUSTERED,False,True,Receipt Number,1,0
+Fact,Payment,UX_Fact_Payment_Natural_Key,NONCLUSTERED,False,True,Receipt Line Number,2,0
+Fact,Payment,UX_Fact_Payment_Natural_Key,NONCLUSTERED,False,True,Payment Date Key,3,1
+Fact,Procure To Pay,,HEAP,False,False,Requisition Date Key,0,1
+Fact,Procure To Pay,IX_Fact_Procure_To_Pay_Open_Pipeline,NONCLUSTERED,False,False,Open Milestone Count,1,0
+Fact,Procure To Pay,IX_Fact_Procure_To_Pay_Open_Pipeline,NONCLUSTERED,False,False,Supplier Key,2,0
+Fact,Procure To Pay,IX_Fact_Procure_To_Pay_Open_Pipeline,NONCLUSTERED,False,False,Purchase Order Number,0,0
+Fact,Procure To Pay,IX_Fact_Procure_To_Pay_Open_Pipeline,NONCLUSTERED,False,False,Supplier Invoice Number,0,0
+Fact,Procure To Pay,IX_Fact_Procure_To_Pay_Open_Pipeline,NONCLUSTERED,False,False,Pipeline Status Code,0,0
+Fact,Procure To Pay,IX_Fact_Procure_To_Pay_Open_Pipeline,NONCLUSTERED,False,False,Requisition Date Key,0,1
+Fact,Procure To Pay,PK_Fact_Procure_To_Pay,NONCLUSTERED,True,True,Procure To Pay Key,1,0
+Fact,Procure To Pay,PK_Fact_Procure_To_Pay,NONCLUSTERED,True,True,Requisition Date Key,2,1
+Fact,Procure To Pay,UX_Fact_Procure_To_Pay_Natural_Key,NONCLUSTERED,False,True,Requisition Number,1,0
+Fact,Procure To Pay,UX_Fact_Procure_To_Pay_Natural_Key,NONCLUSTERED,False,True,Requisition Line Number,2,0
+Fact,Procure To Pay,UX_Fact_Procure_To_Pay_Natural_Key,NONCLUSTERED,False,True,Requisition Date Key,3,1
+Fact,Promotion Eligibility,,HEAP,False,False,Eligibility Start Date Key,0,1
+Fact,Promotion Eligibility,IX_Fact_Promotion_Eligibility_Take_Up,NONCLUSTERED,False,False,Promotion Code,1,0
+Fact,Promotion Eligibility,IX_Fact_Promotion_Eligibility_Take_Up,NONCLUSTERED,False,False,Region Code,2,0
+Fact,Promotion Eligibility,IX_Fact_Promotion_Eligibility_Take_Up,NONCLUSTERED,False,False,Customer Key,0,0
+Fact,Promotion Eligibility,IX_Fact_Promotion_Eligibility_Take_Up,NONCLUSTERED,False,False,Stock Item Key,0,0
+Fact,Promotion Eligibility,IX_Fact_Promotion_Eligibility_Take_Up,NONCLUSTERED,False,False,Eligibility End Date Key,0,0
+Fact,Promotion Eligibility,IX_Fact_Promotion_Eligibility_Take_Up,NONCLUSTERED,False,False,Eligibility Start Date Key,0,1
+Fact,Promotion Eligibility,PK_Fact_Promotion_Eligibility,NONCLUSTERED,True,True,Promotion Eligibility Key,1,0
+Fact,Promotion Eligibility,PK_Fact_Promotion_Eligibility,NONCLUSTERED,True,True,Eligibility Start Date Key,2,1
+Fact,Promotion Eligibility,UX_Fact_Promotion_Eligibility_Grain,NONCLUSTERED,False,True,Promotion Key,1,0
+Fact,Promotion Eligibility,UX_Fact_Promotion_Eligibility_Grain,NONCLUSTERED,False,True,Customer Key,2,0
+Fact,Promotion Eligibility,UX_Fact_Promotion_Eligibility_Grain,NONCLUSTERED,False,True,Stock Item Key,3,0
+Fact,Promotion Eligibility,UX_Fact_Promotion_Eligibility_Grain,NONCLUSTERED,False,True,Eligibility Start Date Key,4,1
+Fact,Purchase,FK_Fact_Purchase_Date_Key,NONCLUSTERED,False,False,Date Key,1,0
+Fact,Purchase,FK_Fact_Purchase_Stock_Item_Key,NONCLUSTERED,False,False,Stock Item Key,1,0
+Fact,Purchase,FK_Fact_Purchase_Supplier_Key,NONCLUSTERED,False,False,Supplier Key,1,0
+Fact,Purchase,IX_Fact_Purchase_Po_Line,NONCLUSTERED,False,False,Purchase Order Number,1,0
+Fact,Purchase,IX_Fact_Purchase_Po_Line,NONCLUSTERED,False,False,Purchase Order Line Number,2,0
+Fact,Purchase,IX_Fact_Purchase_Po_Line,NONCLUSTERED,False,False,Date Key,3,1
+Fact,Purchase,PK_Fact_Purchase,CLUSTERED,True,True,Purchase Key,1,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Purchase Receipt Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Receipt Date Key,0,1
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Purchase Order Date Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Supplier Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Warehouse Site Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Vendor Contract Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Employee Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Receipt Number,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Receipt Line Number,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Purchase Order Number,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Purchase Order Line Number,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Supplier Delivery Note,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Container Reference,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Quantity Ordered Base UOM,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Quantity Received Base UOM,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Quantity Rejected Base UOM,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Quantity On Quality Hold,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Source UOM Code,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Quantity Source UOM,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Over Receipt Quantity,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Unit Cost,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Receipt Value,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Receipt Value Reporting,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Freight In Amount,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Customs Duty Amount,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Days Late Versus Promise,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Lead Time Days,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Price Variance Amount,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,On Time Flag,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,In Full Flag,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Quality Hold Reason Code,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Inspection Result Code,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Purchase Receipt,CCX_Fact_Purchase_Receipt,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Po_Line,NONCLUSTERED,False,False,Purchase Order Number,1,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Po_Line,NONCLUSTERED,False,False,Purchase Order Line Number,2,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Po_Line,NONCLUSTERED,False,False,Receipt Date Key,0,1
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Supplier_Performance,NONCLUSTERED,False,False,Supplier Key,1,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Supplier_Performance,NONCLUSTERED,False,False,Receipt Date Key,2,1
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Supplier_Performance,NONCLUSTERED,False,False,On Time Flag,0,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Supplier_Performance,NONCLUSTERED,False,False,In Full Flag,0,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Supplier_Performance,NONCLUSTERED,False,False,Receipt Value Reporting,0,0
+Fact,Purchase Receipt,IX_Fact_Purchase_Receipt_Supplier_Performance,NONCLUSTERED,False,False,Days Late Versus Promise,0,0
+Fact,Purchase Receipt,PK_Fact_Purchase_Receipt,NONCLUSTERED,True,True,Purchase Receipt Key,1,0
+Fact,Purchase Receipt,PK_Fact_Purchase_Receipt,NONCLUSTERED,True,True,Receipt Date Key,2,1
+Fact,Purchase Receipt,UX_Fact_Purchase_Receipt_Natural_Key,NONCLUSTERED,False,True,Receipt Number,1,0
+Fact,Purchase Receipt,UX_Fact_Purchase_Receipt_Natural_Key,NONCLUSTERED,False,True,Receipt Line Number,2,0
+Fact,Purchase Receipt,UX_Fact_Purchase_Receipt_Natural_Key,NONCLUSTERED,False,True,Receipt Date Key,3,1
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Return Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Return Date Key,0,1
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Original Invoice Date Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Credit Issued Date Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Return Reason Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Warehouse Site Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Salesperson Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,RMA Number,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,RMA Line Number,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Original Invoice Number,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Original Invoice Line Number,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Credit Note Number,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Return Reason Free Text,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Quantity Returned,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Quantity Restocked,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Quantity Scrapped,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Source UOM Code,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Gross Return Amount,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Restocking Fee Amount,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Tax Amount,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Net Credit Amount,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Net Credit Amount Reporting,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Cost Of Returned Goods,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Margin Reversed,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Days Since Invoice,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Within Statutory Window Flag,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Statutory Window Days,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Faulty Goods Flag,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Disposition Code,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Return,CCX_Fact_Return,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Return,IX_Fact_Return_Original_Invoice,NONCLUSTERED,False,False,Original Invoice Number,1,0
+Fact,Return,IX_Fact_Return_Original_Invoice,NONCLUSTERED,False,False,Original Invoice Line Number,2,0
+Fact,Return,IX_Fact_Return_Original_Invoice,NONCLUSTERED,False,False,Return Date Key,0,1
+Fact,Return,PK_Fact_Return,NONCLUSTERED,True,True,Return Key,1,0
+Fact,Return,PK_Fact_Return,NONCLUSTERED,True,True,Return Date Key,2,1
+Fact,Return,UX_Fact_Return_Natural_Key,NONCLUSTERED,False,True,RMA Number,1,0
+Fact,Return,UX_Fact_Return_Natural_Key,NONCLUSTERED,False,True,RMA Line Number,2,0
+Fact,Return,UX_Fact_Return_Natural_Key,NONCLUSTERED,False,True,Return Date Key,3,1
+Fact,Sale,FK_Fact_Sale_Bill_To_Customer_Key,NONCLUSTERED,False,False,Bill To Customer Key,1,0
+Fact,Sale,FK_Fact_Sale_City_Key,NONCLUSTERED,False,False,City Key,1,0
+Fact,Sale,FK_Fact_Sale_Customer_Key,NONCLUSTERED,False,False,Customer Key,1,0
+Fact,Sale,FK_Fact_Sale_Delivery_Date_Key,NONCLUSTERED,False,False,Delivery Date Key,1,0
+Fact,Sale,FK_Fact_Sale_Invoice_Date_Key,NONCLUSTERED,False,False,Invoice Date Key,1,0
+Fact,Sale,FK_Fact_Sale_Salesperson_Key,NONCLUSTERED,False,False,Salesperson Key,1,0
+Fact,Sale,FK_Fact_Sale_Stock_Item_Key,NONCLUSTERED,False,False,Stock Item Key,1,0
+Fact,Sale,IX_Fact_Sale_Natural_Key_Hash,NONCLUSTERED,False,False,Natural Key Hash,1,0
+Fact,Sale,IX_Fact_Sale_Natural_Key_Hash,NONCLUSTERED,False,False,Invoice Date Key,2,1
+Fact,Sale,IX_Fact_Sale_Region_Fiscal,NONCLUSTERED,False,False,Region Code,1,0
+Fact,Sale,IX_Fact_Sale_Region_Fiscal,NONCLUSTERED,False,False,Fiscal Year,2,0
+Fact,Sale,IX_Fact_Sale_Region_Fiscal,NONCLUSTERED,False,False,Fiscal Period,3,0
+Fact,Sale,IX_Fact_Sale_Region_Fiscal,NONCLUSTERED,False,False,Total Excluding Tax Reporting,0,0
+Fact,Sale,IX_Fact_Sale_Region_Fiscal,NONCLUSTERED,False,False,Cost Of Sale Amount,0,0
+Fact,Sale,IX_Fact_Sale_Region_Fiscal,NONCLUSTERED,False,False,Invoice Date Key,0,1
+Fact,Sale,PK_Fact_Sale,CLUSTERED,True,True,Sale Key,1,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Sales Margin Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Invoice Date Key,0,1
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Stock Item Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Product Category Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Salesperson Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Sales Territory Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Sales Channel Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Promotion Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Customer Segment Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Invoice Number,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Invoice Line Number,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Order Number,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Quantity Base UOM,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Gross Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Line Discount Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Promotion Discount Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Net Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Tax Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Freight Recovered Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Freight Cost Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Cost Of Sale Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Cost Basis Code,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Standard Cost Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Purchase Price Variance,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Rebate Accrual Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Credit Note Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Return Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Gross Margin Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Standard Margin Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Contribution Margin Amount,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Margin Percent,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Standard Margin Percent,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Net Amount Reporting,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Gross Margin Reporting,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Negative Margin Flag,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Restated Flag,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Sales Margin,CCX_Fact_Sales_Margin,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Sales Margin,IX_Fact_Sales_Margin_Category_Period,NONCLUSTERED,False,False,Product Category Key,1,0
+Fact,Sales Margin,IX_Fact_Sales_Margin_Category_Period,NONCLUSTERED,False,False,Invoice Date Key,2,1
+Fact,Sales Margin,IX_Fact_Sales_Margin_Category_Period,NONCLUSTERED,False,False,Net Amount Reporting,0,0
+Fact,Sales Margin,IX_Fact_Sales_Margin_Category_Period,NONCLUSTERED,False,False,Gross Margin Reporting,0,0
+Fact,Sales Margin,IX_Fact_Sales_Margin_Category_Period,NONCLUSTERED,False,False,Margin Percent,0,0
+Fact,Sales Margin,IX_Fact_Sales_Margin_Category_Period,NONCLUSTERED,False,False,Region Code,0,0
+Fact,Sales Margin,PK_Fact_Sales_Margin,NONCLUSTERED,True,True,Sales Margin Key,1,0
+Fact,Sales Margin,PK_Fact_Sales_Margin,NONCLUSTERED,True,True,Invoice Date Key,2,1
+Fact,Sales Margin,UX_Fact_Sales_Margin_Grain,NONCLUSTERED,False,True,Invoice Number,1,0
+Fact,Sales Margin,UX_Fact_Sales_Margin_Grain,NONCLUSTERED,False,True,Invoice Line Number,2,0
+Fact,Sales Margin,UX_Fact_Sales_Margin_Grain,NONCLUSTERED,False,True,Invoice Date Key,3,1
+Fact,Salesperson Territory Coverage,,HEAP,False,False,Assignment Start Date Key,0,1
+Fact,Salesperson Territory Coverage,IX_Fact_Salesperson_Territory_Coverage_Territory_Period,NONCLUSTERED,False,False,Sales Territory Key,1,0
+Fact,Salesperson Territory Coverage,IX_Fact_Salesperson_Territory_Coverage_Territory_Period,NONCLUSTERED,False,False,Assignment Start Date Key,2,1
+Fact,Salesperson Territory Coverage,IX_Fact_Salesperson_Territory_Coverage_Territory_Period,NONCLUSTERED,False,False,Assignment End Date Key,3,0
+Fact,Salesperson Territory Coverage,IX_Fact_Salesperson_Territory_Coverage_Territory_Period,NONCLUSTERED,False,False,Salesperson Key,0,0
+Fact,Salesperson Territory Coverage,IX_Fact_Salesperson_Territory_Coverage_Territory_Period,NONCLUSTERED,False,False,Primary Owner Flag,0,0
+Fact,Salesperson Territory Coverage,IX_Fact_Salesperson_Territory_Coverage_Territory_Period,NONCLUSTERED,False,False,Quota Share Percent,0,0
+Fact,Salesperson Territory Coverage,PK_Fact_Salesperson_Territory_Coverage,NONCLUSTERED,True,True,Coverage Key,1,0
+Fact,Salesperson Territory Coverage,PK_Fact_Salesperson_Territory_Coverage,NONCLUSTERED,True,True,Assignment Start Date Key,2,1
+Fact,Shipment,,HEAP,False,False,Despatch Date Key,0,1
+Fact,Shipment,IX_Fact_Shipment_Carrier_Performance,NONCLUSTERED,False,False,Carrier Key,1,0
+Fact,Shipment,IX_Fact_Shipment_Carrier_Performance,NONCLUSTERED,False,False,Despatch Date Key,2,1
+Fact,Shipment,IX_Fact_Shipment_Carrier_Performance,NONCLUSTERED,False,False,On Time Delivery Flag,0,0
+Fact,Shipment,IX_Fact_Shipment_Carrier_Performance,NONCLUSTERED,False,False,Despatch To Delivery Lag Days,0,0
+Fact,Shipment,IX_Fact_Shipment_Carrier_Performance,NONCLUSTERED,False,False,Freight Charge Reporting,0,0
+Fact,Shipment,IX_Fact_Shipment_Open_Milestones,NONCLUSTERED,False,False,Milestone Complete Flag,1,0
+Fact,Shipment,IX_Fact_Shipment_Open_Milestones,NONCLUSTERED,False,False,Carrier Key,2,0
+Fact,Shipment,IX_Fact_Shipment_Open_Milestones,NONCLUSTERED,False,False,Carrier Tracking Number,0,0
+Fact,Shipment,IX_Fact_Shipment_Open_Milestones,NONCLUSTERED,False,False,Delivery Confirmed Date Key,0,0
+Fact,Shipment,IX_Fact_Shipment_Open_Milestones,NONCLUSTERED,False,False,Shipment Status Code,0,0
+Fact,Shipment,IX_Fact_Shipment_Open_Milestones,NONCLUSTERED,False,False,Despatch Date Key,0,1
+Fact,Shipment,PK_Fact_Shipment,NONCLUSTERED,True,True,Shipment Key,1,0
+Fact,Shipment,PK_Fact_Shipment,NONCLUSTERED,True,True,Despatch Date Key,2,1
+Fact,Shipment,UX_Fact_Shipment_Natural_Key,NONCLUSTERED,False,True,Despatch Note Number,1,0
+Fact,Shipment,UX_Fact_Shipment_Natural_Key,NONCLUSTERED,False,True,Despatch Date Key,2,1
+Fact,Stock Holding,FK_Fact_Stock_Holding_Stock_Item_Key,NONCLUSTERED,False,False,Stock Item Key,1,0
+Fact,Stock Holding,IX_Fact_Stock_Holding_Site_Item,NONCLUSTERED,False,False,Warehouse Site Key,1,0
+Fact,Stock Holding,IX_Fact_Stock_Holding_Site_Item,NONCLUSTERED,False,False,Stock Item Key,2,0
+Fact,Stock Holding,IX_Fact_Stock_Holding_Site_Item,NONCLUSTERED,False,False,Quantity Available,0,0
+Fact,Stock Holding,IX_Fact_Stock_Holding_Site_Item,NONCLUSTERED,False,False,Stock Value Reporting,0,0
+Fact,Stock Holding,IX_Fact_Stock_Holding_Site_Item,NONCLUSTERED,False,False,Below Reorder Level Flag,0,0
+Fact,Stock Holding,PK_Fact_Stock_Holding,CLUSTERED,True,True,Stock Holding Key,1,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Supplier Payment Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Date Key,0,1
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Supplier Invoice Date Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Due Date Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Supplier Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Method Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Terms Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Cost Center Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Vendor Contract Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Run Reference,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Line Number,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Supplier Invoice Number,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Purchase Order Number,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Cheque Number,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Bank Reference,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Creditor Scheme Id,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Gross Payment Amount,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Early Settlement Discount,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Withholding Tax Amount,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Net Payment Amount,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Net Payment Amount Reporting,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Realised FX Gain Loss,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Days Paid Early Or Late,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Discount Captured Flag,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Discount Lost Amount,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Payment Block Reason Code,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Match Status Code,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Approval Level Code,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Supplier Payment,CCX_Fact_Supplier_Payment,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Supplier Payment,IX_Fact_Supplier_Payment_Supplier_Invoice,NONCLUSTERED,False,False,Supplier Key,1,0
+Fact,Supplier Payment,IX_Fact_Supplier_Payment_Supplier_Invoice,NONCLUSTERED,False,False,Supplier Invoice Number,2,0
+Fact,Supplier Payment,IX_Fact_Supplier_Payment_Supplier_Invoice,NONCLUSTERED,False,False,Net Payment Amount Reporting,0,0
+Fact,Supplier Payment,IX_Fact_Supplier_Payment_Supplier_Invoice,NONCLUSTERED,False,False,Days Paid Early Or Late,0,0
+Fact,Supplier Payment,IX_Fact_Supplier_Payment_Supplier_Invoice,NONCLUSTERED,False,False,Discount Captured Flag,0,0
+Fact,Supplier Payment,IX_Fact_Supplier_Payment_Supplier_Invoice,NONCLUSTERED,False,False,Payment Date Key,0,1
+Fact,Supplier Payment,PK_Fact_Supplier_Payment,NONCLUSTERED,True,True,Supplier Payment Key,1,0
+Fact,Supplier Payment,PK_Fact_Supplier_Payment,NONCLUSTERED,True,True,Payment Date Key,2,1
+Fact,Supplier Payment,UX_Fact_Supplier_Payment_Natural_Key,NONCLUSTERED,False,True,Payment Run Reference,1,0
+Fact,Supplier Payment,UX_Fact_Supplier_Payment_Natural_Key,NONCLUSTERED,False,True,Payment Line Number,2,0
+Fact,Supplier Payment,UX_Fact_Supplier_Payment_Natural_Key,NONCLUSTERED,False,True,Payment Date Key,3,1
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Supplier Transaction Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Date Key,0,1
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Due Date Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Supplier Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Type Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Payment Terms Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Cost Center Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Currency Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Vendor Contract Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,WWI Supplier Transaction ID,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Supplier Invoice Number,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Purchase Order Number,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Receipt Number,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,GL Account Code,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Currency Code,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Amount Excluding Tax,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Recoverable Tax Amount,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Non Recoverable Tax Amount,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Amount,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Outstanding Balance,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Transaction Amount Reporting,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Accrual Flag,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Accrual Reversal Date Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Match Status Code,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Price Variance Amount,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Quantity Variance Amount,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Payment Block Reason Code,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Fiscal Year,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Fiscal Period,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Inferred Member Flag,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Supplier Transaction,CCX_Fact_Supplier_Transaction,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Open_Items,NONCLUSTERED,False,False,Supplier Key,1,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Open_Items,NONCLUSTERED,False,False,Due Date Key,2,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Open_Items,NONCLUSTERED,False,False,Outstanding Balance,0,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Open_Items,NONCLUSTERED,False,False,Transaction Amount Reporting,0,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Open_Items,NONCLUSTERED,False,False,Match Status Code,0,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Open_Items,NONCLUSTERED,False,False,Transaction Date Key,0,1
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Po_Number,NONCLUSTERED,False,False,Purchase Order Number,1,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Po_Number,NONCLUSTERED,False,False,Supplier Invoice Number,2,0
+Fact,Supplier Transaction,IX_Fact_Supplier_Transaction_Po_Number,NONCLUSTERED,False,False,Transaction Date Key,0,1
+Fact,Supplier Transaction,PK_Fact_Supplier_Transaction,NONCLUSTERED,True,True,Supplier Transaction Key,1,0
+Fact,Supplier Transaction,PK_Fact_Supplier_Transaction,NONCLUSTERED,True,True,Transaction Date Key,2,1
+Fact,Transaction,FK_Fact_Transaction_Bill_To_Customer_Key,NONCLUSTERED,False,False,Bill To Customer Key,1,0
+Fact,Transaction,FK_Fact_Transaction_Customer_Key,NONCLUSTERED,False,False,Customer Key,1,0
+Fact,Transaction,FK_Fact_Transaction_Date_Key,NONCLUSTERED,False,False,Date Key,1,0
+Fact,Transaction,FK_Fact_Transaction_Payment_Method_Key,NONCLUSTERED,False,False,Payment Method Key,1,0
+Fact,Transaction,FK_Fact_Transaction_Supplier_Key,NONCLUSTERED,False,False,Supplier Key,1,0
+Fact,Transaction,FK_Fact_Transaction_Transaction_Type_Key,NONCLUSTERED,False,False,Transaction Type Key,1,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Ledger Side Code,1,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Is Finalized,2,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Due Date Key,3,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Outstanding Balance Reporting,0,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Aging Bucket Code,0,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Region Code,0,0
+Fact,Transaction,IX_Fact_Transaction_Open_Items,NONCLUSTERED,False,False,Date Key,0,1
+Fact,Transaction,PK_Fact_Transaction,CLUSTERED,True,True,Transaction Key,1,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Web Session Key,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Session Start Date Key,0,1
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Customer Key,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Sales Channel Key,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Geography Key,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Promotion Key,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Region Code,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Session Id,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Visitor Id,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Session Start Time,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Session End Time,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Session Duration Seconds,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Page View Count,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Product View Count,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Search Count,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Add To Cart Count,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Cart Abandoned Flag,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Checkout Started Flag,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Order Placed Flag,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Order Number,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Order Value,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Order Value Reporting,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,FX Rate To Reporting,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Device Type Code,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Browser Family,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,User Agent String,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,IP Address Prefix,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Traffic Source Code,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Campaign Code,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Landing Page Path,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Exit Page Path,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Cookie Consent Flag,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Anonymous Session Flag,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Anonymise After Date,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Natural Key Hash,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Lineage Key,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Batch Id,0,0
+Fact,Web Session,CCX_Fact_Web_Session,CLUSTERED COLUMNSTORE,False,False,Load Datetime,0,0
+Fact,Web Session,IX_Fact_Web_Session_Conversion,NONCLUSTERED,False,False,Session Start Date Key,1,1
+Fact,Web Session,IX_Fact_Web_Session_Conversion,NONCLUSTERED,False,False,Order Placed Flag,2,0
+Fact,Web Session,IX_Fact_Web_Session_Conversion,NONCLUSTERED,False,False,Order Value Reporting,0,0
+Fact,Web Session,IX_Fact_Web_Session_Conversion,NONCLUSTERED,False,False,Traffic Source Code,0,0
+Fact,Web Session,IX_Fact_Web_Session_Conversion,NONCLUSTERED,False,False,Device Type Code,0,0
+Fact,Web Session,PK_Fact_Web_Session,NONCLUSTERED,True,True,Web Session Key,1,0
+Fact,Web Session,PK_Fact_Web_Session,NONCLUSTERED,True,True,Session Start Date Key,2,1
+Fact,Web Session,UX_Fact_Web_Session_Natural_Key,NONCLUSTERED,False,True,Session Id,1,0
+Fact,Web Session,UX_Fact_Web_Session_Natural_Key,NONCLUSTERED,False,True,Session Start Date Key,2,1
+Integration,City_Staging,IX_Integration_City_Staging_WWI_City_ID,NONCLUSTERED,False,False,WWI City ID,1,0
+Integration,City_Staging,PK_Integration_City_Staging,CLUSTERED,True,True,City Staging Key,1,0
+Integration,Customer_Staging,IX_Integration_Customer_Staging_WWI_Customer_ID,NONCLUSTERED,False,False,WWI Customer ID,1,0
+Integration,Customer_Staging,PK_Integration_Customer_Staging,CLUSTERED,True,True,Customer Staging Key,1,0
+Integration,DimensionKeyRegistry,PK_Integration_DimensionKeyRegistry,CLUSTERED,True,True,Dimension Name,1,0
+Integration,DimensionLoadAudit,IX_Integration_DimensionLoadAudit_Dimension,NONCLUSTERED,False,False,Dimension Name,1,0
+Integration,DimensionLoadAudit,IX_Integration_DimensionLoadAudit_Dimension,NONCLUSTERED,False,False,Started On,2,0
+Integration,DimensionLoadAudit,PK_Integration_DimensionLoadAudit,CLUSTERED,True,True,Dimension Load Audit Id,1,0
+Integration,Employee_Staging,IX_Integration_Employee_Staging_WWI_Employee_ID,NONCLUSTERED,False,False,WWI Employee ID,1,0
+Integration,Employee_Staging,PK_Integration_Employee_Staging,CLUSTERED,True,True,Employee Staging Key,1,0
+Integration,ETL Cutoff,PK_Integration_ETL_Cutoff,CLUSTERED,True,True,Table Name,1,0
+Integration,InferredMemberQueue,IX_Integration_InferredMemberQueue_Pending,NONCLUSTERED,False,False,Dimension Name,1,0
+Integration,InferredMemberQueue,IX_Integration_InferredMemberQueue_Pending,NONCLUSTERED,False,False,Enrichment Status,2,0
+Integration,InferredMemberQueue,IX_Integration_InferredMemberQueue_Pending,NONCLUSTERED,False,False,Business Key,0,0
+Integration,InferredMemberQueue,IX_Integration_InferredMemberQueue_Pending,NONCLUSTERED,False,False,Surrogate Key,0,0
+Integration,InferredMemberQueue,PK_Integration_InferredMemberQueue,CLUSTERED,True,True,Inferred Member Queue Id,1,0
+Integration,InferredMemberQueue,UQ_Integration_InferredMemberQueue_Member,NONCLUSTERED,False,True,Dimension Name,1,0
+Integration,InferredMemberQueue,UQ_Integration_InferredMemberQueue_Member,NONCLUSTERED,False,True,Business Key,2,0
+Integration,InferredMemberQueue,UQ_Integration_InferredMemberQueue_Member,NONCLUSTERED,False,True,Surrogate Key,3,0
+Integration,Lineage,PK_Integration_Lineage,CLUSTERED,True,True,Lineage Key,1,0
+Integration,Movement_Staging,PK_Integration_Movement_Staging,CLUSTERED,True,True,Movement Staging Key,1,0
+Integration,Order_Staging,PK_Integration_Order_Staging,CLUSTERED,True,True,Order Staging Key,1,0
+Integration,PaymentMethod_Staging,IX_Integration_PaymentMethod_Staging_WWI_Payment_Method_ID,NONCLUSTERED,False,False,WWI Payment Method ID,1,0
+Integration,PaymentMethod_Staging,PK_Integration_PaymentMethod_Staging,CLUSTERED,True,True,Payment Method Staging Key,1,0
+Integration,Purchase_Staging,PK_Integration_Purchase_Staging,CLUSTERED,True,True,Purchase Staging Key,1,0
+Integration,Sale_Staging,PK_Integration_Sale_Staging,CLUSTERED,True,True,Sale Staging Key,1,0
+Integration,StockHolding_Staging,PK_Integration_StockHolding_Staging,CLUSTERED,True,True,Stock Holding Staging Key,1,0
+Integration,StockItem_Staging,IX_Integration_StockItem_Staging_WWI_Stock_Item_ID,NONCLUSTERED,False,False,WWI Stock Item ID,1,0
+Integration,StockItem_Staging,PK_Integration_StockItem_Staging,CLUSTERED,True,True,Stock Item Staging Key,1,0
+Integration,Supplier_Staging,IX_Integration_Supplier_Staging_WWI_Supplier_ID,NONCLUSTERED,False,False,WWI Supplier ID,1,0
+Integration,Supplier_Staging,PK_Integration_Supplier_Staging,CLUSTERED,True,True,Supplier Staging Key,1,0
+Integration,Transaction_Staging,PK_Integration_Transaction_Staging,CLUSTERED,True,True,Transaction Staging Key,1,0
+Integration,TransactionType_Staging,PK_Integration_TransactionType_Staging,CLUSTERED,True,True,Transaction Type Staging Key,1,0

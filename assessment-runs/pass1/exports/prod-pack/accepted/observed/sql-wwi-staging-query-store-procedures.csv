@@ -1,0 +1,1 @@
+module_schema,module_name,interval_start_utc,interval_end_utc,execution_type_desc,observed_statement_queries,statement_executions,total_statement_duration_ms

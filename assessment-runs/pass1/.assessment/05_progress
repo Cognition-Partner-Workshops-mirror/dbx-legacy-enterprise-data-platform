@@ -23,3 +23,13 @@ Run allowance 60 ACUs; Gate 1 soft share 3 ACUs including setup. No authorized u
 2026-12-07T04:46:49Z | Gate 2 released on host | approved exact revision 66318ec by DE and technical owner; owner timestamp 2026-12-07T05:02Z starts clock | host wait 00:02:06; owner-reported cumulative ~6 ACUs
 2026-12-07T04:46:49Z | prod-pack:request | running | assess-prod-pack; scope update, DBA instructions and local dry run | ACU start ~6, owner estimate
 2026-12-07T04:49:00Z | prod-pack:request | collection handoff ready; stop after push and parent-session request | exports/prod-pack/README.md and local dry-run evidence | host work interval 00:02:11; phase consumption unmetered; no samples
+2026-12-07T04:52:49Z | prod-pack:intake | running after owner delivery | owner-reported cumulative ~10 ACUs; host wait since request-ready 00:03:49
+2026-12-07T04:54:12Z | prod-pack:intake + canonical reconciliation | done with scoped gaps | 28 data files, 9 missing declarations, 830 confirmed fixture IDs; short/synthetic telemetry separated | ACU end unknown
+2026-12-07T04:54:12Z | depth and disposition | running | pack, breadth and pinned definitions; no usable observed ranking | ACU start unknown
+2026-12-07T04:54:42Z | sample checks | running against approved draft packages, overlaps depth and wave finalization | ACU start unknown
+2026-12-07T04:54:59Z | sample checks | SQL execution done | 4 successful target queries, 2 source key guards and 2 synthetic cross-engine aggregate checks; no full parity | ACU end unknown
+2026-12-07T04:56:12Z | depth and disposition | done with scoped gaps; draft dispositions notify-only | 2 deep routines; 133 migration packages across waves 2–15 | ACU end unknown
+2026-12-07T04:56:49Z | sample evidence | running | normalize aggregates and status | ACU start unknown
+2026-12-07T04:56:54Z | sample evidence | done | four full parity statuses not_run | ACU end unknown
+2026-12-07T04:57:09Z | readout | running; seven docs validated | ACU start unknown
+2026-12-07T04:58:12Z | readout | generated and cross-checked | eight domain appendices; independent audit pending, not inferred pass | ACU end unknown

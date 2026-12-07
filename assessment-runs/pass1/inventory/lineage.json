@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "run_id": "e1-wwi-pass1",
-  "generated_at": "2026-12-07T04:41:16Z",
+  "generated_at": "2026-12-07T04:56:12Z",
   "generator": "estate-assess@0.1.0",
   "provisional": true,
   "edges": [
@@ -20771,6 +20771,22 @@
     },
     {
       "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:other:unresolved.0b6bd40288986ba54254",
+      "type": "depends_on",
+      "method": "inferred",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "low",
+      "unresolved_target": "Fact.Stock Holding Switch runtime lifecycle"
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
       "to": "sql-wwi-dw:other:unresolved.17a6b75fcdbbc234e8fd",
       "type": "depends_on",
       "method": "inferred",
@@ -21043,6 +21059,22 @@
     },
     {
       "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:other:unresolved.b728d7b13a6e271cd6f6",
+      "type": "depends_on",
+      "method": "inferred",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "low",
+      "unresolved_target": "stg.StockPosition binding in DW connection"
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
       "to": "sql-wwi-dw:other:unresolved.b8d1b3ad1436772f2f21",
       "type": "depends_on",
       "method": "inferred",
@@ -21203,6 +21235,102 @@
     },
     {
       "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:procedure:etl.usp_logerror",
+      "type": "calls",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:procedure:etl.usp_logpackageend",
+      "type": "calls",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:procedure:etl.usp_logpackagestart",
+      "type": "calls",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:procedure:etl.usp_logrowcount",
+      "type": "calls",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:table:dimension.stock%20item",
+      "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:table:dimension.warehouse%20site",
+      "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
       "to": "sql-wwi-dw:table:fact.stock%20holding",
       "type": "reads",
       "method": "parsed",
@@ -21230,6 +21358,22 @@
           "ref": "inventory/_staging/breadth/sql-fragments.jsonl#L1626",
           "extractor": "agent-authored:tsql-sqlglot@28.10.1",
           "checksum": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-dw:procedure:integration.usp_loadfactstockholding",
+      "to": "sql-wwi-dw:table:fact.stock%20holding",
+      "type": "writes",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L4",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
         }
       ],
       "confidence": "medium",
@@ -68283,6 +68427,22 @@
       "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
       "to": "sql-wwi-oltp:table:application.people",
       "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:application.people",
+      "type": "reads",
       "method": "parsed",
       "evidence": [
         {
@@ -68302,6 +68462,22 @@
           "ref": "inventory/_staging/breadth/sql-fragments.jsonl#L5644",
           "extractor": "agent-authored:tsql-sqlglot@28.10.1",
           "checksum": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:sales.buyinggroups",
+      "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
         }
       ],
       "confidence": "medium",
@@ -68345,6 +68521,22 @@
       "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
       "to": "sql-wwi-oltp:table:sales.buyinggroups_archive",
       "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:sales.buyinggroups_archive",
+      "type": "reads",
       "method": "parsed",
       "evidence": [
         {
@@ -68352,6 +68544,22 @@
           "ref": "inventory/_staging/breadth/sql-fragments.jsonl#L5617",
           "extractor": "agent-authored:tsql-sqlglot@28.10.1",
           "checksum": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:sales.customercategories",
+      "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
         }
       ],
       "confidence": "medium",
@@ -68395,6 +68603,22 @@
       "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
       "to": "sql-wwi-oltp:table:sales.customercategories_archive",
       "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:sales.customercategories_archive",
+      "type": "reads",
       "method": "parsed",
       "evidence": [
         {
@@ -68402,6 +68626,22 @@
           "ref": "inventory/_staging/breadth/sql-fragments.jsonl#L5628",
           "extractor": "agent-authored:tsql-sqlglot@28.10.1",
           "checksum": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:sales.customers",
+      "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
         }
       ],
       "confidence": "medium",
@@ -68436,6 +68676,22 @@
           "ref": "inventory/_staging/breadth/sql-fragments.jsonl#L5644",
           "extractor": "agent-authored:tsql-sqlglot@28.10.1",
           "checksum": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a"
+        }
+      ],
+      "confidence": "medium",
+      "cross_system": false
+    },
+    {
+      "from": "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+      "to": "sql-wwi-oltp:table:sales.customers_archive",
+      "type": "reads",
+      "method": "declared",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "evidence/discovery/depth.md#L3",
+          "checksum": "96961d57e582aa74bc352bed47100fae2b09b69035544bf80c0219a487627b8f",
+          "extractor": "agent-authored:depth-review@1"
         }
       ],
       "confidence": "medium",
