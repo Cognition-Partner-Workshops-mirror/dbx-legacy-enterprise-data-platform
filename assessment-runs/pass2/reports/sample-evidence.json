@@ -1,0 +1,458 @@
+{
+  "basis": "synthetic_fixture",
+  "ended_utc": "2026-12-07T05:39:30Z",
+  "materialized_objects": 0,
+  "production_queries_tested": 0,
+  "real_data_parity": "not_run",
+  "run_id": "e1-wwi-pass2",
+  "samples": [
+    {
+      "asset": "wwi-staging:function:stg.ufn_cleanstring",
+      "basis": "synthetic_fixture",
+      "checks": {
+        "column_null_and_distinct_counts": true,
+        "distinct_keys": true,
+        "keyed_hash": true,
+        "null_keys": true,
+        "ordered_numeric_and_date_aggregates": true,
+        "row_count": true,
+        "schema": true,
+        "valid_keys": true
+      },
+      "databricks": {
+        "column_null_and_distinct_counts": [
+          0,
+          11,
+          5,
+          6
+        ],
+        "diagnostic_count": 1,
+        "distinct_keys": 11,
+        "elapsed_seconds": 1.626,
+        "keyed_hash": "24cd29dc5aa1dc48da1d409d92cc748692ed6f6b1b6039121ce59b7e23ef796a",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "1,11,66",
+        "row_count": 11,
+        "schema": [
+          [
+            "case_id",
+            "int"
+          ],
+          [
+            "clean_value",
+            "string"
+          ]
+        ],
+        "statement_ids": [
+          "01f1f200-91ca-16c9-a3f5-785d836d417d",
+          "01f1f200-922a-12b6-b881-9e091ba6ec73"
+        ]
+      },
+      "id": "S-01",
+      "result": "pass",
+      "run_at": "2026-12-07T05:39:28Z",
+      "sqlserver": {
+        "column_null_and_distinct_counts": [
+          0,
+          11,
+          5,
+          6
+        ],
+        "diagnostic_count": 1,
+        "distinct_keys": 11,
+        "elapsed_seconds": 0.156,
+        "keyed_hash": "24cd29dc5aa1dc48da1d409d92cc748692ed6f6b1b6039121ce59b7e23ef796a",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "1,11,66",
+        "row_count": 11,
+        "schema": [
+          [
+            "case_id",
+            "int"
+          ],
+          [
+            "clean_value",
+            "string"
+          ]
+        ]
+      },
+      "templates": [
+        {
+          "path": "reports/sample-sql/S-01-sqlserver.sql",
+          "sha256": "5d50a4cb9ccc7be8ef798c12b9a8a4b2f79e0a8f1809f306b32d0be3bef51f4d"
+        },
+        {
+          "path": "reports/sample-sql/S-01-databricks.sql",
+          "sha256": "c254e7b68c574767b0e85a6e288a15f55068190c64917214db52d1dcbb93ea0c"
+        }
+      ]
+    },
+    {
+      "asset": "wwi-oltp:table:sales.orders",
+      "basis": "synthetic_fixture",
+      "checks": {
+        "column_null_and_distinct_counts": true,
+        "distinct_keys": true,
+        "keyed_hash": true,
+        "null_keys": true,
+        "ordered_numeric_and_date_aggregates": true,
+        "row_count": true,
+        "schema": true,
+        "valid_keys": true
+      },
+      "databricks": {
+        "column_null_and_distinct_counts": [
+          0,
+          2,
+          0,
+          2,
+          0,
+          1,
+          0,
+          2,
+          1,
+          1
+        ],
+        "diagnostic_count": 0,
+        "distinct_keys": 2,
+        "elapsed_seconds": 1.259,
+        "keyed_hash": "24caede373fa2ea52c04903305a925b5b7e695b19d925843df3987a24f84346f",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "2,3,5,2024-01-01,2024-01-02,2024-01-04,2024-01-04,2,2,2",
+        "row_count": 2,
+        "schema": [
+          [
+            "order_id",
+            "int"
+          ],
+          [
+            "order_date",
+            "date"
+          ],
+          [
+            "expected_delivery_date",
+            "date"
+          ],
+          [
+            "undersupply",
+            "boolean"
+          ],
+          [
+            "backorder_id",
+            "int"
+          ]
+        ],
+        "statement_ids": [
+          "01f1f200-91c4-1d82-9511-5697dc408cdb",
+          "01f1f200-921f-1960-a034-487847b20e44"
+        ]
+      },
+      "id": "S-02",
+      "result": "pass",
+      "run_at": "2026-12-07T05:39:29Z",
+      "sqlserver": {
+        "column_null_and_distinct_counts": [
+          0,
+          2,
+          0,
+          2,
+          0,
+          1,
+          0,
+          2,
+          1,
+          1
+        ],
+        "diagnostic_count": 0,
+        "distinct_keys": 2,
+        "elapsed_seconds": 0.155,
+        "keyed_hash": "24caede373fa2ea52c04903305a925b5b7e695b19d925843df3987a24f84346f",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "2,3,5,2024-01-01,2024-01-02,2024-01-04,2024-01-04,2,2,2",
+        "row_count": 2,
+        "schema": [
+          [
+            "order_id",
+            "int"
+          ],
+          [
+            "order_date",
+            "date"
+          ],
+          [
+            "expected_delivery_date",
+            "date"
+          ],
+          [
+            "undersupply",
+            "boolean"
+          ],
+          [
+            "backorder_id",
+            "int"
+          ]
+        ]
+      },
+      "templates": [
+        {
+          "path": "reports/sample-sql/S-02-sqlserver.sql",
+          "sha256": "2c0f413359b31490fdf298e3ca713b009955810b70f237b290f930d01b01ca03"
+        },
+        {
+          "path": "reports/sample-sql/S-02-databricks.sql",
+          "sha256": "8f7a99ec0ce8bca3be581f56e6806c285f703c3df8b52f8fbf92a046d9cf08de"
+        }
+      ]
+    },
+    {
+      "asset": "wwi-dw:procedure:integration.usp_loadfactsale",
+      "basis": "synthetic_fixture",
+      "checks": {
+        "column_null_and_distinct_counts": true,
+        "distinct_keys": true,
+        "expected_diagnostic": true,
+        "keyed_hash": true,
+        "null_keys": true,
+        "ordered_numeric_and_date_aggregates": true,
+        "row_count": true,
+        "schema": true,
+        "valid_keys": true
+      },
+      "databricks": {
+        "column_null_and_distinct_counts": [
+          0,
+          3,
+          0,
+          3,
+          1,
+          2
+        ],
+        "diagnostic_count": 1,
+        "distinct_keys": 3,
+        "elapsed_seconds": 1.728,
+        "keyed_hash": "3f154847e6c16d265248b78c73629ddbef337c2e4811841c3ca749decc791c86",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "1,3,6,3.25,5.00,8.25",
+        "row_count": 3,
+        "schema": [
+          [
+            "natural_key_hash",
+            "string"
+          ],
+          [
+            "source_row_version",
+            "int"
+          ],
+          [
+            "sale_amount",
+            "decimal(12,2)"
+          ]
+        ],
+        "statement_ids": [
+          "01f1f200-91dd-1450-a8a1-369591e8aa42",
+          "01f1f200-9235-1c38-afcd-d0c64ae2067f"
+        ]
+      },
+      "id": "S-03",
+      "result": "pass",
+      "run_at": "2026-12-07T05:39:29Z",
+      "sqlserver": {
+        "column_null_and_distinct_counts": [
+          0,
+          3,
+          0,
+          3,
+          1,
+          2
+        ],
+        "diagnostic_count": 1,
+        "distinct_keys": 3,
+        "elapsed_seconds": 0.134,
+        "keyed_hash": "3f154847e6c16d265248b78c73629ddbef337c2e4811841c3ca749decc791c86",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "1,3,6,3.25,5.00,8.25",
+        "row_count": 3,
+        "schema": [
+          [
+            "natural_key_hash",
+            "string"
+          ],
+          [
+            "source_row_version",
+            "int"
+          ],
+          [
+            "sale_amount",
+            "decimal(12,2)"
+          ]
+        ]
+      },
+      "templates": [
+        {
+          "path": "reports/sample-sql/S-03-sqlserver.sql",
+          "sha256": "092ae9d85cbbcb0f34440b4509c96e8e0ee2e30f8e3c450bf7672ff13ef7498e"
+        },
+        {
+          "path": "reports/sample-sql/S-03-databricks.sql",
+          "sha256": "fe9f472b92ef3ac3e626a0a7c19a2c0145f0705dd19c66c2408bf6b1bc84cca4"
+        }
+      ]
+    },
+    {
+      "asset": "wwi-dw:view:report.vw_dailysalestrend",
+      "basis": "synthetic_fixture",
+      "checks": {
+        "column_null_and_distinct_counts": true,
+        "distinct_keys": true,
+        "expected_diagnostic": true,
+        "keyed_hash": true,
+        "null_keys": true,
+        "ordered_numeric_and_date_aggregates": true,
+        "row_count": true,
+        "schema": true,
+        "valid_keys": true
+      },
+      "databricks": {
+        "column_null_and_distinct_counts": [
+          0,
+          8,
+          0,
+          1,
+          0,
+          2,
+          0,
+          1,
+          0,
+          9,
+          0,
+          4,
+          1,
+          7,
+          0,
+          8
+        ],
+        "diagnostic_count": 0,
+        "distinct_keys": 9,
+        "elapsed_seconds": 1.93,
+        "keyed_hash": "6937fc1b6d64df2abf92e5ade91d5b50edc5cbd3c413b129f8e3fb7800b7d38d",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "2024-01-01,2024-01-09,1,2,10,1,1,9,0.00,30.00,110.00,0.00,4.00,11.00,22.22,60.00,328.67,7.50,20.00,117.63",
+        "row_count": 9,
+        "schema": [
+          [
+            "sales_date",
+            "date"
+          ],
+          [
+            "region_code",
+            "string"
+          ],
+          [
+            "territory_key",
+            "int"
+          ],
+          [
+            "channel_key",
+            "int"
+          ],
+          [
+            "net_sales",
+            "decimal(18,2)"
+          ],
+          [
+            "total_discount",
+            "decimal(18,2)"
+          ],
+          [
+            "margin_pct",
+            "decimal(18,2)"
+          ],
+          [
+            "rolling_net_sales",
+            "decimal(18,2)"
+          ]
+        ],
+        "statement_ids": [
+          "01f1f200-920a-141e-8a4b-14e0849fc68d",
+          "01f1f200-926f-1c9e-b4b7-218e7cd51cfd"
+        ]
+      },
+      "id": "S-04",
+      "result": "pass",
+      "run_at": "2026-12-07T05:39:30Z",
+      "sqlserver": {
+        "column_null_and_distinct_counts": [
+          0,
+          8,
+          0,
+          1,
+          0,
+          2,
+          0,
+          1,
+          0,
+          9,
+          0,
+          4,
+          1,
+          7,
+          0,
+          8
+        ],
+        "diagnostic_count": 0,
+        "distinct_keys": 9,
+        "elapsed_seconds": 0.149,
+        "keyed_hash": "6937fc1b6d64df2abf92e5ade91d5b50edc5cbd3c413b129f8e3fb7800b7d38d",
+        "null_keys": 0,
+        "ordered_numeric_and_date_aggregates": "2024-01-01,2024-01-09,1,2,10,1,1,9,0.00,30.00,110.00,0.00,4.00,11.00,22.22,60.00,328.67,7.50,20.00,117.63",
+        "row_count": 9,
+        "schema": [
+          [
+            "sales_date",
+            "date"
+          ],
+          [
+            "region_code",
+            "string"
+          ],
+          [
+            "territory_key",
+            "int"
+          ],
+          [
+            "channel_key",
+            "int"
+          ],
+          [
+            "net_sales",
+            "decimal(18,2)"
+          ],
+          [
+            "total_discount",
+            "decimal(18,2)"
+          ],
+          [
+            "margin_pct",
+            "decimal(18,2)"
+          ],
+          [
+            "rolling_net_sales",
+            "decimal(18,2)"
+          ]
+        ]
+      },
+      "templates": [
+        {
+          "path": "reports/sample-sql/S-04-sqlserver.sql",
+          "sha256": "bd7a99e7724bc0fe32797b5997884151c700f39e171a03555da67dea9f2fc7dc"
+        },
+        {
+          "path": "reports/sample-sql/S-04-databricks.sql",
+          "sha256": "266c9f7b9d438c7452367c784521307e8eca74330fee496c2490143e76dda051"
+        }
+      ]
+    }
+  ],
+  "started_utc": "2026-12-07T05:39:28Z",
+  "warehouse": "6dc4b80538621b7b"
+}

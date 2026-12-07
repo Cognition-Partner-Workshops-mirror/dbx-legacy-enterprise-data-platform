@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T05:29:18Z",
+  "generated_at": "2026-12-07T05:39:30Z",
   "generator": "estate-assess@0.2.0",
   "provisional": true,
   "run_id": "e1-wwi-pass2",
@@ -7,39 +7,40 @@
   "specs": [
     {
       "asset": "wwi-staging:function:stg.ufn_cleanstring",
-      "target": "devin_dev.assess_e1_wwi_pass2.s01_clean_string",
-      "legacy_ref": "local T-SQL equivalent of WideWorldImportersStaging.stg.ufn_CleanString; SQL project function, no object writes",
-      "keys": [
-        "case_id"
-      ],
-      "keys_source": "agent",
-      "compare_columns": [
-        "clean_value"
-      ],
-      "exclude_columns": [],
-      "filter": "Deterministic fixture case IDs 1–12 only",
-      "tolerances": {},
       "checks": [
         "schema",
         "row_count",
         "column_aggregates",
         "keyed_hash_diff"
       ],
-      "row_values_allowed": false,
+      "compare_columns": [
+        "clean_value"
+      ],
+      "exclude_columns": [],
+      "filter": "Deterministic fixture case IDs 1\u201312 only",
+      "keys": [
+        "case_id"
+      ],
+      "keys_source": "agent",
+      "legacy_ref": "local T-SQL equivalent of WideWorldImportersStaging.stg.ufn_CleanString; SQL project function, no object writes",
       "parity_queries": [],
       "result": {
-        "status": "not_run",
-        "details_ref": "reports/gate2-samples.md"
-      }
+        "details_ref": "reports/sample-evidence.json",
+        "run_at": "2026-12-07T05:39:28Z",
+        "status": "pass"
+      },
+      "row_values_allowed": false,
+      "target": "devin_dev.assess_e1_wwi_pass2.s01_clean_string",
+      "tolerances": {}
     },
     {
       "asset": "wwi-oltp:table:sales.orders",
-      "target": "devin_dev.assess_e1_wwi_pass2.s02_sales_orders",
-      "legacy_ref": "local T-SQL read-only projected Sales.Orders fixture keyed by documented PK OrderID",
-      "keys": [
-        "OrderID"
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
       ],
-      "keys_source": "constraint",
       "compare_columns": [
         "OrderID",
         "OrderDate",
@@ -61,28 +62,29 @@
         "LastEditedWhen"
       ],
       "filter": "OrderDate >= 2024-01-01 and OrderDate < 2024-01-03, synthetic only",
-      "tolerances": {},
+      "keys": [
+        "OrderID"
+      ],
+      "keys_source": "constraint",
+      "legacy_ref": "local T-SQL read-only projected Sales.Orders fixture keyed by documented PK OrderID",
+      "parity_queries": [],
+      "result": {
+        "details_ref": "reports/sample-evidence.json",
+        "run_at": "2026-12-07T05:39:29Z",
+        "status": "pass"
+      },
+      "row_values_allowed": false,
+      "target": "devin_dev.assess_e1_wwi_pass2.s02_sales_orders",
+      "tolerances": {}
+    },
+    {
+      "asset": "wwi-dw:procedure:integration.usp_loadfactsale",
       "checks": [
         "schema",
         "row_count",
         "column_aggregates",
         "keyed_hash_diff"
       ],
-      "row_values_allowed": false,
-      "parity_queries": [],
-      "result": {
-        "status": "not_run",
-        "details_ref": "reports/gate2-samples.md"
-      }
-    },
-    {
-      "asset": "wwi-dw:procedure:integration.usp_loadfactsale",
-      "target": "devin_dev.assess_e1_wwi_pass2.s03_fact_sale_dedup",
-      "legacy_ref": "local read-only T-SQL replay-dedup branch, Integration.usp_LoadFactSale source lines 247–259; no procedure execution",
-      "keys": [
-        "natural_key_hash"
-      ],
-      "keys_source": "agent",
       "compare_columns": [
         "natural_key_hash",
         "source_row_version",
@@ -90,31 +92,29 @@
       ],
       "exclude_columns": [],
       "filter": "Fixed synthetic keys and explicit duplicate versions only",
-      "tolerances": {},
+      "keys": [
+        "natural_key_hash"
+      ],
+      "keys_source": "agent",
+      "legacy_ref": "local read-only T-SQL replay-dedup branch, Integration.usp_LoadFactSale source lines 247\u2013259; no procedure execution",
+      "parity_queries": [],
+      "result": {
+        "details_ref": "reports/sample-evidence.json",
+        "run_at": "2026-12-07T05:39:29Z",
+        "status": "pass"
+      },
+      "row_values_allowed": false,
+      "target": "devin_dev.assess_e1_wwi_pass2.s03_fact_sale_dedup",
+      "tolerances": {}
+    },
+    {
+      "asset": "wwi-dw:view:report.vw_dailysalestrend",
       "checks": [
         "schema",
         "row_count",
         "column_aggregates",
         "keyed_hash_diff"
       ],
-      "row_values_allowed": false,
-      "parity_queries": [],
-      "result": {
-        "status": "not_run",
-        "details_ref": "reports/gate2-samples.md"
-      }
-    },
-    {
-      "asset": "wwi-dw:view:report.vw_dailysalestrend",
-      "target": "devin_dev.assess_e1_wwi_pass2.s04_daily_sales_trend",
-      "legacy_ref": "local T-SQL rolled daily trend, selected discount, margin and seven-row rolling average branches",
-      "keys": [
-        "sales_date",
-        "region_code",
-        "territory_key",
-        "channel_key"
-      ],
-      "keys_source": "agent",
       "compare_columns": [
         "sales_date",
         "region_code",
@@ -133,6 +133,22 @@
         "dimension_display_names"
       ],
       "filter": "Fixed 2024-01-01 to 2024-01-10 synthetic window; partition by territory/channel",
+      "keys": [
+        "sales_date",
+        "region_code",
+        "territory_key",
+        "channel_key"
+      ],
+      "keys_source": "agent",
+      "legacy_ref": "local T-SQL rolled daily trend, selected discount, margin and seven-row rolling average branches",
+      "parity_queries": [],
+      "result": {
+        "details_ref": "reports/sample-evidence.json",
+        "run_at": "2026-12-07T05:39:30Z",
+        "status": "pass"
+      },
+      "row_values_allowed": false,
+      "target": "devin_dev.assess_e1_wwi_pass2.s04_daily_sales_trend",
       "tolerances": {
         "margin_pct": {
           "abs": 0.01
@@ -140,18 +156,6 @@
         "rolling_net_sales": {
           "abs": 0.01
         }
-      },
-      "checks": [
-        "schema",
-        "row_count",
-        "column_aggregates",
-        "keyed_hash_diff"
-      ],
-      "row_values_allowed": false,
-      "parity_queries": [],
-      "result": {
-        "status": "not_run",
-        "details_ref": "reports/gate2-samples.md"
       }
     }
   ]

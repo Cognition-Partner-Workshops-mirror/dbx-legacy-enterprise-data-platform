@@ -46462,21 +46462,6 @@
       "unresolved_target": "partial or unparsed SQL fragment"
     },
     {
-      "confidence": "medium",
-      "evidence": [
-        {
-          "extractor": "agent-authored:e1-breadth@1",
-          "kind": "file",
-          "ref": "exports/source/lineage-evidence.jsonl#L3534"
-        }
-      ],
-      "from": "wwi-oltp:procedure:website.activatewebsitelogon",
-      "method": "inferred",
-      "to": "wwi-oltp:other:unresolved.0a2f9b9fe16bc8df0a",
-      "type": "calls",
-      "unresolved_target": "AS"
-    },
-    {
       "confidence": "high",
       "evidence": [
         {
@@ -46518,21 +46503,6 @@
       "to": "wwi-oltp:other:unresolved.3241dd45c6a823ea53",
       "type": "depends_on",
       "unresolved_target": "partial or unparsed SQL fragment"
-    },
-    {
-      "confidence": "medium",
-      "evidence": [
-        {
-          "extractor": "agent-authored:e1-breadth@1",
-          "kind": "file",
-          "ref": "exports/source/lineage-evidence.jsonl#L3538"
-        }
-      ],
-      "from": "wwi-oltp:procedure:website.changepassword",
-      "method": "inferred",
-      "to": "wwi-oltp:other:unresolved.57a74702fe7408ad8e",
-      "type": "calls",
-      "unresolved_target": "AS"
     },
     {
       "confidence": "high",
@@ -125721,9 +125691,83 @@
       "method": "parsed",
       "to": "wwi-staging:table:stg.vendorcontract",
       "type": "reads"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        {
+          "checksum": "14ee8dbc9ce7303362995bc44137f0a5d405b7f7a67f275f1f9d53339c069404",
+          "extractor": "agent-authored:e1-pack@1",
+          "kind": "file",
+          "ref": "exports/prod-pack/agent_jobs.csv#L2"
+        }
+      ],
+      "from": "wwi-agent:schedule:calendar%20close%20month%20end",
+      "method": "declared",
+      "to": "wwi-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+      "type": "schedules"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        {
+          "checksum": "8640b7cbbba7a8bbfa2cdadbe7fb4134cbb737b877cc488526ceac7812f58a56",
+          "extractor": "agent-authored:e1-pack@1",
+          "kind": "file",
+          "ref": "exports/prod-pack/agent_steps.csv#L2"
+        }
+      ],
+      "from": "wwi-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+      "method": "declared",
+      "to": "wwi-agent:task:wwi%20-%20calendar%20close%20verification.calendar%20check",
+      "type": "contains"
+    },
+    {
+      "confidence": "medium",
+      "evidence": [
+        {
+          "checksum": "8640b7cbbba7a8bbfa2cdadbe7fb4134cbb737b877cc488526ceac7812f58a56",
+          "extractor": "agent-authored:e1-pack@1",
+          "kind": "file",
+          "ref": "exports/prod-pack/agent_steps.csv#L2"
+        }
+      ],
+      "from": "wwi-agent:task:wwi%20-%20calendar%20close%20verification.calendar%20check",
+      "method": "declared",
+      "to": "wwi-agent:other:unresolved.71d6d66e8f177960d0ca",
+      "type": "depends_on",
+      "unresolved_target": "DBA did not export the Agent step command or dependency."
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        {
+          "extractor": "manual priority lineage@1",
+          "kind": "file",
+          "ref": "reports/priority-lineage-review.md#L9"
+        }
+      ],
+      "from": "wwi-oltp:table:application.people",
+      "method": "declared",
+      "to": "wwi-oltp:table:application.people_archive",
+      "type": "depends_on"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        {
+          "extractor": "manual priority lineage@1",
+          "kind": "file",
+          "ref": "reports/priority-lineage-review.md#L9"
+        }
+      ],
+      "from": "wwi-oltp:table:application.people",
+      "method": "declared",
+      "to": "wwi-oltp:sequence:sequences.personid",
+      "type": "depends_on"
     }
   ],
-  "generated_at": "2026-12-07T05:22:54Z",
+  "generated_at": "2026-12-07T05:36:56Z",
   "generator": "estate-assess@0.2.0",
   "provisional": true,
   "run_id": "e1-wwi-pass2",

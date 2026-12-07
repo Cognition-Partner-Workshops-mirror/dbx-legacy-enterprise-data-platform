@@ -1,11 +1,22 @@
 {
-  "generated_at": "2026-12-07T05:22:54Z",
+  "generated_at": "2026-12-07T05:36:56Z",
   "generator": "estate-assess@0.2.0",
   "jobs": [
     {
+      "asset": "wwi-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+      "calendar_sensitive": true,
+      "notes": "DBA fixture only. Schedule and job definitions do not prove runs; window history incomplete and header-only. Commands withheld. Target scheduler remains undecided pending owner confirmation.",
+      "proposed_target": "undecided",
+      "runs": [],
+      "schedule": "Calendar close month end; freq_type=32; schedule_enabled=0; UTC",
+      "scheduler": "SQL Server Agent",
+      "sla": null,
+      "trigger": "unknown"
+    },
+    {
       "asset": "wwi-agent:etl_job:wwi%20-%20control%20history%20purge",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_maintenance.mnt_purge_controlhistory"
@@ -18,7 +29,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20customer%20master%20sync",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_orchestration.master_customer_sync",
@@ -32,7 +43,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20daily%20etl",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_errorhandling.err_notify_operations",
@@ -47,7 +58,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20etl%20health%20check",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_maintenance.mnt_check_diskspace",
@@ -61,7 +72,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20file%20ingestion",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_errorhandling.err_quarantine_badfiles",
@@ -76,7 +87,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20finance%20close",
       "calendar_sensitive": true,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_aggregates.agg_refresh_financeclosesummary",
@@ -90,7 +101,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20hourly%20incremental",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_orchestration.master_hourly_incremental"
@@ -103,7 +114,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20intraday%20inventory%20refresh",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_orchestration.master_intraday_inventory"
@@ -116,7 +127,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20month%20end",
       "calendar_sensitive": true,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_orchestration.master_month_end"
@@ -129,7 +140,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20reject%20reprocessing",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_dataquality.dq_reject_reprocess",
@@ -144,7 +155,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20weekly%20maintenance",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_maintenance.mnt_purge_staginghistory",
@@ -159,7 +170,7 @@
     {
       "asset": "wwi-agent:etl_job:wwi%20-%20weekly%20reference%20refresh",
       "calendar_sensitive": false,
-      "notes": "Pinned declarations only; scheduler history and effective calendar/timezone not provided.",
+      "notes": "Pinned definition only; not deployed in the DBA fixture. Effective runtime settings and use are unverified. Target scheduler remains undecided pending owner confirmation.",
       "proposed_target": "undecided",
       "runs": [
         "wwi-ssis:package:wwi_dataquality.dq_referential_screen",

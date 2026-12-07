@@ -32,3 +32,17 @@ Gate 2 released at 2026-12-07T05:31Z; [owner approval](gate2-approval.md) covers
 | Unit | Status | Start / end (UTC) | Input | Output | ACU start/end and meter | Exceptions |
 | --- | --- | --- | --- | --- | --- | --- |
 | pack_intake/preparation | done | 2026-12-07T05:31:39Z / 2026-12-07T05:32:05Z | [Approved plan](../reports/gate2-plan.md) | [DBA intake checkpoint](../reports/dba-pack-intake.md), [checksums](../inventory/_state/units/pack-preparation.json) | 18.5 / 19.0 (estimate) | Owner will send attachments; no eligibility checks started. |
+
+DBA attachments received 2026-12-07T05:33Z, event `event-01a24efe54147cf6a69423889505dbd1`. The approval-to-receipt pause is not assessment effort. [Post-Gate-2 unit receipts](../inventory/_state/units/post-gate2.json) carry input and output digests. Earlier approved outputs retain their historical digests against the Gate 1/Gate 2 revision, not against superseding inventory.
+
+| Unit | Status | UTC start / end | Cumulative estimated ACUs | Exception |
+| --- | --- | --- | --- | --- |
+| pack_intake/eligibility + reconciliation | done | 2026-12-07T05:33:56Z / 2026-12-07T05:35:25Z | 19 / 21.5 (estimate) | 24 original attachments; 14 manifest gaps; observed usage unavailable. A manifest summary and canonical identity comparison disagree (829 rows vs 827 local identity matches). Pack normalization and connection exceptions are fixture-only. |
+| deeper_review/lineage | done | 2026-12-07T05:35:25Z / 2026-12-07T05:35:55Z | 21.5 / 25.5 (estimate) | Top three by graph reach reviewed to source. Remaining rows retain first-pass depth. |
+| deeper_review/remaining_definition_expansion | skipped_budget | — / — | 25.5 / 25.5 (estimate) | Limited deeper work to a bounded priority tranche to preserve planning, sample and audit budget. This is not full definition coverage. |
+| dispositions/waves | done | 2026-12-07T05:35:55Z / 2026-12-07T05:36:56Z | 25.5 / 29.5 (estimate) | Draft only; no retirement. Structural cycle groups do not establish runnable cutover order. |
+| samples/verification | done | 2026-12-07T05:37:50Z / 2026-12-07T05:39:30Z | 29.5 / 34.5 (estimate) | Four passes on bounded synthetic cases only. No real-data parity, observed queries, workload execution or materialized objects. One intermediate aggregate formatting attempt failed and was corrected; per-engine elapsed time is not conversion ACU. |
+| dispositions/effort_feedback_and_desk_check | done | 2026-12-07T05:39:30Z / 2026-12-07T05:40:15Z | 34.5 / 35 (estimate) | Sample engine timing recorded. P50/P90 remain uncalibrated because no full conversions or measured ACUs were available. |
+| readout/report | done | 2026-12-07T05:40:15Z / 2026-12-07T05:41:03Z | 35 / 37 (estimate) | Published draft generated from the verified inventory. Independent audit not started. |
+
+Independent audit: pending fresh-session handoff. [Audit brief](../reports/audit-brief.md). No final delivery or independent audit pass is claimed.

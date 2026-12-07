@@ -1,41 +1,34 @@
 {
-  "generated_at": "2026-12-07T05:22:54Z",
+  "generated_at": "2026-12-07T05:40:15+00:00",
   "generator": "estate-assess@0.2.0",
   "provisional": true,
-  "run_id": "e1-wwi-pass2",
-  "schema_version": "0.1",
   "questions": [
     {
-      "id": "Q-001",
-      "question": "Which of the pinned logical definitions correspond to actually deployed production objects, and can each service custodian confirm complete comparable listings?",
-      "assumption": "No production classifications; retain the provisional denominator.",
-      "owner": "Technical owner / DBA",
-      "blocking": "disposition",
       "affects": [],
-      "status": "open",
-      "raised_at": "2026-12-07T05:23:20Z"
+      "assumption": "No production classifications; retain the provisional denominator.",
+      "blocking": "disposition",
+      "id": "Q-001",
+      "owner": "Technical owner / DBA",
+      "question": "Which of the pinned logical definitions correspond to actually deployed production objects, and can each service custodian confirm complete comparable listings?",
+      "raised_at": "2026-12-07T05:23:20Z",
+      "status": "open"
     },
     {
-      "id": "Q-002",
-      "question": "Can BI supply a detached sanitized semantic definition and report/model IDs, lineage, refresh and usage evidence?",
-      "assumption": "PBIX DataModel remains unopened; model details and refresh/use unknown.",
-      "owner": "BI custodian",
-      "blocking": "none",
       "affects": [
         "wwi-pbi:report:wwi-salesorders",
         "wwi-pbi:report:wwidw-sales",
         "wwi-pbi:semantic_model:wwi-salesorders.embedded",
         "wwi-pbi:semantic_model:wwidw-sales.embedded"
       ],
-      "status": "open",
-      "raised_at": "2026-12-07T05:23:20Z"
+      "assumption": "PBIX DataModel remains unopened; model details and refresh/use unknown.",
+      "blocking": "none",
+      "id": "Q-002",
+      "owner": "BI custodian",
+      "question": "Can BI supply a detached sanitized semantic definition and report/model IDs, lineage, refresh and usage evidence?",
+      "raised_at": "2026-12-07T05:23:20Z",
+      "status": "open"
     },
     {
-      "id": "Q-003",
-      "question": "Which SQL Agent, SSIS and SSAS definitions and schedules were deployed, and what history/capture windows are actually available?",
-      "assumption": "Pinned declarations only; no inferred execution counts.",
-      "owner": "DBA / ETL owner",
-      "blocking": "none",
       "affects": [
         "wwi-agent:etl_job:wwi%20-%20control%20history%20purge",
         "wwi-agent:etl_job:wwi%20-%20customer%20master%20sync",
@@ -50,38 +43,92 @@
         "wwi-agent:etl_job:wwi%20-%20weekly%20maintenance",
         "wwi-agent:etl_job:wwi%20-%20weekly%20reference%20refresh"
       ],
-      "status": "open",
-      "raised_at": "2026-12-07T05:23:20Z"
+      "assumption": "Pinned declarations only; no inferred execution counts.",
+      "blocking": "none",
+      "id": "Q-003",
+      "owner": "DBA / ETL owner",
+      "question": "Which SQL Agent, SSIS and SSAS definitions and schedules were deployed, and what history/capture windows are actually available?",
+      "raised_at": "2026-12-07T05:23:20Z",
+      "status": "open"
     },
     {
+      "affects": [],
+      "answer": "Owner confirmed WideWorldImportersStaging in the DBA fixture. Preserve WideWorldImporters_Staging as the estate contract alias.",
+      "answered_at": "2026-12-07T05:33:00Z",
+      "answered_by": "DBA",
+      "assumption": "Use wwi-staging for the confirmed DBA fixture alias; no assertion beyond this snapshot.",
+      "blocking": "none",
       "id": "Q-004",
-      "question": "What observed database name and host-independent alias should DBA evidence for staging use?",
-      "assumption": "Map local WideWorldImportersStaging and estate contract WideWorldImporters_Staging to wwi-staging; production recorded only from manifest.",
       "owner": "DBA",
-      "blocking": "none",
-      "affects": [],
-      "status": "open",
-      "raised_at": "2026-12-07T05:23:20Z"
+      "question": "What observed database name and host-independent alias should DBA evidence for staging use?",
+      "raised_at": "2026-12-07T05:23:20Z",
+      "status": "answered"
     },
     {
-      "id": "Q-005",
-      "question": "Which dynamically assembled, external and unsupported references should owners resolve first?",
+      "affects": [],
       "assumption": "Keep bounded mechanical edges and unresolved placeholders; no external access and no unresolved target assumed.",
-      "owner": "Technical owner / system custodians",
       "blocking": "none",
-      "affects": [],
-      "status": "open",
-      "raised_at": "2026-12-07T05:23:20Z"
+      "id": "Q-005",
+      "owner": "Technical owner / system custodians",
+      "question": "Which dynamically assembled, external and unsupported references should owners resolve first?",
+      "raised_at": "2026-12-07T05:23:20Z",
+      "status": "open"
     },
     {
-      "id": "Q-006",
-      "question": "Can the service owner provide separately redacted workload aggregates and the retained/captured UTC interval?",
-      "assumption": "Unknown usage cannot support retirement or prioritization by observed use.",
-      "owner": "DBA / service owners",
-      "blocking": "disposition",
       "affects": [],
-      "status": "open",
-      "raised_at": "2026-12-07T05:23:20Z"
+      "assumption": "Unknown usage cannot support retirement or prioritization by observed use.",
+      "blocking": "disposition",
+      "id": "Q-006",
+      "owner": "DBA / service owners",
+      "question": "Can the service owner provide separately redacted workload aggregates and the retained/captured UTC interval?",
+      "raised_at": "2026-12-07T05:23:20Z",
+      "status": "open"
+    },
+    {
+      "affects": [
+        "wwi-oltp:procedure:website.activatewebsitelogon",
+        "wwi-oltp:procedure:website.changepassword",
+        "wwi-oltp:table:application.people"
+      ],
+      "assumption": "Do not port credential or login writes; require a separately governed projection and temporal behavior review.",
+      "blocking": "disposition",
+      "id": "Q-007",
+      "owner": "Technical owner / application custodian",
+      "question": "Where should SQL application identity workflows remain, and which People fields may be projected for analytics?",
+      "raised_at": "2026-12-07T05:40:15+00:00",
+      "status": "open"
+    },
+    {
+      "affects": [
+        "wwi-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+        "wwi-agent:schedule:calendar%20close%20month%20end",
+        "wwi-agent:schedule:wwi%20-%20nightly%200400%20calendar%20gated",
+        "wwi-agent:task:wwi%20-%20calendar%20close%20verification.calendar%20check",
+        "wwi-agent:task:wwi%20-%20month%20end.01%20-%20fiscal%20calendar%20gate"
+      ],
+      "assumption": "The DBA saw the fixture job and a disabled schedule, but the step body and complete run history are unknown.",
+      "blocking": "disposition",
+      "id": "Q-008",
+      "owner": "DBA / orchestration owner",
+      "question": "What executes at Calendar Close and who owns its schedule, dependencies and verified run history?",
+      "raised_at": "2026-12-07T05:40:15+00:00",
+      "status": "open"
+    },
+    {
+      "affects": [
+        "wwi-dw:procedure:integration.getlastetlcutofftime",
+        "wwi-oltp:procedure:sales.usp_getorderactivitycount",
+        "wwi-oltp:view:sales.vw_orderactivitysummary"
+      ],
+      "assumption": "Use the line-level inventory: 827 local matches in 829 DBA SQL object rows; two have no local match and one comparable module changed.",
+      "blocking": "disposition",
+      "id": "Q-009",
+      "owner": "DBA",
+      "question": "Can the DBA confirm the fixture comparison delta and provide sanitized matching definitions or catalog attestations?",
+      "raised_at": "2026-12-07T05:40:15+00:00",
+      "status": "open"
     }
-  ]
+  ],
+  "run_id": "e1-wwi-pass2",
+  "schema_version": "0.1"
 }

@@ -1,0 +1,962 @@
+{
+  "cycles": [
+    {
+      "cutover": "C-367",
+      "members": [
+        "wwi-oltp:procedure:website.activatewebsitelogon",
+        "wwi-oltp:table:application.people"
+      ],
+      "packages": [
+        "WP-043"
+      ]
+    },
+    {
+      "cutover": "C-477",
+      "members": [
+        "wwi-oltp:procedure:warehouse.usp_poststockmovement",
+        "wwi-oltp:procedure:warehouse.usp_reconcilecyclecount",
+        "wwi-oltp:table:warehouse.bincontents",
+        "wwi-oltp:table:warehouse.cyclecountlines",
+        "wwi-oltp:table:warehouse.cyclecounts",
+        "wwi-oltp:table:warehouse.stockmovementdetails"
+      ],
+      "packages": [
+        "WP-055"
+      ]
+    },
+    {
+      "cutover": "C-479",
+      "members": [
+        "wwi-oltp:procedure:warehouse.usp_transferstockbetweensites",
+        "wwi-oltp:table:warehouse.stocktransferlines",
+        "wwi-oltp:table:warehouse.stocktransfers"
+      ],
+      "packages": [
+        "WP-058"
+      ]
+    },
+    {
+      "cutover": "C-484",
+      "members": [
+        "wwi-oltp:procedure:integration.usp_registerinboundfile",
+        "wwi-oltp:table:integration.inboundfileregister"
+      ],
+      "packages": [
+        "WP-015"
+      ]
+    },
+    {
+      "cutover": "C-485",
+      "members": [
+        "wwi-oltp:procedure:integration.usp_getchangewatermark",
+        "wwi-oltp:procedure:integration.usp_setchangewatermark",
+        "wwi-oltp:table:integration.changetrackingwatermark"
+      ],
+      "packages": [
+        "WP-014"
+      ]
+    },
+    {
+      "cutover": "C-507",
+      "members": [
+        "wwi-oltp:procedure:dataloadsimulation.receivepurchaseorders",
+        "wwi-oltp:table:purchasing.purchaseorderlines",
+        "wwi-oltp:table:purchasing.purchaseorders"
+      ],
+      "packages": [
+        "WP-053"
+      ]
+    },
+    {
+      "cutover": "C-510",
+      "members": [
+        "wwi-oltp:procedure:dataloadsimulation.paysuppliers",
+        "wwi-oltp:table:purchasing.suppliertransactions"
+      ],
+      "packages": [
+        "WP-057"
+      ]
+    },
+    {
+      "cutover": "C-552",
+      "members": [
+        "wwi-oltp:procedure:warehouse.usp_generatereplenishmentorders",
+        "wwi-oltp:table:warehouse.replenishmentorders",
+        "wwi-oltp:table:warehouse.replenishmentrules"
+      ],
+      "packages": [
+        "WP-067"
+      ]
+    },
+    {
+      "cutover": "C-561",
+      "members": [
+        "wwi-oltp:other:loyalty.tr_loyaltypointsledger_maintainbalance",
+        "wwi-oltp:other:sales.tr_customerpayments_maintaincreditposition",
+        "wwi-oltp:other:sales.tr_orderlines_maintainordertotals",
+        "wwi-oltp:other:sales.tr_orders_amendment",
+        "wwi-oltp:procedure:dataloadsimulation.createcustomerorders",
+        "wwi-oltp:procedure:dataloadsimulation.invoicepickedorders",
+        "wwi-oltp:procedure:dataloadsimulation.pickstockforcustomerorders",
+        "wwi-oltp:procedure:dataloadsimulation.recordinvoicedeliveries",
+        "wwi-oltp:procedure:loyalty.usp_accruepointsforinvoice",
+        "wwi-oltp:procedure:loyalty.usp_recalculatemembertier",
+        "wwi-oltp:procedure:loyalty.usp_redeemloyaltypoints",
+        "wwi-oltp:procedure:returns.usp_authorizereturn",
+        "wwi-oltp:procedure:returns.usp_issuecreditnote",
+        "wwi-oltp:procedure:returns.usp_postreturninspection",
+        "wwi-oltp:procedure:sales.usp_applypromotiontoorder",
+        "wwi-oltp:procedure:sales.usp_calculateorderdiscounts",
+        "wwi-oltp:procedure:sales.usp_convertquotetoorder",
+        "wwi-oltp:procedure:shipping.usp_createshipmentfromorder",
+        "wwi-oltp:procedure:shipping.usp_rateshipment",
+        "wwi-oltp:procedure:shipping.usp_recordshipmentevent",
+        "wwi-oltp:procedure:website.invoicecustomerorders",
+        "wwi-oltp:table:loyalty.loyaltymembers",
+        "wwi-oltp:table:loyalty.loyaltypointsledger",
+        "wwi-oltp:table:returns.creditnotelines",
+        "wwi-oltp:table:returns.creditnotes",
+        "wwi-oltp:table:returns.returnauthorizations",
+        "wwi-oltp:table:returns.returninspections",
+        "wwi-oltp:table:returns.returnlines",
+        "wwi-oltp:table:sales.customercreditholds",
+        "wwi-oltp:table:sales.customerpayments",
+        "wwi-oltp:table:sales.customers",
+        "wwi-oltp:table:sales.invoicelines",
+        "wwi-oltp:table:sales.invoices",
+        "wwi-oltp:table:sales.orderallocations",
+        "wwi-oltp:table:sales.orderamendments",
+        "wwi-oltp:table:sales.orderdiscounts",
+        "wwi-oltp:table:sales.orderholds",
+        "wwi-oltp:table:sales.orderlines",
+        "wwi-oltp:table:sales.orders",
+        "wwi-oltp:table:sales.paymentallocations",
+        "wwi-oltp:table:sales.promotionredemptions",
+        "wwi-oltp:table:sales.quoteheaders",
+        "wwi-oltp:table:sales.quotelines",
+        "wwi-oltp:table:shipping.shipmentevents",
+        "wwi-oltp:table:shipping.shipmentheaders",
+        "wwi-oltp:table:shipping.shipmentlines"
+      ],
+      "packages": [
+        "WP-060",
+        "WP-062",
+        "WP-063"
+      ]
+    },
+    {
+      "cutover": "C-574",
+      "members": [
+        "wwi-oltp:procedure:sales.usp_assigncustomersegments",
+        "wwi-oltp:table:sales.customersegmentassignments"
+      ],
+      "packages": [
+        "WP-066"
+      ]
+    },
+    {
+      "cutover": "C-594",
+      "members": [
+        "wwi-oltp:procedure:sales.usp_recalculatecommissionaccruals",
+        "wwi-oltp:table:sales.commissionaccruals"
+      ],
+      "packages": [
+        "WP-079"
+      ]
+    },
+    {
+      "cutover": "C-600",
+      "members": [
+        "wwi-oltp:procedure:dataloadsimulation.processcustomerpayments",
+        "wwi-oltp:table:sales.customertransactions"
+      ],
+      "packages": [
+        "WP-065"
+      ]
+    },
+    {
+      "cutover": "C-613",
+      "members": [
+        "wwi-oltp:other:ecommerce.tr_cartlines_maintaincarttotals",
+        "wwi-oltp:table:ecommerce.cartheaders",
+        "wwi-oltp:table:ecommerce.cartlines"
+      ],
+      "packages": [
+        "WP-070"
+      ]
+    },
+    {
+      "cutover": "C-714",
+      "members": [
+        "wwi-dw:procedure:integration.usp_allocatedimensionkeyrange",
+        "wwi-dw:table:integration.dimensionkeyregistry"
+      ],
+      "packages": [
+        "WP-006"
+      ]
+    },
+    {
+      "cutover": "C-810",
+      "members": [
+        "wwi-dw:procedure:etl.usp_endbatch",
+        "wwi-dw:procedure:etl.usp_endbatchstep",
+        "wwi-dw:procedure:etl.usp_getwatermark",
+        "wwi-dw:procedure:etl.usp_logerror",
+        "wwi-dw:procedure:etl.usp_logpackageend",
+        "wwi-dw:procedure:etl.usp_logpackagestart",
+        "wwi-dw:procedure:etl.usp_setwatermark",
+        "wwi-dw:procedure:etl.usp_startbatch",
+        "wwi-dw:procedure:etl.usp_startbatchstep",
+        "wwi-dw:procedure:integration.getlastetlcutofftime",
+        "wwi-dw:procedure:integration.migratestagedcitydata",
+        "wwi-dw:procedure:integration.migratestagedcustomerdata",
+        "wwi-dw:procedure:integration.migratestagedemployeedata",
+        "wwi-dw:procedure:integration.migratestagedmovementdata",
+        "wwi-dw:procedure:integration.migratestagedorderdata",
+        "wwi-dw:procedure:integration.migratestagedpaymentmethoddata",
+        "wwi-dw:procedure:integration.migratestagedpurchasedata",
+        "wwi-dw:procedure:integration.migratestagedsaledata",
+        "wwi-dw:procedure:integration.migratestagedstockholdingdata",
+        "wwi-dw:procedure:integration.migratestagedstockitemdata",
+        "wwi-dw:procedure:integration.migratestagedsupplierdata",
+        "wwi-dw:procedure:integration.migratestagedtransactiondata",
+        "wwi-dw:procedure:integration.migratestagedtransactiontypedata",
+        "wwi-dw:procedure:integration.populatedatedimensionforyear",
+        "wwi-dw:procedure:integration.usp_applyfactcorrections",
+        "wwi-dw:procedure:integration.usp_enrichinferredmembers",
+        "wwi-dw:procedure:integration.usp_insertinferredmember",
+        "wwi-dw:procedure:integration.usp_loadcustomerdemographicminidimension",
+        "wwi-dw:procedure:integration.usp_loadfactcreditnote",
+        "wwi-dw:procedure:integration.usp_loadfactglposting",
+        "wwi-dw:procedure:integration.usp_loadfactmovement",
+        "wwi-dw:procedure:integration.usp_loadfactpayment",
+        "wwi-dw:procedure:integration.usp_loadfactpurchasereceipt",
+        "wwi-dw:procedure:integration.usp_loadfactreturn",
+        "wwi-dw:procedure:integration.usp_loadfactsale",
+        "wwi-dw:procedure:integration.usp_loadfactstockholding",
+        "wwi-dw:procedure:integration.usp_loadglaccounthierarchy",
+        "wwi-dw:procedure:integration.usp_loadproducthierarchy",
+        "wwi-dw:procedure:integration.usp_loadsuppliercategorydimension",
+        "wwi-dw:procedure:integration.usp_migratestagedbuyinggroupdata",
+        "wwi-dw:procedure:integration.usp_migratestagedcitydata",
+        "wwi-dw:procedure:integration.usp_migratestagedcostcenterdata",
+        "wwi-dw:procedure:integration.usp_migratestagedcurrencydata",
+        "wwi-dw:procedure:integration.usp_migratestagedcustomerdatav2",
+        "wwi-dw:procedure:integration.usp_migratestagedcustomersegmentdata",
+        "wwi-dw:procedure:integration.usp_migratestagedemployeedata",
+        "wwi-dw:procedure:integration.usp_migratestagedgeographydata",
+        "wwi-dw:procedure:integration.usp_migratestagedpaymentmethoddata",
+        "wwi-dw:procedure:integration.usp_migratestagedproductdata",
+        "wwi-dw:procedure:integration.usp_migratestagedpromotiondata",
+        "wwi-dw:procedure:integration.usp_migratestagedreturnreasondata",
+        "wwi-dw:procedure:integration.usp_migratestagedsaleschanneldata",
+        "wwi-dw:procedure:integration.usp_migratestagedsalespersondata",
+        "wwi-dw:procedure:integration.usp_migratestagedsalesterritorydata",
+        "wwi-dw:procedure:integration.usp_migratestagedstockitemdata",
+        "wwi-dw:procedure:integration.usp_migratestagedsupplierdatav2",
+        "wwi-dw:procedure:integration.usp_migratestagedtransactiontypedata",
+        "wwi-dw:procedure:integration.usp_migratestagedvendorcontractdata",
+        "wwi-dw:procedure:integration.usp_migratestagedwarehousesitedata",
+        "wwi-dw:procedure:integration.usp_populatedatedimension",
+        "wwi-dw:procedure:integration.usp_populatedatedimensionrange",
+        "wwi-dw:procedure:integration.usp_rekeylatearrivingdimensions",
+        "wwi-dw:table:dimension.buying%20group",
+        "wwi-dw:table:dimension.city",
+        "wwi-dw:table:dimension.cost%20center",
+        "wwi-dw:table:dimension.country",
+        "wwi-dw:table:dimension.currency",
+        "wwi-dw:table:dimension.customer",
+        "wwi-dw:table:dimension.customer%20category",
+        "wwi-dw:table:dimension.customer%20demographic",
+        "wwi-dw:table:dimension.customer%20segment",
+        "wwi-dw:table:dimension.date",
+        "wwi-dw:table:dimension.employee",
+        "wwi-dw:table:dimension.geography",
+        "wwi-dw:table:dimension.gl%20account",
+        "wwi-dw:table:dimension.payment%20method",
+        "wwi-dw:table:dimension.product%20category",
+        "wwi-dw:table:dimension.product%20hierarchy",
+        "wwi-dw:table:dimension.promotion",
+        "wwi-dw:table:dimension.region",
+        "wwi-dw:table:dimension.return%20reason",
+        "wwi-dw:table:dimension.sales%20channel",
+        "wwi-dw:table:dimension.sales%20territory",
+        "wwi-dw:table:dimension.salesperson",
+        "wwi-dw:table:dimension.stock%20item",
+        "wwi-dw:table:dimension.supplier",
+        "wwi-dw:table:dimension.supplier%20category",
+        "wwi-dw:table:dimension.transaction%20type",
+        "wwi-dw:table:dimension.vendor%20contract",
+        "wwi-dw:table:dimension.warehouse%20site",
+        "wwi-dw:table:etl.batch",
+        "wwi-dw:table:etl.batchstep",
+        "wwi-dw:table:etl.configuration",
+        "wwi-dw:table:etl.errorlog",
+        "wwi-dw:table:etl.packageexecution",
+        "wwi-dw:table:etl.reconciliationresult",
+        "wwi-dw:table:etl.watermark",
+        "wwi-dw:table:fact.credit%20note",
+        "wwi-dw:table:fact.fact%20load%20hold",
+        "wwi-dw:table:fact.gl%20posting",
+        "wwi-dw:table:fact.movement",
+        "wwi-dw:table:fact.payment",
+        "wwi-dw:table:fact.purchase%20receipt",
+        "wwi-dw:table:fact.return",
+        "wwi-dw:table:fact.sale",
+        "wwi-dw:table:fact.stock%20holding",
+        "wwi-dw:table:fact.supplier%20transaction",
+        "wwi-dw:table:integration.city_staging",
+        "wwi-dw:table:integration.customer_staging",
+        "wwi-dw:table:integration.employee_staging",
+        "wwi-dw:table:integration.etl%20cutoff",
+        "wwi-dw:table:integration.inferredmemberqueue",
+        "wwi-dw:table:integration.lineage",
+        "wwi-dw:table:integration.order_staging",
+        "wwi-dw:table:integration.paymentmethod_staging",
+        "wwi-dw:table:integration.purchase_staging",
+        "wwi-dw:table:integration.sale_staging",
+        "wwi-dw:table:integration.stockholding_staging",
+        "wwi-dw:table:integration.stockitem_staging",
+        "wwi-dw:table:integration.supplier_staging",
+        "wwi-dw:table:integration.transaction_staging",
+        "wwi-dw:table:integration.transactiontype_staging",
+        "wwi-ssis:package:daily%20etl.dailyetlmain",
+        "wwi-ssis:package:wwi_aggregates.agg_refresh_monthlysalessummary",
+        "wwi-ssis:package:wwi_aggregates.agg_refresh_promotioneffectiveness",
+        "wwi-ssis:package:wwi_aggregates.agg_refresh_regionalsalesperformance",
+        "wwi-ssis:package:wwi_dataquality.dq_customer_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_file_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_invoiceline_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_orderline_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_payment_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_referential_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_reject_reprocess",
+        "wwi-ssis:package:wwi_dataquality.dq_rule_engine",
+        "wwi-ssis:package:wwi_dataquality.dq_supplier_screen",
+        "wwi-ssis:package:wwi_dataquality.dq_threshold_gate",
+        "wwi-ssis:package:wwi_dimensions.dim_apac_load_customer",
+        "wwi-ssis:package:wwi_dimensions.dim_eu_load_customer",
+        "wwi-ssis:package:wwi_dimensions.dim_load_city",
+        "wwi-ssis:package:wwi_dimensions.dim_load_customercategory",
+        "wwi-ssis:package:wwi_dimensions.dim_load_customersegment",
+        "wwi-ssis:package:wwi_dimensions.dim_load_employee",
+        "wwi-ssis:package:wwi_dimensions.dim_load_productcategory",
+        "wwi-ssis:package:wwi_dimensions.dim_load_promotion",
+        "wwi-ssis:package:wwi_dimensions.dim_load_salesperson",
+        "wwi-ssis:package:wwi_dimensions.dim_load_salesterritory",
+        "wwi-ssis:package:wwi_dimensions.dim_load_stockitem",
+        "wwi-ssis:package:wwi_dimensions.dim_load_supplier",
+        "wwi-ssis:package:wwi_dimensions.dim_load_vendorcontract",
+        "wwi-ssis:package:wwi_dimensions.dim_na_load_customer",
+        "wwi-ssis:package:wwi_dimensions.dim_rekey_latearriving",
+        "wwi-ssis:package:wwi_errorhandling.err_handle_packagefailure",
+        "wwi-ssis:package:wwi_errorhandling.err_reconcile_rowcounts",
+        "wwi-ssis:package:wwi_errorhandling.err_retry_failedsteps",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_apaging",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_apinvoicehdr",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_apinvoiceline",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_appayment",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_appaymentapply",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_codetranslation",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_costcenter",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_currency",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_customeraddress",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_customermaster",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_fxratedaily",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_geography",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_gljournalline",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_paymentterms",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_producthierarchy",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_productmaster",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_purchaseorderhdr",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_purchaseorderline",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_receiptline",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_suppliermaster",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_taxrate",
+        "wwi-ssis:package:wwi_extract_oracle.ext_ora_vendorcontract",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_cities",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_creditnotes",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_customersegments",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_customertransactions",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_invoicelines",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_invoices",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_loyaltyledger",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_orderlines",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_orders",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_paymentmethods",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_people",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_promotions",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_returns",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_salesterritories",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_shipmentlines",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_shipments",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_stockitems",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_stockmovements",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_stocktransfers",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_suppliertransactions",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_transactiontypes",
+        "wwi-ssis:package:wwi_extract_sqlserver.ext_sql_websessions",
+        "wwi-ssis:package:wwi_facts.fact_apac_load_sale",
+        "wwi-ssis:package:wwi_facts.fact_apply_corrections",
+        "wwi-ssis:package:wwi_facts.fact_dedup_sale",
+        "wwi-ssis:package:wwi_facts.fact_eu_load_sale",
+        "wwi-ssis:package:wwi_facts.fact_load_creditnote",
+        "wwi-ssis:package:wwi_facts.fact_load_customertransaction",
+        "wwi-ssis:package:wwi_facts.fact_load_dailyinventorysnapshot",
+        "wwi-ssis:package:wwi_facts.fact_load_dailysalessnapshot",
+        "wwi-ssis:package:wwi_facts.fact_load_glposting",
+        "wwi-ssis:package:wwi_facts.fact_load_loyaltypoints",
+        "wwi-ssis:package:wwi_facts.fact_load_movement",
+        "wwi-ssis:package:wwi_facts.fact_load_order",
+        "wwi-ssis:package:wwi_facts.fact_load_payment",
+        "wwi-ssis:package:wwi_facts.fact_load_purchase",
+        "wwi-ssis:package:wwi_facts.fact_load_purchasereceipt",
+        "wwi-ssis:package:wwi_facts.fact_load_return",
+        "wwi-ssis:package:wwi_facts.fact_load_stockholding",
+        "wwi-ssis:package:wwi_facts.fact_load_supplierpayment",
+        "wwi-ssis:package:wwi_facts.fact_load_suppliertransaction",
+        "wwi-ssis:package:wwi_facts.fact_load_websession",
+        "wwi-ssis:package:wwi_facts.fact_na_load_sale",
+        "wwi-ssis:package:wwi_finance.fin_close_periodlock",
+        "wwi-ssis:package:wwi_finance.fin_currency_revaluation",
+        "wwi-ssis:package:wwi_finance.fin_load_glpostings",
+        "wwi-ssis:package:wwi_finance.fin_reconcile_subledgertogl",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_carrierscan",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_fxoverride",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_partnersales_apac",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_partnersales_eu",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_partnersales_na",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_quarantinemalformed",
+        "wwi-ssis:package:wwi_ingest_files.ing_file_suppliercatalog",
+        "wwi-ssis:package:wwi_inventory.inv_load_cyclecountvariance",
+        "wwi-ssis:package:wwi_inventory.inv_load_stocktransfer",
+        "wwi-ssis:package:wwi_inventory.inv_reconcile_onhand",
+        "wwi-ssis:package:wwi_maintenance.mnt_purge_controlhistory",
+        "wwi-ssis:package:wwi_orchestration.master_customer_sync",
+        "wwi-ssis:package:wwi_orchestration.master_daily_etl",
+        "wwi-ssis:package:wwi_orchestration.master_file_ingestion",
+        "wwi-ssis:package:wwi_orchestration.master_finance_close",
+        "wwi-ssis:package:wwi_orchestration.master_hourly_incremental",
+        "wwi-ssis:package:wwi_orchestration.master_intraday_inventory",
+        "wwi-ssis:package:wwi_orchestration.master_month_end",
+        "wwi-ssis:package:wwi_orchestration.master_weekly_maintenance",
+        "wwi-ssis:package:wwi_orchestration.master_weekly_reference_load",
+        "wwi-ssis:package:wwi_procurement.prc_load_contractcompliance",
+        "wwi-ssis:package:wwi_procurement.prc_load_receiptmatching",
+        "wwi-ssis:package:wwi_referencedata.ref_load_carrier",
+        "wwi-ssis:package:wwi_referencedata.ref_load_codetranslation",
+        "wwi-ssis:package:wwi_referencedata.ref_load_costcenter",
+        "wwi-ssis:package:wwi_referencedata.ref_load_currency",
+        "wwi-ssis:package:wwi_referencedata.ref_load_datedimension",
+        "wwi-ssis:package:wwi_referencedata.ref_load_geography",
+        "wwi-ssis:package:wwi_referencedata.ref_load_loyaltytier",
+        "wwi-ssis:package:wwi_referencedata.ref_load_paymentmethod",
+        "wwi-ssis:package:wwi_referencedata.ref_load_returnreason",
+        "wwi-ssis:package:wwi_referencedata.ref_load_saleschannel",
+        "wwi-ssis:package:wwi_referencedata.ref_load_transactiontype",
+        "wwi-ssis:package:wwi_referencedata.ref_load_warehousesite",
+        "wwi-ssis:package:wwi_staging.stg_load_apinvoice",
+        "wwi-ssis:package:wwi_staging.stg_load_costcenter",
+        "wwi-ssis:package:wwi_staging.stg_load_currency",
+        "wwi-ssis:package:wwi_staging.stg_load_customer",
+        "wwi-ssis:package:wwi_staging.stg_load_customeraddress",
+        "wwi-ssis:package:wwi_staging.stg_load_employee",
+        "wwi-ssis:package:wwi_staging.stg_load_geography",
+        "wwi-ssis:package:wwi_staging.stg_load_gljournal",
+        "wwi-ssis:package:wwi_staging.stg_load_loyaltyledger",
+        "wwi-ssis:package:wwi_staging.stg_load_order",
+        "wwi-ssis:package:wwi_staging.stg_load_partnersale",
+        "wwi-ssis:package:wwi_staging.stg_load_payment",
+        "wwi-ssis:package:wwi_staging.stg_load_product",
+        "wwi-ssis:package:wwi_staging.stg_load_promotionandterritory",
+        "wwi-ssis:package:wwi_staging.stg_load_purchaseorder",
+        "wwi-ssis:package:wwi_staging.stg_load_returnandcredit",
+        "wwi-ssis:package:wwi_staging.stg_load_sale",
+        "wwi-ssis:package:wwi_staging.stg_load_shipment",
+        "wwi-ssis:package:wwi_staging.stg_load_stockitem",
+        "wwi-ssis:package:wwi_staging.stg_load_stockmovement",
+        "wwi-ssis:package:wwi_staging.stg_load_supplier",
+        "wwi-ssis:package:wwi_staging.stg_load_taxandterms",
+        "wwi-ssis:package:wwi_staging.stg_load_vendorcontract",
+        "wwi-ssis:package:wwi_staging.stg_load_websession",
+        "wwi-ssis:package:wwi_staging.stg_work_customerdedup",
+        "wwi-ssis:package:wwi_staging.stg_work_inventoryposition",
+        "wwi-ssis:package:wwi_staging.stg_work_paymentmatch",
+        "wwi-ssis:package:wwi_staging.stg_work_productcrosswalk",
+        "wwi-staging:procedure:err.usp_logrejectedrows",
+        "wwi-staging:procedure:etl.usp_endbatch",
+        "wwi-staging:procedure:etl.usp_endbatchstep",
+        "wwi-staging:procedure:etl.usp_evaluatedataqualityrules",
+        "wwi-staging:procedure:etl.usp_getwatermark",
+        "wwi-staging:procedure:etl.usp_logerror",
+        "wwi-staging:procedure:etl.usp_logpackageend",
+        "wwi-staging:procedure:etl.usp_logpackagestart",
+        "wwi-staging:procedure:etl.usp_logrejectedrecordset",
+        "wwi-staging:procedure:etl.usp_purgecontrolhistory",
+        "wwi-staging:procedure:etl.usp_setwatermark",
+        "wwi-staging:procedure:etl.usp_startbatch",
+        "wwi-staging:procedure:etl.usp_startbatchstep",
+        "wwi-staging:procedure:ref.usp_loadcodecrosswalk",
+        "wwi-staging:procedure:ref.usp_loadcountry",
+        "wwi-staging:procedure:ref.usp_loadcurrency",
+        "wwi-staging:procedure:ref.usp_loadfxratedaily",
+        "wwi-staging:procedure:ref.usp_loadpostalformatrule",
+        "wwi-staging:procedure:ref.usp_loadreasoncode",
+        "wwi-staging:procedure:ref.usp_loadregion",
+        "wwi-staging:procedure:ref.usp_loadsourcekeycrosswalk",
+        "wwi-staging:procedure:ref.usp_loadstatuscode",
+        "wwi-staging:procedure:ref.usp_loadtaxjurisdiction",
+        "wwi-staging:procedure:ref.usp_loadunitofmeasure",
+        "wwi-staging:procedure:ref.usp_loaduomconversion",
+        "wwi-staging:procedure:ref.usp_reportunmappedcodes",
+        "wwi-staging:procedure:stg.usp_appendincremental_orderline",
+        "wwi-staging:procedure:stg.usp_appendincremental_payment",
+        "wwi-staging:procedure:stg.usp_appendincremental_saleline",
+        "wwi-staging:procedure:stg.usp_appendincremental_shipment",
+        "wwi-staging:procedure:stg.usp_appendincremental_stockmovement",
+        "wwi-staging:procedure:stg.usp_conformcityfordimension",
+        "wwi-staging:procedure:stg.usp_conformcustomercategoryfordimension",
+        "wwi-staging:procedure:stg.usp_conformcustomersegmentfordimension",
+        "wwi-staging:procedure:stg.usp_conformcustomertransactionforfact",
+        "wwi-staging:procedure:stg.usp_conformdailyinventorysnapshotforfact",
+        "wwi-staging:procedure:stg.usp_conformdailysalessnapshotforfact",
+        "wwi-staging:procedure:stg.usp_conformglpostingforfact",
+        "wwi-staging:procedure:stg.usp_conformloyaltypointsforfact",
+        "wwi-staging:procedure:stg.usp_conformmovementforfact",
+        "wwi-staging:procedure:stg.usp_conformproductcategoryfordimension",
+        "wwi-staging:procedure:stg.usp_conformpurchaseforfact",
+        "wwi-staging:procedure:stg.usp_conformpurchasereceiptforfact",
+        "wwi-staging:procedure:stg.usp_conformstockholdingforfact",
+        "wwi-staging:procedure:stg.usp_conformsupplierpaymentforfact",
+        "wwi-staging:procedure:stg.usp_conformsuppliertransactionforfact",
+        "wwi-staging:procedure:stg.usp_convertcurrencyamounts",
+        "wwi-staging:procedure:stg.usp_deduplicatecustomer",
+        "wwi-staging:procedure:stg.usp_deduplicateorderline",
+        "wwi-staging:procedure:stg.usp_deduplicatesupplier",
+        "wwi-staging:procedure:stg.usp_normalizeaddress",
+        "wwi-staging:procedure:stg.usp_normalizecustomer",
+        "wwi-staging:procedure:stg.usp_normalizesupplier",
+        "wwi-staging:procedure:stg.usp_translatesourcecodes",
+        "wwi-staging:procedure:stg.usp_truncateandreload_customer",
+        "wwi-staging:procedure:stg.usp_truncateandreload_geography",
+        "wwi-staging:procedure:stg.usp_truncateandreload_product",
+        "wwi-staging:procedure:stg.usp_truncateandreload_receipt",
+        "wwi-staging:procedure:work.usp_buildinventorypositiondaily",
+        "wwi-staging:procedure:work.usp_buildproductcrosswalk",
+        "wwi-staging:procedure:work.usp_matchpaymentstoinvoices",
+        "wwi-staging:procedure:work.usp_queuelatearrivingdimensions",
+        "wwi-staging:table:err.rejectedcustomer",
+        "wwi-staging:table:err.rejectedfilerow",
+        "wwi-staging:table:err.rejectedinvoiceline",
+        "wwi-staging:table:err.rejectedlookupfailure",
+        "wwi-staging:table:etl.batch",
+        "wwi-staging:table:etl.batcharchive",
+        "wwi-staging:table:etl.batchstep",
+        "wwi-staging:table:etl.configuration",
+        "wwi-staging:table:etl.controlpurgeaudit",
+        "wwi-staging:table:etl.dataqualityresult",
+        "wwi-staging:table:etl.errorlog",
+        "wwi-staging:table:etl.packageexecution",
+        "wwi-staging:table:etl.reconciliationresult",
+        "wwi-staging:table:etl.rejectedrecord",
+        "wwi-staging:table:etl.rejectedrecordstaging",
+        "wwi-staging:table:etl.rowcountaudit",
+        "wwi-staging:table:etl.watermark",
+        "wwi-staging:table:raw.filecarrierscan",
+        "wwi-staging:table:raw.filefxoverride",
+        "wwi-staging:table:raw.filepartnersales",
+        "wwi-staging:table:raw.filesuppliercatalog",
+        "wwi-staging:table:raw.oracleapinvoicehdr",
+        "wwi-staging:table:raw.oracleapinvoiceline",
+        "wwi-staging:table:raw.oracleappayment",
+        "wwi-staging:table:raw.oraclecostcenter",
+        "wwi-staging:table:raw.oraclecurrency",
+        "wwi-staging:table:raw.oraclecustomeraddress",
+        "wwi-staging:table:raw.oraclecustomermaster",
+        "wwi-staging:table:raw.oraclefxrate",
+        "wwi-staging:table:raw.oraclegeography",
+        "wwi-staging:table:raw.oraclegljournalline",
+        "wwi-staging:table:raw.oraclepaymentterms",
+        "wwi-staging:table:raw.oracleproductmaster",
+        "wwi-staging:table:raw.oraclepurchaseorderhdr",
+        "wwi-staging:table:raw.oraclepurchaseorderline",
+        "wwi-staging:table:raw.oraclereceiptline",
+        "wwi-staging:table:raw.oraclesuppliermaster",
+        "wwi-staging:table:raw.oracletaxrate",
+        "wwi-staging:table:raw.oraclevendorcontract",
+        "wwi-staging:table:raw.sqlcreditnote",
+        "wwi-staging:table:raw.sqlinvoice",
+        "wwi-staging:table:raw.sqlinvoiceline",
+        "wwi-staging:table:raw.sqlloyaltyledger",
+        "wwi-staging:table:raw.sqlorder",
+        "wwi-staging:table:raw.sqlorderline",
+        "wwi-staging:table:raw.sqlreturnline",
+        "wwi-staging:table:raw.sqlshipment",
+        "wwi-staging:table:raw.sqlshipmentline",
+        "wwi-staging:table:raw.sqlstockitem",
+        "wwi-staging:table:raw.sqlstockmovement",
+        "wwi-staging:table:raw.sqlwebsession",
+        "wwi-staging:table:ref.codecrosswalk",
+        "wwi-staging:table:ref.fxratedaily",
+        "wwi-staging:table:ref.postalformatrule",
+        "wwi-staging:table:ref.sourcekeycrosswalk",
+        "wwi-staging:table:ref.statuscode",
+        "wwi-staging:table:ref.taxjurisdiction",
+        "wwi-staging:table:ref.uomconversion",
+        "wwi-staging:table:stg.apinvoice",
+        "wwi-staging:table:stg.apinvoiceline",
+        "wwi-staging:table:stg.costcenter",
+        "wwi-staging:table:stg.creditnote",
+        "wwi-staging:table:stg.customer",
+        "wwi-staging:table:stg.customeraddress",
+        "wwi-staging:table:stg.customercategory",
+        "wwi-staging:table:stg.customersegment",
+        "wwi-staging:table:stg.customertransaction",
+        "wwi-staging:table:stg.dailyinventorysnapshot",
+        "wwi-staging:table:stg.dailysalessnapshot",
+        "wwi-staging:table:stg.employee",
+        "wwi-staging:table:stg.fxrate",
+        "wwi-staging:table:stg.geography",
+        "wwi-staging:table:stg.gljournalline",
+        "wwi-staging:table:stg.glposting",
+        "wwi-staging:table:stg.loyaltypoints",
+        "wwi-staging:table:stg.movement",
+        "wwi-staging:table:stg.order",
+        "wwi-staging:table:stg.orderline",
+        "wwi-staging:table:stg.payment",
+        "wwi-staging:table:stg.paymentterms",
+        "wwi-staging:table:stg.product",
+        "wwi-staging:table:stg.productcategory",
+        "wwi-staging:table:stg.promotion",
+        "wwi-staging:table:stg.purchase",
+        "wwi-staging:table:stg.purchaseorder",
+        "wwi-staging:table:stg.purchaseorderline",
+        "wwi-staging:table:stg.purchasereceipt",
+        "wwi-staging:table:stg.receipt",
+        "wwi-staging:table:stg.return",
+        "wwi-staging:table:stg.sale",
+        "wwi-staging:table:stg.saleline",
+        "wwi-staging:table:stg.salesperson",
+        "wwi-staging:table:stg.salesterritory",
+        "wwi-staging:table:stg.shipment",
+        "wwi-staging:table:stg.shipmentline",
+        "wwi-staging:table:stg.stockholding",
+        "wwi-staging:table:stg.stockitem",
+        "wwi-staging:table:stg.stockmovement",
+        "wwi-staging:table:stg.supplier",
+        "wwi-staging:table:stg.supplierpayment",
+        "wwi-staging:table:stg.suppliertransaction",
+        "wwi-staging:table:stg.taxrate",
+        "wwi-staging:table:stg.vendorcontract",
+        "wwi-staging:table:stg.websession",
+        "wwi-staging:table:work.customerdedup",
+        "wwi-staging:table:work.factrekeyqueue",
+        "wwi-staging:table:work.inventorypositiondaily",
+        "wwi-staging:table:work.latearrivingdimensionqueue",
+        "wwi-staging:table:work.paymentmatched",
+        "wwi-staging:table:work.productcrosswalk",
+        "wwi-staging:table:work.purchaselineenriched",
+        "wwi-staging:table:work.salelineenriched",
+        "wwi-staging:table:work.supplierdedup",
+        "wwi-staging:view:ref.vw_unmappedsourcecode"
+      ],
+      "packages": [
+        "WP-071",
+        "WP-072",
+        "WP-073",
+        "WP-074",
+        "WP-075",
+        "WP-076",
+        "WP-077",
+        "WP-080",
+        "WP-081",
+        "WP-082",
+        "WP-083",
+        "WP-084",
+        "WP-085",
+        "WP-086",
+        "WP-087",
+        "WP-088",
+        "WP-089",
+        "WP-090",
+        "WP-091",
+        "WP-092",
+        "WP-093",
+        "WP-094",
+        "WP-095",
+        "WP-096"
+      ]
+    },
+    {
+      "cutover": "C-822",
+      "members": [
+        "wwi-dw:procedure:integration.usp_populatetimedimension",
+        "wwi-dw:table:dimension.time"
+      ],
+      "packages": [
+        "WP-104"
+      ]
+    },
+    {
+      "cutover": "C-826",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadjunkdimensionorderstatus",
+        "wwi-dw:table:dimension.order%20status%20junk"
+      ],
+      "packages": [
+        "WP-101"
+      ]
+    },
+    {
+      "cutover": "C-836",
+      "members": [
+        "wwi-dw:procedure:integration.usp_migratestagedpaymenttermsdata",
+        "wwi-dw:table:dimension.payment%20terms"
+      ],
+      "packages": [
+        "WP-119"
+      ]
+    },
+    {
+      "cutover": "C-837",
+      "members": [
+        "wwi-dw:procedure:integration.usp_migratestagedloyaltytierdata",
+        "wwi-dw:table:dimension.loyalty%20tier"
+      ],
+      "packages": [
+        "WP-103"
+      ]
+    },
+    {
+      "cutover": "C-839",
+      "members": [
+        "wwi-dw:procedure:integration.usp_migratestagedcarrierdata",
+        "wwi-dw:table:dimension.carrier"
+      ],
+      "packages": [
+        "WP-102"
+      ]
+    },
+    {
+      "cutover": "C-849",
+      "members": [
+        "wwi-ssis:package:wwi_errorhandling.err_quarantine_badfiles",
+        "wwi-ssis:package:wwi_maintenance.mnt_archive_processedfiles",
+        "wwi-staging:table:etl.archiveexpirylist",
+        "wwi-staging:table:etl.inboundfileregister"
+      ],
+      "packages": [
+        "WP-110"
+      ]
+    },
+    {
+      "cutover": "C-871",
+      "members": [
+        "wwi-staging:procedure:stg.usp_conformtransactionforfact",
+        "wwi-staging:table:stg.transaction"
+      ],
+      "packages": [
+        "WP-114"
+      ]
+    },
+    {
+      "cutover": "C-912",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactloyaltypoints",
+        "wwi-dw:table:fact.loyalty%20points"
+      ],
+      "packages": [
+        "WP-117"
+      ]
+    },
+    {
+      "cutover": "C-918",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactshipment",
+        "wwi-dw:table:fact.shipment",
+        "wwi-ssis:package:wwi_facts.fact_load_shipment"
+      ],
+      "packages": [
+        "WP-118"
+      ]
+    },
+    {
+      "cutover": "C-920",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactwebsession",
+        "wwi-dw:table:fact.web%20session"
+      ],
+      "packages": [
+        "WP-100"
+      ]
+    },
+    {
+      "cutover": "C-921",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactsupplierpayment",
+        "wwi-dw:table:fact.supplier%20payment"
+      ],
+      "packages": [
+        "WP-130"
+      ]
+    },
+    {
+      "cutover": "C-925",
+      "members": [
+        "wwi-dw:procedure:etl.usp_logrejectedrecordset",
+        "wwi-dw:procedure:etl.usp_purgecontrolhistory",
+        "wwi-dw:table:etl.controlpurgeaudit",
+        "wwi-dw:table:etl.rejectedrecord",
+        "wwi-dw:table:etl.rejectedrecordstaging"
+      ],
+      "packages": [
+        "WP-127"
+      ]
+    },
+    {
+      "cutover": "C-934",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactdailyinventorysnapshot",
+        "wwi-dw:table:fact.daily%20inventory%20snapshot",
+        "wwi-ssis:package:wwi_inventory.inv_load_dailysnapshot"
+      ],
+      "packages": [
+        "WP-098"
+      ]
+    },
+    {
+      "cutover": "C-935",
+      "members": [
+        "wwi-dw:procedure:integration.usp_refreshaggregateproductperformance",
+        "wwi-dw:table:aggregate.product%20performance",
+        "wwi-ssis:package:wwi_aggregates.agg_refresh_productperformance"
+      ],
+      "packages": [
+        "WP-122"
+      ]
+    },
+    {
+      "cutover": "C-938",
+      "members": [
+        "wwi-staging:procedure:stg.usp_conformorderfulfilmentforfact",
+        "wwi-staging:table:stg.orderfulfilment"
+      ],
+      "packages": [
+        "WP-113"
+      ]
+    },
+    {
+      "cutover": "C-940",
+      "members": [
+        "wwi-dw:procedure:integration.usp_refreshaggregateregionalsales",
+        "wwi-dw:table:aggregate.regional%20sales%20performance"
+      ],
+      "packages": [
+        "WP-123"
+      ]
+    },
+    {
+      "cutover": "C-949",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactorder",
+        "wwi-dw:table:fact.order"
+      ],
+      "packages": [
+        "WP-099"
+      ]
+    },
+    {
+      "cutover": "C-952",
+      "members": [
+        "wwi-dw:procedure:integration.usp_loadfactorderfulfilment",
+        "wwi-dw:table:fact.order%20fulfilment",
+        "wwi-ssis:package:wwi_facts.fact_load_orderfulfilment"
+      ],
+      "packages": [
+        "WP-128"
+      ]
+    },
+    {
+      "cutover": "C-961",
+      "members": [
+        "wwi-dw:procedure:integration.usp_refreshaggregatemonthlysales",
+        "wwi-dw:table:aggregate.monthly%20sales%20summary"
+      ],
+      "packages": [
+        "WP-105"
+      ]
+    },
+    {
+      "cutover": "C-964",
+      "members": [
+        "wwi-dw:procedure:integration.usp_refreshaggregatemarginanalysis",
+        "wwi-dw:table:aggregate.monthly%20margin%20analysis"
+      ],
+      "packages": [
+        "WP-121"
+      ]
+    },
+    {
+      "cutover": "C-973",
+      "members": [
+        "wwi-dw:procedure:integration.usp_refreshaggregatedailysales",
+        "wwi-dw:table:aggregate.daily%20sales%20summary"
+      ],
+      "packages": [
+        "WP-120"
+      ]
+    },
+    {
+      "cutover": "C-977",
+      "members": [
+        "wwi-dw:table:aggregate.customer%20rolling%2012%20month",
+        "wwi-ssis:package:wwi_aggregates.agg_refresh_customerrolling12month"
+      ],
+      "packages": [
+        "WP-133"
+      ]
+    },
+    {
+      "cutover": "C-986",
+      "members": [
+        "wwi-ssis:package:wwi_errorhandling.err_notify_operations",
+        "wwi-staging:table:etl.operatornotification"
+      ],
+      "packages": [
+        "WP-125"
+      ]
+    }
+  ],
+  "deeper_review": [
+    {
+      "asset": "wwi-oltp:procedure:website.changepassword",
+      "evidence": {
+        "extractor": "manual priority lineage@1",
+        "kind": "file",
+        "ref": "reports/priority-lineage-review.md#L7"
+      }
+    },
+    {
+      "asset": "wwi-oltp:procedure:website.activatewebsitelogon",
+      "evidence": {
+        "extractor": "manual priority lineage@1",
+        "kind": "file",
+        "ref": "reports/priority-lineage-review.md#L8"
+      }
+    },
+    {
+      "asset": "wwi-oltp:table:application.people",
+      "evidence": {
+        "extractor": "manual priority lineage@1",
+        "kind": "file",
+        "ref": "reports/priority-lineage-review.md#L9"
+      }
+    }
+  ],
+  "needs_owner_review": true,
+  "review_pending": {
+    "default_sampling": "Partial; no deep review on the full default-migration spot-check requirement.",
+    "high_very_high": 72
+  },
+  "scope": "draft planning only"
+}
