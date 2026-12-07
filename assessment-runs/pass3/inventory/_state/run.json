@@ -18,15 +18,15 @@
   },
   "gates": {
     "gate1": {
-      "status": "pending_approval",
+      "status": "approved",
       "report_path": "reports/gate1-access.md",
-      "approver": null,
-      "approved_at": null,
-      "reviewed_revision": null
+      "approver": "Parent Devin Session (devin-d3493c2d48894a47900ad71a8131acc3), Technical Owner",
+      "approved_at": "2026-12-07T06:24:49Z",
+      "reviewed_revision": "f2a7537881baf5ae1ce34c9e71290e0574b698e0"
     },
     "gate2": {
-      "status": "not_started",
-      "report_path": null,
+      "status": "pending_approval",
+      "report_path": "reports/gate2-plan.md",
       "approver": null,
       "approved_at": null,
       "reviewed_revision": null
@@ -34,28 +34,28 @@
   },
   "phases": {
     "phase1_setup_gate1": {
-      "status": "running",
+      "status": "done",
       "start_utc": "2026-12-07T06:17:47Z",
-      "end_utc": null,
+      "end_utc": "2026-12-07T06:24:49Z",
       "est_acus": 1.5
     },
     "phase2_discover": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:24:49Z",
+      "end_utc": "2026-12-07T06:31:43Z",
+      "est_acus": 5.0
     },
     "phase3_first_analysis": {
-      "status": "pending",
-      "start_utc": null,
-      "end_utc": null,
-      "est_acus": 0.0
+      "status": "done",
+      "start_utc": "2026-12-07T06:31:43Z",
+      "end_utc": "2026-12-07T06:33:57Z",
+      "est_acus": 6.0
     },
     "phase4_plan_gate2": {
-      "status": "pending",
-      "start_utc": null,
+      "status": "running",
+      "start_utc": "2026-12-07T06:34:34Z",
       "end_utc": null,
-      "est_acus": 0.0
+      "est_acus": 2.5
     },
     "phase5_prod_pack": {
       "status": "pending",

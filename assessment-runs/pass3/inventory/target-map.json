@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass3",
+  "generated_at": "2026-12-07T06:36:00Z",
+  "generator": "estate-assess@0.3.0",
+  "provisional": true,
+  "naming_convention": "mig_sqlserver_ssis.<domain_slice>_{bronze|silver|gold|evidence}.<snake_case_object> (samples write only to devin_dev.e1_pass3_samples.<snake_case_object>)",
+  "type_mappings": [
+    {"source": "INT / BIGINT / SMALLINT / TINYINT", "target": "INT / BIGINT / SMALLINT / TINYINT"},
+    {"source": "NVARCHAR / VARCHAR / NCHAR / CHAR", "target": "STRING"},
+    {"source": "DECIMAL(p,s) / NUMERIC(p,s) / MONEY", "target": "DECIMAL(p,s) / DECIMAL(19,4)"},
+    {"source": "DATETIME2 / DATETIME / DATETIMEOFFSET", "target": "TIMESTAMP"},
+    {"source": "DATE", "target": "DATE"},
+    {"source": "BIT", "target": "BOOLEAN"},
+    {"source": "UNIQUEIDENTIFIER", "target": "STRING"},
+    {"source": "VARBINARY / GEOGRAPHY", "target": "BINARY / STRING (WKT)", "note": "Spatial functions require rewrite"}
+  ],
+  "function_mappings": [
+    {"source": "ISNULL(a, b)", "target": "COALESCE(a, b)"},
+    {"source": "GETDATE() / SYSUTCDATETIME()", "target": "CURRENT_TIMESTAMP()"},
+    {"source": "DATEADD / DATEDIFF", "target": "DATEADD / DATEDIFF (verify unit & boundary semantics)"},
+    {"source": "CONVERT(type, expr, style)", "target": "CAST / DATE_FORMAT / TO_TIMESTAMP"}
+  ],
+  "mappings": []
+}

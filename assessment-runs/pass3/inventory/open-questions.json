@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass3",
+  "generated_at": "2026-12-07T06:36:00Z",
+  "generator": "estate-assess@0.3.0",
+  "provisional": true,
+  "questions": [
+    {
+      "id": "Q-001",
+      "question": "Lakehouse Federation cannot reach the VM-local non-prod SQL Server (127.0.0.1:14331). Approve Option A (deterministic synthetic fixture parity run identically on both local SQL Server non-prod and Databricks devin_dev.e1_pass3_samples, labeled synthetic-fixture-parity-only, zero real rows exported) as the alternate sample parity route for the 4 Gate 2 samples?",
+      "assumption": "Wait for Gate 2 approval before running any sample conversion or parity check.",
+      "owner": "Technical Owner",
+      "status": "open",
+      "blocking": "gate",
+      "affects": [
+        "sql-dw:view:report.vw_dailysalestrend",
+        "sql-dw:procedure:integration.usp_refreshaggregatedailysales",
+        "sql-dw:procedure:integration.usp_migratestagedcustomerdatav2",
+        "sql-dw:procedure:integration.usp_loadfactsale"
+      ],
+      "answer": null,
+      "answered_by": null,
+      "raised_at": "2026-12-07T06:36:00Z",
+      "answered_at": null,
+      "revisited": false
+    },
+    {
+      "id": "Q-002",
+      "question": "Both Power BI PBIX files (WWI-SalesOrders.pbix, WWIDW-Sales.pbix) contain an embedded DataModel that was not opened per policy. Can the BI owner supply a separate safe BIM/TMDL metadata export, or should Power BI model-level lineage remain marked unavailable?",
+      "assumption": "Keep Power BI model-level lineage marked unavailable and recommend Repoint pending BI owner confirmation.",
+      "owner": "BI Owner / Technical Owner",
+      "status": "open",
+      "blocking": "none",
+      "affects": [
+        "pbi-reports:report:wwi-salesorders",
+        "pbi-reports:report:wwidw-sales"
+      ],
+      "answer": null,
+      "answered_by": null,
+      "raised_at": "2026-12-07T06:36:00Z",
+      "answered_at": null,
+      "revisited": false
+    },
+    {
+      "id": "Q-003",
+      "question": "Is SSIS planned for full shutdown/decommissioning after migration (triggering R5-refactor across SSIS packages), or will any SSIS packages be retained?",
+      "assumption": "Apply R5-refactor only to VERY_HIGH/blocker packages and R6-default Migrate to other SSIS packages until shutdown intent is confirmed.",
+      "owner": "Technical Owner",
+      "status": "open",
+      "blocking": "disposition",
+      "affects": [
+        "ssis-legacy:package:wwi_orchestration.master_daily_etl",
+        "ssis-legacy:package:daily%20etl.dailyetlmain"
+      ],
+      "answer": null,
+      "answered_by": null,
+      "raised_at": "2026-12-07T06:36:00Z",
+      "answered_at": null,
+      "revisited": false
+    },
+    {
+      "id": "Q-004",
+      "question": "Will SSAS Multidimensional (WWI-SSASMD) be retired in favor of Databricks Metric Views / UC Gold semantic layer, or retained?",
+      "assumption": "Recommend Refactor (NO_EQUIVALENT critical blocker for MDX multidimensional cube) pending owner confirmation.",
+      "owner": "Technical Owner",
+      "status": "open",
+      "blocking": "disposition",
+      "affects": [
+        "ssas-md:semantic_model:wwi-ssasmd.wide%20world%20importers"
+      ],
+      "answer": null,
+      "answered_by": null,
+      "raised_at": "2026-12-07T06:36:00Z",
+      "answered_at": null,
+      "revisited": false
+    }
+  ]
+}

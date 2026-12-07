@@ -1,0 +1,560 @@
+[
+  {
+    "job_name": "WWI - Daily ETL",
+    "category": "WWI ETL - Nightly",
+    "description": "Nightly full warehouse load: reference -> dimensions -> facts -> aggregates -> publish. Runs Master_Daily_ETL under the etl batch framework.",
+    "schedule_name": null,
+    "schedule_expr": "Daily at 01:30",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 13000,
+    "steps": [
+      {
+        "step_name": "01 - Pre-flight checks",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - Master_Daily_ETL",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "03 - Row count reconciliation",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "04 - Post-load statistics refresh",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Update_Statistics.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Mark batch failed",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "06 - Raise operator notification",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_ErrorHandling\\ERR_Notify_Operations.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      }
+    ],
+    "export_file": "exports/sql-agent/10_job_WWI_Daily_ETL.sql",
+    "source_file": "sqlserver/agent/10_job_WWI_Daily_ETL.sql",
+    "lines": 199,
+    "sha256": "4420dff61c061b77ea34b545ecb876804a45b283fdff27f3d3dee297be7d8f42"
+  },
+  {
+    "job_name": "WWI - Hourly Incremental",
+    "category": "WWI ETL - Intraday",
+    "description": "Hourly incremental order, invoice and shipment load. Skips itself while the nightly DAILY batch holds the warehouse.",
+    "schedule_name": null,
+    "schedule_expr": "Daily every 1h starting 05:00",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 8,
+    "freq_subday_interval": 1,
+    "active_start_time": 50000,
+    "steps": [
+      {
+        "step_name": "01 - Nightly batch overlap gate",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - Advance intraday watermark floor",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - Master_Hourly_Incremental",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "04 - Failure escalation",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/11_job_WWI_Hourly_Incremental.sql",
+    "source_file": "sqlserver/agent/11_job_WWI_Hourly_Incremental.sql",
+    "lines": 164,
+    "sha256": "48ba9eaa08240b321ee88c8d089e27182504e03147e615bdea89eb1c9b7715e7"
+  },
+  {
+    "job_name": "WWI - Intraday Inventory Refresh",
+    "category": "WWI ETL - Intraday",
+    "description": "Twenty-minute inventory movement refresh feeding the stock-holding and backorder screens.",
+    "schedule_name": null,
+    "schedule_expr": "Daily every 20m starting 05:00",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 4,
+    "freq_subday_interval": 20,
+    "active_start_time": 50000,
+    "steps": [
+      {
+        "step_name": "01 - Master_Intraday_Inventory",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "02 - Stale feed detection",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - Record failure",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/12_job_WWI_Intraday_Inventory.sql",
+    "source_file": "sqlserver/agent/12_job_WWI_Intraday_Inventory.sql",
+    "lines": 127,
+    "sha256": "d0ba51e3771c3e4d92df3252ff286c3e26bf2cbd0339ab59b68f14aafe042858"
+  },
+  {
+    "job_name": "WWI - Customer Master Sync",
+    "category": "WWI ETL - Nightly",
+    "description": "Nightly customer master synchronisation from the ERP, followed by regional consent and retention enforcement.",
+    "schedule_name": null,
+    "schedule_expr": "Daily at 00:15",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 1500,
+    "steps": [
+      {
+        "step_name": "01 - Master_Customer_Sync",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "02 - EU consent and retention enforcement",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - APAC cross-border transfer flagging",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "04 - NA address standardisation",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Staging\\STG_Load_CustomerAddress.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Failure branch",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/13_job_WWI_Customer_Sync.sql",
+    "source_file": "sqlserver/agent/13_job_WWI_Customer_Sync.sql",
+    "lines": 153,
+    "sha256": "c4e92b2448991a9d38320bd59ca709f86362833fac5e85e92afdf3d6e4d146be"
+  },
+  {
+    "job_name": "WWI - File Ingestion",
+    "category": "WWI ETL - Intraday",
+    "description": "Polls the partner/carrier/bank landing zone, ingests what parses, quarantines what does not, archives what succeeded.",
+    "schedule_name": null,
+    "schedule_expr": "Daily every 15m starting 00:00",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 4,
+    "freq_subday_interval": 15,
+    "active_start_time": 0,
+    "steps": [
+      {
+        "step_name": "01 - Poll landing zone",
+        "subsystem": "CmdExec",
+        "database_name": null,
+        "command": "cmd.exe /c \"dir /b \"$(InboundFileRoot)\\*.*\" 1>nul 2>nul\""
+      },
+      {
+        "step_name": "02 - Master_File_Ingestion",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "03 - Archive processed files",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Archive_ProcessedFiles.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "04 - Quarantine unparsable files",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_ErrorHandling\\ERR_Quarantine_BadFiles.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Quarantine threshold check",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/14_job_WWI_File_Ingestion.sql",
+    "source_file": "sqlserver/agent/14_job_WWI_File_Ingestion.sql",
+    "lines": 147,
+    "sha256": "7c12f506f2e128f0da1cf2f7864862459bc12530fbace0a037e7436f4fcd18e8"
+  },
+  {
+    "job_name": "WWI - Weekly Reference Refresh",
+    "category": "WWI ETL - Reference",
+    "description": "Weekly full refresh of reference data: tax jurisdictions, VAT rates, GST classes, currency and country code sets.",
+    "schedule_name": null,
+    "schedule_expr": "Weekly (mask=1) at 03:00",
+    "calendar_sensitive": false,
+    "freq_type": 8,
+    "freq_interval": 1,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 30000,
+    "steps": [
+      {
+        "step_name": "01 - Master_Weekly_Reference_Load",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "02 - Regional reference staleness gate",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - Referential integrity screen",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_DataQuality\\DQ_Referential_Screen.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "04 - Failure branch",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/15_job_WWI_Weekly_Reference_Load.sql",
+    "source_file": "sqlserver/agent/15_job_WWI_Weekly_Reference_Load.sql",
+    "lines": 150,
+    "sha256": "fd941f0dce289ae781bed81cf78c6a6036db1d96a62b0d2a80042fe64dc394a6"
+  },
+  {
+    "job_name": "WWI - Weekly Maintenance",
+    "category": "WWI Platform - Maintenance",
+    "description": "Weekend maintenance window: index and columnstore maintenance, statistics, staging purge, integrity checks.",
+    "schedule_name": null,
+    "schedule_expr": "Weekly (mask=64) at 22:00",
+    "calendar_sensitive": false,
+    "freq_type": 8,
+    "freq_interval": 64,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 220000,
+    "steps": [
+      {
+        "step_name": "01 - Master_Weekly_Maintenance",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Orchestration\\Master_Weekly_Maintenance.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "02 - DBCC CHECKDB (warehouse)",
+        "subsystem": "TSQL",
+        "database_name": "$(DwDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - Purge staging history",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Purge_StagingHistory.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "04 - Rebuild indexes and columnstore",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Rebuild_Indexes.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Maintenance window summary",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/16_job_WWI_Weekly_Maintenance.sql",
+    "source_file": "sqlserver/agent/16_job_WWI_Weekly_Maintenance.sql",
+    "lines": 141,
+    "sha256": "358015773817c1275b394e1dfd9a2f08456977b3c40a5420965a9f09bb8c79e7"
+  },
+  {
+    "job_name": "WWI - Month End",
+    "category": "WWI ETL - Period Close",
+    "description": "Month-end snapshot, correction reprocessing and aggregate rebuild. Enabled by operations once the close calendar for the year is loaded.",
+    "schedule_name": null,
+    "schedule_expr": "Daily at 04:00",
+    "calendar_sensitive": true,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 40000,
+    "steps": [
+      {
+        "step_name": "01 - Fiscal calendar gate",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - Master_Month_End",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "03 - Close balance assertion",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "04 - Close failure branch",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/17_job_WWI_Month_End.sql",
+    "source_file": "sqlserver/agent/17_job_WWI_Month_End.sql",
+    "lines": 160,
+    "sha256": "d8fc64edcee01dbc07d41ecba79eefe5093a3d620ae0b801a149703687993bd9"
+  },
+  {
+    "job_name": "WWI - Finance Close",
+    "category": "WWI ETL - Period Close",
+    "description": "Month-end finance close sequence: FX gate, ledger extract, AP/AR aging, consolidation and finance aggregate rebuild.",
+    "schedule_name": null,
+    "schedule_expr": "Monthly day 1 at 05:00",
+    "calendar_sensitive": true,
+    "freq_type": 16,
+    "freq_interval": 1,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 50000,
+    "steps": [
+      {
+        "step_name": "01 - FX rate availability gate",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - Master_Finance_Close",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "03 - Regional tax reconciliation",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "04 - Rebuild finance aggregates",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Aggregates\\AGG_Refresh_FinanceCloseSummary.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Close failure branch",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/18_job_WWI_Finance_Close.sql",
+    "source_file": "sqlserver/agent/18_job_WWI_Finance_Close.sql",
+    "lines": 167,
+    "sha256": "49bd600f787b52aeeda15971f99fa52c128036eb897dafad82e836edfb57be85"
+  },
+  {
+    "job_name": "WWI - Reject Reprocessing",
+    "category": "WWI ETL - Recovery",
+    "description": "Re-drives rejected rows after late dimension arrival, retries transient extract failures and escalates rows past their attempt limit.",
+    "schedule_name": null,
+    "schedule_expr": "Daily every 4h starting 00:10",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 8,
+    "freq_subday_interval": 4,
+    "active_start_time": 1000,
+    "steps": [
+      {
+        "step_name": "01 - Reject queue check",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - DQ_Reject_Reprocess",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": ""
+      },
+      {
+        "step_name": "03 - Retry transient extract failures",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_ErrorHandling\\ERR_Retry_FailedSteps.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "04 - Route exhausted rejects",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_ErrorHandling\\ERR_Route_RejectedRows.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Failure branch",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/19_job_WWI_Reject_Reprocess.sql",
+    "source_file": "sqlserver/agent/19_job_WWI_Reject_Reprocess.sql",
+    "lines": 154,
+    "sha256": "857f75037b48024e9288e5e938e2f1cbd64fa48ae5e5e93e372000eaa8fd25c9"
+  },
+  {
+    "job_name": "WWI - Control History Purge",
+    "category": "WWI Platform - Maintenance",
+    "description": "Purges etl control history in the staging and warehouse databases according to per-table retention, and trims SQL Agent and SSIS catalogue history.",
+    "schedule_name": null,
+    "schedule_expr": "Weekly (mask=1) at 05:00",
+    "calendar_sensitive": false,
+    "freq_type": 8,
+    "freq_interval": 1,
+    "freq_subday_type": 1,
+    "freq_subday_interval": null,
+    "active_start_time": 50000,
+    "steps": [
+      {
+        "step_name": "01 - Purge staging control history",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - Purge warehouse control history",
+        "subsystem": "TSQL",
+        "database_name": "$(DwDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - MNT_Purge_ControlHistory",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Purge_ControlHistory.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "04 - Trim SQL Agent job history",
+        "subsystem": "TSQL",
+        "database_name": "msdb",
+        "command": ""
+      }
+    ],
+    "export_file": "exports/sql-agent/20_job_WWI_Control_History_Purge.sql",
+    "source_file": "sqlserver/agent/20_job_WWI_Control_History_Purge.sql",
+    "lines": 134,
+    "sha256": "8f7b9066ae846716c2653f1ea441651a5583f1497686dba67ecbd48efe661f8a"
+  },
+  {
+    "job_name": "WWI - ETL Health Check",
+    "category": "WWI Platform - Monitoring",
+    "description": "Half-hourly health check over the etl control views: stuck batches, long-running packages, error rate, reject rate, watermark drift, disk headroom.",
+    "schedule_name": null,
+    "schedule_expr": "Daily every 30m starting 00:00",
+    "calendar_sensitive": false,
+    "freq_type": 4,
+    "freq_interval": 1,
+    "freq_subday_type": 4,
+    "freq_subday_interval": 30,
+    "active_start_time": 0,
+    "steps": [
+      {
+        "step_name": "01 - Stuck batch and duration outliers",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "02 - Error and reject rate thresholds",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "03 - Watermark drift",
+        "subsystem": "TSQL",
+        "database_name": "$(StagingDatabase)",
+        "command": ""
+      },
+      {
+        "step_name": "04 - Disk headroom and configuration",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Check_DiskSpace.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      },
+      {
+        "step_name": "05 - Configuration key assertion",
+        "subsystem": "SSIS",
+        "database_name": null,
+        "command": "/ISSERVER \"\\\"\\SSISDB\\$(SsisFolder)\\WWI_Maintenance\\MNT_Validate_Configuration.dtsx\\\"\" /SERVER \"$(SsisServer)\" /CALLERINFO SQLAGENT /REPORTING E"
+      }
+    ],
+    "export_file": "exports/sql-agent/21_job_WWI_Health_Check.sql",
+    "source_file": "sqlserver/agent/21_job_WWI_Health_Check.sql",
+    "lines": 179,
+    "sha256": "a58457e936e93c0c7a8e6ab64c4aa6200383515d8b4766348320879ca2c7b1ec"
+  }
+]

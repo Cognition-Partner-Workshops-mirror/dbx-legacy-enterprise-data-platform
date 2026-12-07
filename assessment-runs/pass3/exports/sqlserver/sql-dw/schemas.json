@@ -1,0 +1,66 @@
+[
+  {
+    "owner_name": "dbo",
+    "schema_name": "Aggregate"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Application"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Dimension"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "err"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "etl"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Fact"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Integration"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "PowerBI"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "raw"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "ref"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Report"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Reports"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Sequences"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "stg"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Website"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "work"
+  }
+]

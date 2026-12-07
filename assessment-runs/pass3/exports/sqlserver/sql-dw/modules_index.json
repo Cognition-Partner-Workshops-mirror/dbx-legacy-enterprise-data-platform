@@ -1,0 +1,1325 @@
+[
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyPartitionedColumnstoreIndexing",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Application/procedure/Configuration_ApplyPartitionedColumnstoreIndexing.sql",
+    "lines": 427,
+    "sha256": "9760401cafb0c6e66440382473f09e3ab0dbb59a9af10fe65c2eead0657eb41d"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyPolybase",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Application/procedure/Configuration_ApplyPolybase.sql",
+    "lines": 67,
+    "sha256": "2ce6302752acf94cdf905a50537bece5dd5ebf69cf3e32fca2f14bed6bffaec6"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ConfigureForEnterpriseEdition",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Application/procedure/Configuration_ConfigureForEnterpriseEdition.sql",
+    "lines": 12,
+    "sha256": "764098dd284cb7266f6ada89178ad2cc1d4502d845220916eaa0f4ae305278d9"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_EnableInMemory",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Application/procedure/Configuration_EnableInMemory.sql",
+    "lines": 398,
+    "sha256": "a0921738bcee51a481f20eefb95ea9cf4988e80bb2eb5876829372dd2fbedced"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_PopulateLargeSaleTable",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Application/procedure/Configuration_PopulateLargeSaleTable.sql",
+    "lines": 162,
+    "sha256": "82fa954b9801d4944eb7489643011ab305c6fe0e841ca1e9e91be3256a3954c0"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ReseedETL",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Application/procedure/Configuration_ReseedETL.sql",
+    "lines": 78,
+    "sha256": "30b4e3ac609e37087323003f051d5279d145b59998d334fd44a0451a696d012f"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_DeliveryDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_DeliveryDate.sql",
+    "lines": 17,
+    "sha256": "514e28ffb5cc35beebbdd036f7a8c723cc511a04841a92bf54189b3436d6dfac"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_DueDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_DueDate.sql",
+    "lines": 17,
+    "sha256": "3c5db290aff2126ed0bf3896e4d49b11b5417f18950389d63eb62442e58808cb"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_InvoiceDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_InvoiceDate.sql",
+    "lines": 21,
+    "sha256": "0f5d90129e8928267cff9154cde4ffd26ba5a2f8c56d7d18b56f77de1f0a9007"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_OrderDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_OrderDate.sql",
+    "lines": 25,
+    "sha256": "fd2b449a1bb0dd10f09719f2362c64c7824382507e577e3bf34ad458da839641"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_OrderTime",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_OrderTime.sql",
+    "lines": 15,
+    "sha256": "09a5404904629d1f735cb072ad2d8176200cced648c80bbaae4aba9f6941af67"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_PaymentDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_PaymentDate.sql",
+    "lines": 16,
+    "sha256": "3f165b39b72027753e7cf7a9fc8d460dab44c33f364e671c8960fa542b80f2bd"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_ReceivedDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_ReceivedDate.sql",
+    "lines": 15,
+    "sha256": "4f66d5a4dc58e48a1cfd6f2d4c16507981573c13899911757dd0016be5d6abb5"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_ShipDate",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_ShipDate.sql",
+    "lines": 18,
+    "sha256": "4b7b3ff3c1ec1bd65415507f1578c966266b3c531a5df0d996d194bbc097d0d0"
+  },
+  {
+    "schema_name": "Dimension",
+    "object_name": "vw_ShipTime",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Dimension/view/vw_ShipTime.sql",
+    "lines": 14,
+    "sha256": "36a02db1cde6b2f0113af7e2b6482f1cb765af5a182a5abf6ac3d2e236e4416c"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ufn_GetConfigurationValue",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-dw/modules/etl/function/ufn_GetConfigurationValue.sql",
+    "lines": 20,
+    "sha256": "ad6e6fb7c9a501dce19452b6e7b93582083273e4db76ea08bc400d6cb593b3cd"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_AssertRowCountReconciliation",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_AssertRowCountReconciliation.sql",
+    "lines": 88,
+    "sha256": "85aed3eedefa8cc4e2babd18260cca751cb68ccdd4291bb4555343611221993c"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_AssertRowCountTolerance",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_AssertRowCountTolerance.sql",
+    "lines": 170,
+    "sha256": "3723569b1d88d57bc6a89a0aef742e6e13c931a4d0d558ae3de950e0b6fb0cec"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_EndBatch",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_EndBatch.sql",
+    "lines": 61,
+    "sha256": "4de7c5993acdf95abe5c36199167b4da3f655774a1555ce6d43cba08b4a84ff1"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_EndBatchStep",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_EndBatchStep.sql",
+    "lines": 25,
+    "sha256": "e926c8dd95d6274c8a5292c8144b80ce7dd93cc244a91330d8fc5170ce616f88"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_EvaluateDataQualityRules",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_EvaluateDataQualityRules.sql",
+    "lines": 138,
+    "sha256": "7396832b00a1196f89668bb308d8e97d078d08ae2e45a9b475fbcab03a091c1f"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_GetConfiguration",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_GetConfiguration.sql",
+    "lines": 28,
+    "sha256": "cf8b0f7c6ce0fcb128070bab67a2b19812ff8872885b6842a48baec45685f717"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_GetWatermark",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_GetWatermark.sql",
+    "lines": 82,
+    "sha256": "21906a722430dd08a06a26473811e0442c63145c795af0f09d3b18728f8f72cf"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogError",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogError.sql",
+    "lines": 43,
+    "sha256": "c9c687981e3aaa42c18c14919186f1ab400904f1938bdcbf784948153544e463"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogPackageEnd",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogPackageEnd.sql",
+    "lines": 62,
+    "sha256": "0c2f3ed934611e123699dc86f5878526ee77d27297acdf84db58dc0a6e762db7"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogPackageStart",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogPackageStart.sql",
+    "lines": 45,
+    "sha256": "77fdff078417e636cd243af94e27dabe44484c8fb2b6184a18eb4e1075369544"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogReject",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogReject.sql",
+    "lines": 26,
+    "sha256": "94d82422cc27b633750907d30b228724eebef6caf82b920abc8b6a50db3c187c"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogRejectedRecord",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogRejectedRecord.sql",
+    "lines": 36,
+    "sha256": "811450ea388a66bc23c8eda8eab2d81fe681266f858779c514f6a130d207658b"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogRejectedRecordSet",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogRejectedRecordSet.sql",
+    "lines": 119,
+    "sha256": "187bd41de80759f05c8449c387b94c1584c7e071a58463bfc2a2d480eda1179b"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogRowCount",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_LogRowCount.sql",
+    "lines": 35,
+    "sha256": "dcebddffc3ffdb95894b4efe81405e76353c0618c9e02fdd777e7610181722ad"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_PurgeControlHistory",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_PurgeControlHistory.sql",
+    "lines": 183,
+    "sha256": "ad685c611324d0f07413880b9d2f086588c9c0acce4473d4a7e40a22e6885542"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_SetWatermark",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_SetWatermark.sql",
+    "lines": 66,
+    "sha256": "75eddc95d31128c814b497d17aa483ad3e1fd1a84c3b02360aef7ddf000f9d3d"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_StartBatch",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_StartBatch.sql",
+    "lines": 64,
+    "sha256": "f1d1d4b81348790f5c7d2dfd4e5a2b46790ae8f631b8a973cbd8642c34caf651"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_StartBatchStep",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/etl/procedure/usp_StartBatchStep.sql",
+    "lines": 30,
+    "sha256": "4c900c0d6dbf43fe269f0e87d73dd4103037765c29c513d2da96318311762bbe"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_BatchStatus",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_BatchStatus.sql",
+    "lines": 21,
+    "sha256": "b8d6a50eb2916083dd0aefef9808716271d5035f50fe88df928b45572a451256"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_PackageExecutionHistory",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_PackageExecutionHistory.sql",
+    "lines": 23,
+    "sha256": "7b06ec9bc1b635dac809d630589580e1e506cb4da8fb727df7f09461093924c6"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_RecentErrors",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_RecentErrors.sql",
+    "lines": 16,
+    "sha256": "6092083d892707489d9dca1136754bc783682b9fcfb859e1409950a8a9dfd90a"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_RejectSummary",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_RejectSummary.sql",
+    "lines": 12,
+    "sha256": "e7b083b6d91333aa0a849d145b1a1ae97390db0e64e84a054e2718544e951f03"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_RowCountReconciliation",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_RowCountReconciliation.sql",
+    "lines": 21,
+    "sha256": "5d47804eeb9fc473bbcc2b146f75a61277702866bebe634b306029efffe79f63"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_SlowPackages",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_SlowPackages.sql",
+    "lines": 14,
+    "sha256": "556de73bffb134742e3235f577fd7baad0a42329ededa36f14dec68db5e800f0"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_WatermarkStatus",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/etl/view/vw_WatermarkStatus.sql",
+    "lines": 15,
+    "sha256": "4feed0c875f36aa4bd3ec7cce3ed32134000a66f06c822ab9bd0c51efe865423"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GenerateDateDimensionColumns",
+    "type_code": "IF",
+    "type_desc": "SQL_INLINE_TABLE_VALUED_FUNCTION",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/function/GenerateDateDimensionColumns.sql",
+    "lines": 30,
+    "sha256": "feb7a31dfc7913845c66ddae1ed7af8b67c016085031050a26d57550779fd8e1"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetLastETLCutoffTime",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/GetLastETLCutoffTime.sql",
+    "lines": 22,
+    "sha256": "6cd97a1ad88deab789ca1ef6ff2af7c1042c97066fe4d6af55e877ed8f86d593"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetLineageKey",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/GetLineageKey.sql",
+    "lines": 27,
+    "sha256": "c1c823e383fd0a7289181d809118644c6fb23d3ec5415a98d675c6406cb11a67"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedCityData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedCityData.sql",
+    "lines": 59,
+    "sha256": "17c42c8605b1e6f56d7dcff3203d9cbb10c839091ed27f461c2290373918f192"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedCustomerData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedCustomerData.sql",
+    "lines": 57,
+    "sha256": "f837cc123c88a1303ef37c2cd0bd1b37ae7c6a9497c7bbae0b28d8b83f19ae90"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedEmployeeData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedEmployeeData.sql",
+    "lines": 54,
+    "sha256": "7ae1a17137f997ca0a90b342a78377c95cec16ecc50266624702f55181d8a016"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedMovementData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedMovementData.sql",
+    "lines": 82,
+    "sha256": "5a167e2520d42e21148848c0ef16599ebb13647e81f148fd9640be42ce91b6cc"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedOrderData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedOrderData.sql",
+    "lines": 86,
+    "sha256": "a958f26ca80defcc4ba72722ac1ae804938a874681cefb560ffa7f6987ac1650"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedPaymentMethodData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedPaymentMethodData.sql",
+    "lines": 54,
+    "sha256": "7abdffe58b6278c18f8ab227a4539bb0e27d99d49adb6d085d57f764b1d58976"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedPurchaseData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedPurchaseData.sql",
+    "lines": 64,
+    "sha256": "0c56b402c0aa9e8e65e3e59e1ef61a64ca8fd8b784b015e59312adfbcc61ecbd"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedSaleData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedSaleData.sql",
+    "lines": 84,
+    "sha256": "9b94521322c9b5ff7e81efeb7294b2c4fc16251b2f5b75132d26da12e029ada5"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedStockHoldingData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedStockHoldingData.sql",
+    "lines": 54,
+    "sha256": "df43a9fa8698acf10d57b2fbe898b0ad999efde4abe72495a9948bfe571c7cdd"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedStockItemData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedStockItemData.sql",
+    "lines": 60,
+    "sha256": "0bd1c020702b49c5dbd6cf74fa99a4afeaad44ee244353de10cec8186235dba4"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedSupplierData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedSupplierData.sql",
+    "lines": 56,
+    "sha256": "61bad6d502f9e2fdd0eb111196efa62e4905f9951dec1fd0216f915a6a39c9b7"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedTransactionData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedTransactionData.sql",
+    "lines": 80,
+    "sha256": "da2bfc558b0f58ce9a12f57bb165cfdb286b42a1751a6f0b093badb4aec28243"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "MigrateStagedTransactionTypeData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/MigrateStagedTransactionTypeData.sql",
+    "lines": 54,
+    "sha256": "235868ea9d834320e8bdae28af4efd616a5e889aa2629a8fc823c5582c61bd8c"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "PopulateDateDimensionForYear",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/PopulateDateDimensionForYear.sql",
+    "lines": 44,
+    "sha256": "3eec3e7dce64cbd73fa302b1b5f620dcc15ca72ca0f019f1a1197106ee960fa6"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_AllocateDimensionKeyRange",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_AllocateDimensionKeyRange.sql",
+    "lines": 84,
+    "sha256": "149f3c6678236e865f44df26573aa5fa45aab33b321f3db5cef11de1d417ba7a"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_ApplyFactCorrections",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_ApplyFactCorrections.sql",
+    "lines": 242,
+    "sha256": "04f7c8e0f6e4092f96e5ab31b5d1da365716441bb0b100a8d21704a99be0e99d"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_DeduplicateFactSale",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_DeduplicateFactSale.sql",
+    "lines": 131,
+    "sha256": "b19e51b324e0966af1b07dc8e0537f98c1fb9f36b91d9018377419e8a4383855"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_EnrichInferredMembers",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_EnrichInferredMembers.sql",
+    "lines": 216,
+    "sha256": "8af363d55f76cebec76e6a28c9e49429d215623cbe57cf3d403e411fa3b2545b"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_EnsureUnknownMembers",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_EnsureUnknownMembers.sql",
+    "lines": 238,
+    "sha256": "18a3d3309e405e5beaca50f5f29dfed894c5c7788f5a9d4ae906e7c2d0bd0094"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_InsertInferredMember",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_InsertInferredMember.sql",
+    "lines": 154,
+    "sha256": "d9a9f5c20af88565a7d4956a772e449b1018981ca0609085e8d78bf5c3d97073"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadBridgeCustomerBuyingGroup",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadBridgeCustomerBuyingGroup.sql",
+    "lines": 305,
+    "sha256": "a48dddb3d8f88bd0780ea65c46232b1a13af7ae290addca1e6c69de3c4436a58"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadBridgeEmployeeTerritory",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadBridgeEmployeeTerritory.sql",
+    "lines": 301,
+    "sha256": "6ce2d3860fef319ed4f7fd52464dfef9051f38bf3717739e0053d8bfc47864ef"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadCustomerDemographicMiniDimension",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadCustomerDemographicMiniDimension.sql",
+    "lines": 265,
+    "sha256": "b3377c53b8a8af54a8d1b9da1955c8e7906f45a4f6209deef6fed8f6f3b6f71d"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactCreditNote",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactCreditNote.sql",
+    "lines": 185,
+    "sha256": "06dc82323e65cb78aa730fca2629f8a37af1d075510141dda5e665a94787b77f"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactDailyInventorySnapshot",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactDailyInventorySnapshot.sql",
+    "lines": 168,
+    "sha256": "1a654acf69daf732d4ee6651ad53ef7a262c43e32603e2039120eab3d4fdd67e"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactDailySalesSnapshot",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactDailySalesSnapshot.sql",
+    "lines": 176,
+    "sha256": "0f86fa8f8eb6ce5fd9e2c3dcdcf53673401839a4ec162db43249937603ed87f3"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactGlPosting",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactGlPosting.sql",
+    "lines": 235,
+    "sha256": "43f6fc33c5131db55aec114cc466f76a141666b501228c779f3f4c4bf18d990d"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactLoyaltyPoints",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactLoyaltyPoints.sql",
+    "lines": 205,
+    "sha256": "658b7b207ca4fa216acc8e0106092f0f5d1689dd31bc79ba8a2b6903113da074"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactMovement",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactMovement.sql",
+    "lines": 287,
+    "sha256": "4377c0a47224868dc7fa2e6443df04defdaf2ccf6d6c7043e5d13a9e7233d909"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactOrder",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactOrder.sql",
+    "lines": 234,
+    "sha256": "621b67b6fde46cfc848d0c43146a403b6e4359ed0656f401231c2ce6da4f240d"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactOrderFulfilment",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactOrderFulfilment.sql",
+    "lines": 185,
+    "sha256": "b930ceff1846aa644edb61f62bc4298b7018496100bbbc9c10f0059d2bd5fb56"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactPayment",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactPayment.sql",
+    "lines": 258,
+    "sha256": "12dc69c1ee5b2c6ecb9ccd5cbe09585d6b38cb40174766cc05a0a0253dc4a665"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactPurchase",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactPurchase.sql",
+    "lines": 271,
+    "sha256": "5f4a15b4424ff7f1164ab7aef31e6c609a29a9644edd1f78a6292c29cc6dcb81"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactPurchaseReceipt",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactPurchaseReceipt.sql",
+    "lines": 211,
+    "sha256": "e7ba677300b4c465802a870cbdd23f2fa76749861882c93e8e4baf663d84d5ed"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactReturn",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactReturn.sql",
+    "lines": 219,
+    "sha256": "e652a9c304621c6c2cad28cf7ed0a7bd7e5594fd3aff9a5c039c97a845a027df"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactSale",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactSale.sql",
+    "lines": 544,
+    "sha256": "e887db8efd72a325e9fca19fd0e0ebe388588a98a3bc8cdcfa09e27d49cd1b27"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactShipment",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactShipment.sql",
+    "lines": 197,
+    "sha256": "fff8981188bfb5b57e3d7597bb319b74bebdce92266bf4360934adc594b41d1b"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactStockHolding",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactStockHolding.sql",
+    "lines": 170,
+    "sha256": "f0830393a5745ce2870e585f822d47c198a57f19a3753356cfdc7546502d3f7d"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactSupplierPayment",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactSupplierPayment.sql",
+    "lines": 220,
+    "sha256": "13d2a31529d44241693fe0305c91c38f6d60e4514d7e76a919b238727a293899"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadFactWebSession",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadFactWebSession.sql",
+    "lines": 215,
+    "sha256": "0d125eff62d02fdf1fd5ec794934db79da1baf399c9a5668ed365424b128b620"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadGlAccountHierarchy",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadGlAccountHierarchy.sql",
+    "lines": 321,
+    "sha256": "3a7f417c16aacc47274a133655f0a51a1ee5361b3facb92e0dc1042e7cf633fc"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadJunkDimensionOrderStatus",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadJunkDimensionOrderStatus.sql",
+    "lines": 175,
+    "sha256": "9227a09f7641e64bca86741f1f14ff5695d0eda0962b39e4632e868614884c90"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadProductHierarchy",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadProductHierarchy.sql",
+    "lines": 269,
+    "sha256": "f3dfd5e103287450c2381559d2294e815ee103f89ad0e33de007c4e78a1caecd"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_LoadSupplierCategoryDimension",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_LoadSupplierCategoryDimension.sql",
+    "lines": 174,
+    "sha256": "4da05653165cc9dad8f87a946f6bf2ae79437cd00fa5bb136e1413d4542cf180"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedBuyingGroupData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedBuyingGroupData.sql",
+    "lines": 234,
+    "sha256": "a6c6283282615ea0c5cf0ca925150f14b297201e3e8e942a826af25a69a9a418"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCarrierData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCarrierData.sql",
+    "lines": 271,
+    "sha256": "b06625be565a464059c2fbe6fccb622677605dc9d3b0c549ca32f83fdf42c928"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCityData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCityData.sql",
+    "lines": 342,
+    "sha256": "b7f83a44b642153a4ad44ea53f1509c6c3518124e1c2b061cd4127f2e2ec45bc"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCostCenterData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCostCenterData.sql",
+    "lines": 335,
+    "sha256": "c68abf8aa06fb06461dfddb254d4487aaa36a5317867da3889fd8d02230b1a05"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCurrencyData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCurrencyData.sql",
+    "lines": 246,
+    "sha256": "98465a3bf4f5a1ce8da0bea68e630f7da3857303e4d30b1b37c2bbe51c8373b7"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCustomerCategoryData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCustomerCategoryData.sql",
+    "lines": 181,
+    "sha256": "140d59e8531649f8cd974572b76dd2542a95b8004ffd49d2f6d5c4936fc36989"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCustomerDataV2",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCustomerDataV2.sql",
+    "lines": 785,
+    "sha256": "d7c8c2754243d140bf5c885fd2ec45db710e9c2db4bbe4a1c219e66c775c01d3"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedCustomerSegmentData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedCustomerSegmentData.sql",
+    "lines": 259,
+    "sha256": "10ded87a53cae9242106ccd72f7b7b1a713ab81b120c325b3ad6be8ab6eb70ef"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedEmployeeData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedEmployeeData.sql",
+    "lines": 360,
+    "sha256": "968c26a73628e58042137a7b511d52b6510e480a87064184d41b963e7f64dd69"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedGeographyData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedGeographyData.sql",
+    "lines": 378,
+    "sha256": "cc7798168807400b1ed52198f1eae68869cc68b2d6179f7398657a15d1ef23e6"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedLoyaltyTierData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedLoyaltyTierData.sql",
+    "lines": 291,
+    "sha256": "95b8daedd6a7b395ee59f64b665526f565462df82a5ee228a5ffe4cfcd957baa"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedPaymentMethodData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedPaymentMethodData.sql",
+    "lines": 269,
+    "sha256": "44700a8f55edcfd90ceafa39c643041da3d37ca690fa537815d256b4c338c82e"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedPaymentTermsData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedPaymentTermsData.sql",
+    "lines": 272,
+    "sha256": "016dee8577c6e4a0b59a3194dc69b5d3827bf6bc5ddcf56b93b2b9f1bc1054e3"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedProductData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedProductData.sql",
+    "lines": 238,
+    "sha256": "263c07d39d69b3c205136ff209d3a214e3a18c6f083485bc732170909a09705e"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedPromotionData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedPromotionData.sql",
+    "lines": 392,
+    "sha256": "1c3b879a83e3da09b1c3547b3c123e4500170cee2b265333e4ce0163faf06041"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedReturnReasonData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedReturnReasonData.sql",
+    "lines": 335,
+    "sha256": "eb810d1076116d6fd2abb3e175f9e4ad0d155c40bec405edbe7e26159e290798"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedSalesChannelData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedSalesChannelData.sql",
+    "lines": 227,
+    "sha256": "e57c6146ea982d4a4031f4f52171ba0e66f8df807bd239ce8a9dfe72e1435e6d"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedSalespersonData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedSalespersonData.sql",
+    "lines": 277,
+    "sha256": "26d16d225db8c2ff1043407ddecc40525f0741cb3954bde1014f87d1bc26cdd9"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedSalesTerritoryData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedSalesTerritoryData.sql",
+    "lines": 249,
+    "sha256": "c5084bbe2e6daf9a368ccbc5a5d4f6010197b4c2250fe05b908fe94b445d2369"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedStockItemData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedStockItemData.sql",
+    "lines": 352,
+    "sha256": "f660a80a3ebacb67c37af255abf46916d724b864cfdc625c1d81bd0b6e61042c"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedSupplierDataV2",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedSupplierDataV2.sql",
+    "lines": 295,
+    "sha256": "9ec9b3d14201c4e27811af18063064f07f652c23cd179f7b63aeeafb08122fd8"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedTransactionTypeData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedTransactionTypeData.sql",
+    "lines": 281,
+    "sha256": "e9c9ce75f0fe4bf6944732c0c400062c0b1f0e47004c31a3217b75ff3753b07a"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedVendorContractData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedVendorContractData.sql",
+    "lines": 313,
+    "sha256": "fcdd3071d9229d929bdbb665fe14ca3d0b0bbe3186a2f6aa30ca23e87ca48711"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_MigrateStagedWarehouseSiteData",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_MigrateStagedWarehouseSiteData.sql",
+    "lines": 261,
+    "sha256": "86f2b2cf8ed0a83324fbc042f68f0bef6dcad238987a6ab365330ecbea15f6e9"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_PopulateDateDimension",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_PopulateDateDimension.sql",
+    "lines": 399,
+    "sha256": "17c290837ad96457f7c06272b7def6b7cd0f690103dc19c3997abcbc9347f4f1"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_PopulateDateDimensionRange",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_PopulateDateDimensionRange.sql",
+    "lines": 144,
+    "sha256": "fa0c00ff0cf82fe40a148e143def26f53bf18f2865509709f010235044c18c4f"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_PopulateTimeDimension",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_PopulateTimeDimension.sql",
+    "lines": 145,
+    "sha256": "7b5b4ec4c3e709b269bba165f1b122160ae1198640046d19ccbba5678c355874"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_PublishReportingLayer",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_PublishReportingLayer.sql",
+    "lines": 169,
+    "sha256": "8451bc79b4f2b2fa4d188e60d5c3fafff40a42741aa5a7f6a9077b649a3df836"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RebuildColumnstoreIndexes",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RebuildColumnstoreIndexes.sql",
+    "lines": 146,
+    "sha256": "5fe166665d62d55ba276137aa433f027545727afd0aeb78f1c37298d05e59200"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateCustomer360",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateCustomer360.sql",
+    "lines": 305,
+    "sha256": "8a964f95e76bea94a1d3aae0ee5f4c73a8d35055f0399a10be5c6ff303432092"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateDailySales",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateDailySales.sql",
+    "lines": 167,
+    "sha256": "908fdc4d050dc3afa376faa90a8a3bcb43dee7f6f78042b507bbcdfac4ebfb05"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateDeliveryPerformance",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateDeliveryPerformance.sql",
+    "lines": 177,
+    "sha256": "87b3ad320227de18a432690779f4aba4994265fa18d019725fee3fbb4c910295"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateFinanceClose",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateFinanceClose.sql",
+    "lines": 177,
+    "sha256": "74875e5f0206e11dc3b5c61e88a2d981ba7f52cf9e92e803531777fe911f7575"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateInventoryHealth",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateInventoryHealth.sql",
+    "lines": 151,
+    "sha256": "bd65687d79c6e27b5f4e038c1180a6602a9fecbb38d86d3a5e793b307cfd2237"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateMarginAnalysis",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateMarginAnalysis.sql",
+    "lines": 186,
+    "sha256": "3de3626eab159cb4e775ed8e83abc0f5fbbfd3f0c6c3c18fd9b2b96b8eca1fc0"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateMonthlySales",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateMonthlySales.sql",
+    "lines": 192,
+    "sha256": "f0924759f17e712fa51aaf2ecd0660925233783a099a45af173f07fda3c22ed7"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateProductPerformance",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateProductPerformance.sql",
+    "lines": 219,
+    "sha256": "d73c36e759198c072645123b85503617160780306a11a7d2fd8134627d0012ae"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregatePromotionEffectiveness",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregatePromotionEffectiveness.sql",
+    "lines": 184,
+    "sha256": "9051df1ef3e74bbc70df908ae8af90a50a7099cfd38058a15770a2f25f6b8d2f"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateRegionalSales",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateRegionalSales.sql",
+    "lines": 295,
+    "sha256": "bc16af95abe4c2977aa03a0ec1e7d2da37cbd5353f11d7f4cfe29145881a1174"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RefreshAggregateSupplierPerformance",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RefreshAggregateSupplierPerformance.sql",
+    "lines": 228,
+    "sha256": "21eef7cbf12816413fc9f0e40245aa9f88b914cd4026401c3d424b268faf60e1"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RekeyLateArrivingDimensions",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Integration/procedure/usp_RekeyLateArrivingDimensions.sql",
+    "lines": 229,
+    "sha256": "42e56cb617d8061f5276da92f704f8f2934ba9923db81cac8fe024af30a38c7e"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_ApAgingCurrent",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_ApAgingCurrent.sql",
+    "lines": 52,
+    "sha256": "d416e39a5542069f9838f78431b375d548850471000a2673bbfef038e2e00662"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_Customer360",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_Customer360.sql",
+    "lines": 57,
+    "sha256": "f8f2d0602d1adb6496584516245a4eccfdb65752b08f7669d933e5f61b2af656"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_CustomerChurnRisk",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_CustomerChurnRisk.sql",
+    "lines": 58,
+    "sha256": "adef8d2ad24fa5904ad6970c205fff36af4371dd8bf8840d1c1ecdd4bd232368"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_DailySalesTrend",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_DailySalesTrend.sql",
+    "lines": 83,
+    "sha256": "2ece6f9adf8749897d6436d6b1b442aa728e21401ee0860a3bcd90e1750f5b4d"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_FinanceCloseStatus",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_FinanceCloseStatus.sql",
+    "lines": 66,
+    "sha256": "69b725d723b7ca4796c1f1e2693fe2364314c64426a8a1be3289a185bdc8bf14"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_InventoryHealthCurrent",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_InventoryHealthCurrent.sql",
+    "lines": 60,
+    "sha256": "0be5a5916c1bf5c5559f6871e34e382446ad40eee520f43dc8f7b6477c9a15e3"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_LoyaltyProgramSummary",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_LoyaltyProgramSummary.sql",
+    "lines": 82,
+    "sha256": "c3ac8ac47d13670575c7956003d2274d15706d652906fbaa0c31780b4ef460b9"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_MarginByProductCategory",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_MarginByProductCategory.sql",
+    "lines": 46,
+    "sha256": "8c031c62dfffd211d3494aa7a9eabcbfc476d60e9e48188f96494a418d1ae5a3"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_OrderToCashCycle",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_OrderToCashCycle.sql",
+    "lines": 68,
+    "sha256": "79e2bd7046b0c08d18d7268f24df154f02c187fd58c7538c3b3416b5f8e564c8"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_PromotionRoi",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_PromotionRoi.sql",
+    "lines": 59,
+    "sha256": "c66c5705b3f589b72afea1677fbbc26959a1ae1dd33481d9df2600799a08b3c9"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_ReturnsRateByCategory",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_ReturnsRateByCategory.sql",
+    "lines": 86,
+    "sha256": "96dd346affe14611804b036a8d8216e19c06c03dff635b9d9a712c06021f27fd"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_SalesByCustomerMonth",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_SalesByCustomerMonth.sql",
+    "lines": 53,
+    "sha256": "5647cfae223f005b09d62ea4c49eef040d5a69593c6ab689c09f357b6f37b354"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_SalesByProductMonth",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_SalesByProductMonth.sql",
+    "lines": 54,
+    "sha256": "0c521e79e1cbc39e0eec40e6cee7f5df7ce1957a7a0856e446a638840098e995"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_SalesByTerritoryMonth",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_SalesByTerritoryMonth.sql",
+    "lines": 46,
+    "sha256": "8afd45201feaf829a1a7412e228220b84e62dd983a97633739c7d2d6f791baf4"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_SupplierOnTimeDelivery",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_SupplierOnTimeDelivery.sql",
+    "lines": 57,
+    "sha256": "39da37dbdd717c621766063d5f3db3fa8fe5d3b9f4167857dbdce90674e14a9b"
+  },
+  {
+    "schema_name": "Report",
+    "object_name": "vw_SupplierSpendYtd",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-dw/modules/Report/view/vw_SupplierSpendYtd.sql",
+    "lines": 87,
+    "sha256": "2ba31bbe2b1cd98aa1778fe3f00d88af23cb04be4b35b3944aba95fe88601dbd"
+  },
+  {
+    "schema_name": "Sequences",
+    "object_name": "ReseedAllSequences",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Sequences/procedure/ReseedAllSequences.sql",
+    "lines": 15,
+    "sha256": "7143b9e9f8cd4612e2fcdd5fb85c3aa2938bc8f2a8820ac62525c4ca4d7c4d25"
+  },
+  {
+    "schema_name": "Sequences",
+    "object_name": "ReseedSequenceBeyondTableValues",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-dw/modules/Sequences/procedure/ReseedSequenceBeyondTableValues.sql",
+    "lines": 34,
+    "sha256": "dd7288b6d812657294e04f8ec1b4bdae3dfd362e006242f0bd62de90ccde9752"
+  }
+]

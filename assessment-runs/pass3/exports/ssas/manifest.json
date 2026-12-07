@@ -1,0 +1,166 @@
+{
+  "database": "WWI-SSASMD",
+  "canonical_files": [
+    {
+      "name": "City",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/City.dim",
+      "size_bytes": 25532,
+      "sha256": "151d5606aeb2eb250862930557b501fa086f9eb7fbb29040d22eccc0a8f40060"
+    },
+    {
+      "name": "Customer",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Customer.dim",
+      "size_bytes": 14077,
+      "sha256": "7067fb8c02c5c9418da97304d56e9896a533ed4ffbe0a30b20a7cde508c30ba2"
+    },
+    {
+      "name": "Date",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Date.dim",
+      "size_bytes": 57580,
+      "sha256": "bec561ed94180de602d2dca13edb4b224ef987a993de5c3633be4f81bff669bf"
+    },
+    {
+      "name": "Employee",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Employee.dim",
+      "size_bytes": 12182,
+      "sha256": "769cbdf9168b8419f3a3547683e868f0ac6f00c5fd627db0eccae59c618b080f"
+    },
+    {
+      "name": "Payment Method",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Payment Method.dim",
+      "size_bytes": 7446,
+      "sha256": "a25b99ced49ccacaaa2d2ff5fc6aebbcb44a2a0252568fbb4cff9354316824e8"
+    },
+    {
+      "name": "Purchase Finalized",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Purchase Finalized.dim",
+      "size_bytes": 7481,
+      "sha256": "95a7ff57eb978b3b9130c46ecd9b1bbd65d2bbdb8c6c9bc75d0ec99a61a52e06"
+    },
+    {
+      "name": "Stock Item",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Stock Item.dim",
+      "size_bytes": 10408,
+      "sha256": "53c31f0a2b54191853d3b812f2031abda45bd3536c2d9acd8f16496e97498674"
+    },
+    {
+      "name": "Supplier",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Supplier.dim",
+      "size_bytes": 11138,
+      "sha256": "943af3c859bbeb9d3cfe9983759e6124ee8ec155dedfe3fe1c8709fbafe9a079"
+    },
+    {
+      "name": "Transaction Finalized",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Transaction Finalized.dim",
+      "size_bytes": 7481,
+      "sha256": "d6ef7e3bb9dcf588838e891df3f9f124852613c7a398cd135be4ed96d814af77"
+    },
+    {
+      "name": "Transaction Type",
+      "ext": ".dim",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Transaction Type.dim",
+      "size_bytes": 7474,
+      "sha256": "ba26587fdc3aa8bfa4143f8f9387c53feb6707d3c512848124327de83c118c39"
+    },
+    {
+      "name": "WWI-SSASMD",
+      "ext": ".database",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/WWI-SSASMD.database",
+      "size_bytes": 1782,
+      "sha256": "94520c2828c9e4c323f76e227d6179bdf3aa9546c7636382392192668c0fa08c"
+    },
+    {
+      "name": "Wide World Importers DW",
+      "ext": ".dsv",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers DW.dsv",
+      "size_bytes": 136400,
+      "sha256": "beefb8c817b97ae7c7bc152b4a99a66105dffffbe5bdbcfd91ef9eb4a45acce1"
+    },
+    {
+      "name": "Wide World Importers",
+      "ext": ".cube",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers.cube",
+      "size_bytes": 142798,
+      "sha256": "0132c51652a957ca0e3705347216a78cfb86be2bb4188b6aefd4a54fc84a0a29"
+    },
+    {
+      "name": "Wide World Importers",
+      "ext": ".partitions",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers.partitions",
+      "size_bytes": 5737,
+      "sha256": "94fa21c0d1c63216456fcbb6255d6d52614912f0114ba259899572068d233aed"
+    },
+    {
+      "name": "WideWorldImportersDW",
+      "ext": ".ds",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/WideWorldImportersDW.ds",
+      "size_bytes": 1873,
+      "sha256": "ddb9b0a72c24754a8f5de5c63f8b4c3cc5729322062b748bf18787b7c25800c9"
+    },
+    {
+      "name": "WideWorldImportersMultidimensionalCube",
+      "ext": ".dwproj",
+      "source_file": "wwi-ssasmd/wwi-ssasmd/WideWorldImportersMultidimensionalCube.dwproj",
+      "size_bytes": 5902,
+      "sha256": "ca053c71e3b74a842578cc80909203d50b632538ed5b32433c545fad3b290f84"
+    }
+  ],
+  "excluded_machine_copies": [
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Date-DESKTOP-OS5I5AQ.dim",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Date-ThinkerPad.dim",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers DW-DESKTOP-OS5I5AQ.ds",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers DW-DESKTOP-OS5I5AQ.dsv",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers DW-ThinkerPad.ds",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers DW-ThinkerPad.dsv",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers-DESKTOP-OS5I5AQ.cube",
+      "reason": "machine-specific IDE copy"
+    },
+    {
+      "file": "wwi-ssasmd/wwi-ssasmd/Wide World Importers-ThinkerPad.cube",
+      "reason": "machine-specific IDE copy"
+    }
+  ],
+  "dsv_source_tables": [
+    "Dimension.City",
+    "Dimension.Customer",
+    "Dimension.Date",
+    "Dimension.Employee",
+    "Dimension.Payment Method",
+    "Dimension.Stock Item",
+    "Dimension.Supplier",
+    "Dimension.Transaction Type",
+    "Fact.Order",
+    "Fact.Purchase",
+    "Fact.Sale",
+    "Fact.Stock Holding",
+    "Fact.Transaction"
+  ]
+}

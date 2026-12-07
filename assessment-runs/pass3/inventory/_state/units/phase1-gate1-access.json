@@ -2,9 +2,9 @@
   "unit_id": "phase1-gate1-access",
   "phase": "phase1_setup_gate1",
   "skill": "assess-access-verify",
-  "status": "running",
+  "status": "done",
   "start_utc": "2026-12-07T06:18:10Z",
-  "end_utc": null,
+  "end_utc": "2026-12-07T06:24:49Z",
   "inputs": {
     "estate_yaml": "estate.yaml"
   },

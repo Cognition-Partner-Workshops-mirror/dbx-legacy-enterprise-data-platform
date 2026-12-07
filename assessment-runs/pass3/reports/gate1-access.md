@@ -57,7 +57,7 @@ Please review `reports/gate1-access.md` and `estate.yaml` on the run PR (`run/e1
 
 ## Approval Record (Devin fills this in)
 
-- Gate, run ID, session ID and reviewed revision or checksum: *Pending*
-- Approver and role: *Pending*
-- Approval link and timestamp: *Pending*
-- Blocking questions and the evidence that closes them: *None*
+- Gate, run ID, session ID and reviewed revision or checksum: Gate 1, run `e1-wwi-pass3`, session `devin-2bb44c2c943841e1b87da118275714a6`, commit `f2a7537881baf5ae1ce34c9e71290e0574b698e0` (PR #3)
+- Approver and role: Parent Devin Session (`devin-d3493c2d48894a47900ad71a8131acc3`), Technical Owner
+- Approval link and timestamp: Session reply `event-01a24f2d014c7350955f7f38d97a9512` (`Gate 1 approved`) at `2026-12-07T06:24:49Z`
+- Blocking questions and the evidence that closes them: None (0 blocking questions at Gate 1)
