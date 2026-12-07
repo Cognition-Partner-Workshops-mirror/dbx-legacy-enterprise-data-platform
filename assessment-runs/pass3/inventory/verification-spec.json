@@ -1,0 +1,189 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass3",
+  "generated_at": "2026-12-07T06:51:05Z",
+  "generator": "estate-assess@0.3.0",
+  "provisional": true,
+  "specs": [
+    {
+      "asset": "sql-dw:view:report.vw_dailysalestrend",
+      "target": "devin_dev.e1_pass3_samples.vw_daily_sales_trend",
+      "legacy_ref": "WideWorldImportersDW.Report.vw_DailySalesTrend",
+      "keys": [
+        "Invoice Date Key"
+      ],
+      "keys_source": "agent",
+      "compare_columns": [
+        "Invoice Date Key",
+        "Invoice Count",
+        "Total Quantity",
+        "Total Excluding Tax",
+        "Tax Amount",
+        "Total Including Tax",
+        "Total Profit"
+      ],
+      "exclude_columns": [],
+      "filter": null,
+      "tolerances": {
+        "Total Excluding Tax": {
+          "abs": 0.01
+        },
+        "Tax Amount": {
+          "abs": 0.01
+        },
+        "Total Including Tax": {
+          "abs": 0.01
+        },
+        "Total Profit": {
+          "abs": 0.01
+        }
+      },
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "pass",
+        "run_at": "2026-12-07T06:51:05Z",
+        "details_ref": "samples/S-001_evidence.json"
+      }
+    },
+    {
+      "asset": "sql-dw:procedure:integration.usp_refreshaggregatedailysales",
+      "target": "devin_dev.e1_pass3_samples.agg_daily_sales_summary",
+      "legacy_ref": "WideWorldImportersDW.Integration.usp_RefreshAggregateDailySales",
+      "keys": [
+        "Invoice Date Key"
+      ],
+      "keys_source": "agent",
+      "compare_columns": [
+        "Invoice Date Key",
+        "Invoice Count",
+        "Total Quantity",
+        "Total Excluding Tax",
+        "Total Profit"
+      ],
+      "exclude_columns": [
+        "Load Date"
+      ],
+      "filter": null,
+      "tolerances": {
+        "Total Excluding Tax": {
+          "abs": 0.01
+        },
+        "Total Profit": {
+          "abs": 0.01
+        }
+      },
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "pass",
+        "run_at": "2026-12-07T06:51:05Z",
+        "details_ref": "samples/S-002_evidence.json"
+      }
+    },
+    {
+      "asset": "sql-dw:procedure:integration.usp_migratestagedcustomerdatav2",
+      "target": "devin_dev.e1_pass3_samples.dim_customer",
+      "legacy_ref": "WideWorldImportersDW.Integration.usp_MigrateStagedCustomerDataV2",
+      "keys": [
+        "WWI Customer ID",
+        "Valid From"
+      ],
+      "keys_source": "constraint",
+      "compare_columns": [
+        "WWI Customer ID",
+        "Customer",
+        "Category",
+        "Buying Group",
+        "Primary Contact",
+        "Postal Code",
+        "Valid From",
+        "Valid To"
+      ],
+      "exclude_columns": [
+        "Customer Key",
+        "Lineage Key"
+      ],
+      "filter": null,
+      "tolerances": {},
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "pass",
+        "run_at": "2026-12-07T06:51:05Z",
+        "details_ref": "samples/S-003_evidence.json"
+      }
+    },
+    {
+      "asset": "sql-dw:procedure:integration.usp_loadfactsale",
+      "target": "devin_dev.e1_pass3_samples.fact_sale",
+      "legacy_ref": "WideWorldImportersDW.Integration.usp_LoadFactSale",
+      "keys": [
+        "WWI Invoice ID",
+        "Stock Item Key"
+      ],
+      "keys_source": "agent",
+      "compare_columns": [
+        "Invoice Date Key",
+        "Customer Key",
+        "Stock Item Key",
+        "Quantity",
+        "Unit Price",
+        "Total Excluding Tax",
+        "Tax Amount",
+        "Profit",
+        "Total Including Tax"
+      ],
+      "exclude_columns": [
+        "Sale Key",
+        "Lineage Key"
+      ],
+      "filter": null,
+      "tolerances": {
+        "Total Excluding Tax": {
+          "abs": 0.01
+        },
+        "Tax Amount": {
+          "abs": 0.01
+        },
+        "Profit": {
+          "abs": 0.01
+        },
+        "Total Including Tax": {
+          "abs": 0.01
+        }
+      },
+      "checks": [
+        "schema",
+        "row_count",
+        "column_aggregates",
+        "keyed_hash_diff"
+      ],
+      "row_values_allowed": false,
+      "parity_queries": [],
+      "result": {
+        "status": "pass",
+        "run_at": "2026-12-07T06:51:05Z",
+        "details_ref": "samples/S-004_evidence.json"
+      }
+    }
+  ]
+}

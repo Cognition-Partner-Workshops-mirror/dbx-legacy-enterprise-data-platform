@@ -1,0 +1,80 @@
+[
+  {
+    "role_name": "WWI_StagingLoader",
+    "export_file": "exports/sql-security/01_database_roles_staging.sql",
+    "line": 43,
+    "source_file": "sqlserver/security/01_database_roles_staging.sql"
+  },
+  {
+    "role_name": "WWI_StagingReader",
+    "export_file": "exports/sql-security/01_database_roles_staging.sql",
+    "line": 47,
+    "source_file": "sqlserver/security/01_database_roles_staging.sql"
+  },
+  {
+    "role_name": "WWI_DataSteward",
+    "export_file": "exports/sql-security/01_database_roles_staging.sql",
+    "line": 51,
+    "source_file": "sqlserver/security/01_database_roles_staging.sql"
+  },
+  {
+    "role_name": "WWI_ControlReader",
+    "export_file": "exports/sql-security/01_database_roles_staging.sql",
+    "line": 55,
+    "source_file": "sqlserver/security/01_database_roles_staging.sql"
+  },
+  {
+    "role_name": "WWI_WarehouseLoader",
+    "export_file": "exports/sql-security/02_database_roles_warehouse.sql",
+    "line": 46,
+    "source_file": "sqlserver/security/02_database_roles_warehouse.sql"
+  },
+  {
+    "role_name": "WWI_WarehouseReader",
+    "export_file": "exports/sql-security/02_database_roles_warehouse.sql",
+    "line": 50,
+    "source_file": "sqlserver/security/02_database_roles_warehouse.sql"
+  },
+  {
+    "role_name": "WWI_FinanceReader",
+    "export_file": "exports/sql-security/02_database_roles_warehouse.sql",
+    "line": 54,
+    "source_file": "sqlserver/security/02_database_roles_warehouse.sql"
+  },
+  {
+    "role_name": "WWI_RegionalReader_EU",
+    "export_file": "exports/sql-security/02_database_roles_warehouse.sql",
+    "line": 58,
+    "source_file": "sqlserver/security/02_database_roles_warehouse.sql"
+  },
+  {
+    "role_name": "WWI_RegionalReader_NA",
+    "export_file": "exports/sql-security/02_database_roles_warehouse.sql",
+    "line": 62,
+    "source_file": "sqlserver/security/02_database_roles_warehouse.sql"
+  },
+  {
+    "role_name": "WWI_RegionalReader_APAC",
+    "export_file": "exports/sql-security/02_database_roles_warehouse.sql",
+    "line": 66,
+    "source_file": "sqlserver/security/02_database_roles_warehouse.sql"
+  },
+  {
+    "role_name": "WWI_ExtractReader",
+    "export_file": "exports/sql-security/03_database_roles_oltp.sql",
+    "line": 36,
+    "source_file": "sqlserver/security/03_database_roles_oltp.sql"
+  },
+  {
+    "role_name": "WWI_ChangeTrackingReader",
+    "export_file": "exports/sql-security/03_database_roles_oltp.sql",
+    "line": 40,
+    "source_file": "sqlserver/security/03_database_roles_oltp.sql"
+  },
+  {
+    "role_name": "WWI_ETL_JobOperator",
+    "export_file": "exports/sql-security/04_msdb_and_ssisdb_permissions.sql",
+    "line": 33,
+    "source_file": "sqlserver/security/04_msdb_and_ssisdb_permissions.sql"
+  }
+]

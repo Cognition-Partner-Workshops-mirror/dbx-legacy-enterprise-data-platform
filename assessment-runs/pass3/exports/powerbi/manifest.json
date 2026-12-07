@@ -1,0 +1,65 @@
+[
+  {
+    "report_name": "WWI-SalesOrders",
+    "source_file": "power-bi-dashboards/WWI-SalesOrders.pbix",
+    "sha256": "088140f45c2948246adbf8389f43c941e0b20bd4e22e35c40de8c1bf7aa33636",
+    "has_embedded_datamodel": true,
+    "datamodel_inspected": false,
+    "pages": [
+      {
+        "name": "Page 1",
+        "visual_count": 10
+      }
+    ],
+    "visual_count": 10,
+    "referenced_visual_entities": [
+      "LastDaySales",
+      "Sales"
+    ],
+    "metadata_version": null,
+    "zip_entries": [
+      "DataMashup",
+      "DataModel",
+      "DiagramState",
+      "Metadata",
+      "Report/CustomVisuals/PBI_CV_FC22EF20_6A7C_4F30_B29B_144CD82E5279/package.json",
+      "Report/CustomVisuals/PBI_CV_FC22EF20_6A7C_4F30_B29B_144CD82E5279/resources/PBI_CV_FC22EF20_6A7C_4F30_B29B_144CD82E5279.pbiviz.json",
+      "Report/Layout",
+      "Report/StaticResources/SharedResources/BaseThemes/CY17SU12.json",
+      "SecurityBindings",
+      "Settings",
+      "Version",
+      "[Content_Types].xml"
+    ]
+  },
+  {
+    "report_name": "WWIDW-Sales",
+    "source_file": "power-bi-dashboards/WWIDW-Sales.pbix",
+    "sha256": "18b406c7392f6e747097b0660a3acaf29f9acf7b513608cdffdb415e6279742d",
+    "has_embedded_datamodel": true,
+    "datamodel_inspected": false,
+    "pages": [
+      {
+        "name": "Page 1",
+        "visual_count": 5
+      }
+    ],
+    "visual_count": 5,
+    "referenced_visual_entities": [
+      "Query1"
+    ],
+    "metadata_version": null,
+    "zip_entries": [
+      "DataMashup",
+      "DataModel",
+      "DiagramState",
+      "Metadata",
+      "Report/Layout",
+      "Report/StaticResources/SharedResources/BaseThemes/CY17SU12.json",
+      "SecurityBindings",
+      "Settings",
+      "Version",
+      "[Content_Types].xml"
+    ]
+  }
+]

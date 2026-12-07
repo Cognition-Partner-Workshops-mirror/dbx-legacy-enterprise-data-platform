@@ -1,0 +1,58 @@
+[
+  {
+    "owner_name": "dbo",
+    "schema_name": "Application"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "DataLoadSimulation"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Ecommerce"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Integration"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Loyalty"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "PowerBI"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Purchasing"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Reports"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Returns"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Sales"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Sequences"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Shipping"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Warehouse"
+  },
+  {
+    "owner_name": "dbo",
+    "schema_name": "Website"
+  }
+]

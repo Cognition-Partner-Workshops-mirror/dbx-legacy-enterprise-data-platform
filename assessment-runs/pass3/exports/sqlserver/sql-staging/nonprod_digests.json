@@ -1,0 +1,1399 @@
+[
+  {
+    "schema_name": "err",
+    "object_name": "RejectedConstraintViolation",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedCustomer",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedFileRow",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedInvoiceLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedLookupFailure",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedOrderLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedPayment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedProduct",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedShipment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "RejectedSupplier",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "usp_LogRejectedRows",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "148DB27B1F7D4C135F884E7A6CB5C3CB5A763AD734AEE02F8D09DF3632CE627F"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "usp_PurgeRejectedRows",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "CBAA5AB7F00E8C346D3314F5E598D832334B11C915DF980EB7F78E6B447B7F3D"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "vw_RejectSummaryByBatch",
+    "kind": "VIEW",
+    "module_sha256": "ADCF064D6F9D1A0AA5354A3AD213F9993583036496ADC1F51F9A7F8410C64B2E"
+  },
+  {
+    "schema_name": "err",
+    "object_name": "vw_RejectTrend",
+    "kind": "VIEW",
+    "module_sha256": "54FBE959BBC2B6AD35196D6A21637A42F329BAFBA954525C6072A4199B4A286F"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ArchiveExpiryList",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "Batch",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "BatchArchive",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "BatchHold",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "BatchStep",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "BatchStepRerunRequest",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "Configuration",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ControlPurgeAudit",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "DataQualityResult",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "DataQualityRule",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "DataQualityRuleException",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ErrorLog",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "FactRekeyQueue",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "FileControlTotal",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "FileIngestionLog",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "FxRateAvailability",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "InboundFileRegister",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "LoadVolumeHistory",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "MaintenanceLog",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "OperatorNotification",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "PackageDependency",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "PackageExecution",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "PreflightResult",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "PurgeAudit",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ReconciliationExemption",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ReconciliationResult",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "RegionPeriodStatus",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "RejectedRecord",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "RejectedRecordStaging",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "RequiredConfigurationKey",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "RowCountAudit",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "RowCountTolerance",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "SourceSystem",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "StagingTableRegister",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "SupplierScoringWeight",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "ufn_GetConfigurationValue",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "A0EB4DDB9848951CC191943617AC3EB32EC04FC710C6F876E2B22A7BF1DD998B"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_AssertRowCountReconciliation",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "E27385B21CA5CBF2197D1C2B644EB108564EBA5231E4F2FEBA2F233B2C33E031"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_AssertRowCountTolerance",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "7709DE8DC3EB27D137AF8F6C575B05873D5983F25C687128B8E58FECF31AFDA1"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_EndBatch",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "70EE25C41AC2E61146AFD8051C4B07A395003A72BAEC0D03564BC86E0DBFFD9D"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_EndBatchStep",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "46F3461A91C46533C108E2EA56F5DDD2ACA5915CBA489F004A5FCDA3E5F47B46"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_EvaluateDataQualityRules",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "6A49782704EB712B01DD7187B160414349FADDB6D47F7B4307C447AABDBC1165"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_GetConfiguration",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "495B6456E3AE0B21B5CCA783DCEC00E01CB9A202866EF95B8B91D799DA3CF14E"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_GetWatermark",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "E5CA9C98FCC8BE2D1A3AD2DA060B196D8D6CCE054A6005611DEB67D7ECBB9D1F"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogError",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "1B881C114567DDA33FAE35711570D0E2B7338B80FBFD0954B68AB4E2FC3676B4"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogPackageEnd",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "EECC8508EF1A8C2FDB86DEC8242B8C41CFCE75EE39F5F274C5F46D7E06C23BEF"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogPackageStart",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "1FBA540E63A61B068E60718ABA45C8DE974F07E43DF48B5691A1890D7873E4AE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogReject",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "583F7DBCEEA9567983597C35D15096470189D8B8D2BFAF662FCBE15B8F084428"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogRejectedRecord",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "B996EF02D93D699205D7159CC7A37E05155134FD5A11B0DB2893B7AEA54EEB11"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogRejectedRecordSet",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "46C388CF19E35BCC0757217F16F7FBF7960B114A3019764D1CF229B40D8582F8"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_LogRowCount",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "2DA48928594E2C4649B092166DC65CBAB937B97A646E1D19E6B56BFA9463EF47"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_PurgeControlHistory",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "67A17367B0796FF3BACA701D50FCA5E4D223B2F324E1F243B387ED4691156C1E"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_SetWatermark",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "7782E92A5A80CA0FAB1EFC847C7A00EED1D3A6FA2573AFBB70D6910027D35B01"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_StartBatch",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "61441087CDA39A81E93A34CBAA1D4639178E40985DF8E59A6423A76087A97B82"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "usp_StartBatchStep",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "8FEC00DDD21053B92EC402C4ADF1E665E3138EB9F3517D71949BFFC70AB54E7E"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_BatchStatus",
+    "kind": "VIEW",
+    "module_sha256": "B5069D9B73446E710D090E5A505922FAF8878215681C4C7746BE3770F1D850C7"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_PackageExecutionHistory",
+    "kind": "VIEW",
+    "module_sha256": "01802349D1D553FBDC1EC89382A0C02E4FEC678BD07F7375932E675F63E7683A"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_RecentErrors",
+    "kind": "VIEW",
+    "module_sha256": "B870E21B2BBB26E2D72C8F6C4F21358F27634929B33B0A0CA7950041E683405D"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_RejectSummary",
+    "kind": "VIEW",
+    "module_sha256": "B7DB4EDBAD6892C5D3749A5A38D16C6C84CAC3FF95F2679516C8E74D7DB81E63"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_RowCountReconciliation",
+    "kind": "VIEW",
+    "module_sha256": "FC9EC369B862ADC844C9D21E8DEAEAE2B4F1EF1EF147A0C487E7C19F35E41573"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_SlowPackages",
+    "kind": "VIEW",
+    "module_sha256": "377AE8C0DD34D59205B9E82D1CBD9E470B1B2B604546861A34BD1577FDBBB2C5"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "vw_WatermarkStatus",
+    "kind": "VIEW",
+    "module_sha256": "6D4B5002FA68E5D662F6F50D6C030DDFCB213F92940B248FF559A6B61F01A7DE"
+  },
+  {
+    "schema_name": "etl",
+    "object_name": "Watermark",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "FileCarrierScan",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "FileFxOverride",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "FilePartnerSales",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "FileSupplierCatalog",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleApInvoiceHdr",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleApInvoiceLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleApPayment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleCostCenter",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleCurrency",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleCustomerAddress",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleCustomerMaster",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleFxRate",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleGeography",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleGlJournalLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OraclePaymentTerms",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleProductMaster",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OraclePurchaseOrderHdr",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OraclePurchaseOrderLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleReceiptLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleSupplierMaster",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleTaxRate",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "OracleVendorContract",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlCreditNote",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlInvoice",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlInvoiceLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlLoyaltyLedger",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlOrder",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlOrderLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlReturnLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlShipment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlShipmentLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlStockItem",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlStockMovement",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "raw",
+    "object_name": "SqlWebSession",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "CodeCrosswalk",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "Country",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "Currency",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "FxRateDaily",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "PostalFormatRule",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "ReasonCode",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "Region",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "SourceKeyCrosswalk",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "StatusCode",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "TaxJurisdiction",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "UnitOfMeasure",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "UomConversion",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadCodeCrosswalk",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "6A422323731B067102BB29F4249105FE1A53E81F4AC951B9728D6D130FB12B62"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadCountry",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "9157E208C76343AB596AD27F9AAC21E70F78CA695364DCB939FF6A2A17B9A0F6"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadCurrency",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "C6641D2C5E2E45081E02C97288BB886793105FDE409A05DC71D3AC2CF108EFE0"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadFxRateDaily",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "BA90D191C45E0E4A782D5E55B268A6F50F0FFD0BB03C16E44E3ADE669663F6A4"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadPostalFormatRule",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "4B57190A93E2A988497B373260F5FFB5704E7DD718598627E12DD27788D33EA2"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadReasonCode",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "5519FB70FA634051CB77D8CD563A730C550BF46785F4933EC3A6F8CB927A37CC"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadRegion",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "0359C95929EA9C2061F5879BBAB0A26678270A2076AB3511021C4B82E56122AB"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadSourceKeyCrosswalk",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "309E014DFAD31794F2F61C395390C74D0B957AA95FCFF0F9CF0277E4E9669F9A"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadStatusCode",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "C229796D17B8EA5B9E16E2B060009E36CF06E7E8E19245AED08F68B797B314E1"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadTaxJurisdiction",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "916D7EB24B181B84F84DBE68AF74F43D7735A82CB5698CF4534A260043BFA87D"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadUnitOfMeasure",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "07B657EE87372644D165FC1CF87A61759CF3EF7B510E9B78341AC952CC86AE8F"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_LoadUomConversion",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "D5FA28F477EC98D96E00DA5C2F720E79E0CDA2256C2836F0F527DB81AF8402E9"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "usp_ReportUnmappedCodes",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "37DD321066CD3C4DCE5B0D6FFD10E428163912A277EBBD6D9D74892A70332F20"
+  },
+  {
+    "schema_name": "ref",
+    "object_name": "vw_UnmappedSourceCode",
+    "kind": "VIEW",
+    "module_sha256": "24E77C85B9EF5F22E456CAD36D55EEBCE7EE51E89C37798BDFCA864DED3C7839"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ApInvoice",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ApInvoiceLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "City",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CostCenter",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CreditNote",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Currency",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Customer",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CustomerAddress",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CustomerCategory",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CustomerSegment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CustomerSegmentAssignment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "CustomerTransaction",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "DailyInventorySnapshot",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "DailySalesSnapshot",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Employee",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "fn_CleanString",
+    "kind": "SYNONYM"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "fn_SafeDate",
+    "kind": "SYNONYM"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "fn_SafeDecimal",
+    "kind": "SYNONYM"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "fn_SourceSystemKey",
+    "kind": "SYNONYM"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "fn_StandardizePhone",
+    "kind": "SYNONYM"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "fn_StandardizePostalCode",
+    "kind": "SYNONYM"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "FxRate",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Geography",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "GlJournalLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "GLPosting",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "LoyaltyLedger",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "LoyaltyPoints",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Movement",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Order",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "OrderFulfilment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "OrderLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "PartnerSale",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Payment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "PaymentTerms",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Product",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ProductCategory",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Promotion",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Purchase",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "PurchaseOrder",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "PurchaseOrderLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "PurchaseReceipt",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Receipt",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Return",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Sale",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "SaleLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Salesperson",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "SalesTerritory",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Shipment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ShipmentLine",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "StockHolding",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "StockItem",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "StockMovement",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Supplier",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "SupplierPayment",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "SupplierTransaction",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "TaxRate",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "Transaction",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ufn_CleanString",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "18479215CAD08E8EFF32F9E5E1F4814A55C85C2CBF16C0591CEF00E80C241182"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ufn_SafeDate",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "FC3DD02ED9D372E0BFCE0C6F52BFFAB05FAE9ADC0DBBE3227DBCFD78E9F16F08"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ufn_SafeDecimal",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "9F441BC962668640F3F417E6248F78B7656732F8AAAD8603D3F1457F586D7EEA"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ufn_SourceSystemKey",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "28739511F0E15C29B70DCA0B1DCAA9C388B78D06B46C90D17152B10AB263698E"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ufn_StandardizePhone",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "95509EB4BD7D0C8CDDCBD591951DEE5F90DF62CDEFA66A3CD893EE0B7775705B"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "ufn_StandardizePostalCode",
+    "kind": "SQL_SCALAR_FUNCTION",
+    "module_sha256": "C747847CC7B0452ED265E595ECBA0CB212417A55A9A9B67E35094CBED4672D69"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_AppendIncremental_OrderLine",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "F17B302C1C6543B3C336D9B0885F6DEFD9B107DF71AF5CCBD76476958D587375"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_AppendIncremental_Payment",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "E7352B0AF93A9289F5CE3C6DEA5690C80D8C553DB2CBC85CC499A114FD52791F"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_AppendIncremental_SaleLine",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "418FBB74B6795F9BAA6F4BE068E33A7C58C8BB4269AE194BA6A42A0DB9629C76"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_AppendIncremental_Shipment",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "0C1B4D1CE81965893F475FDD4D3339D7B7BEB1F20E9A5F9AED3B615C30ECCA97"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_AppendIncremental_StockMovement",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "23DF484DF6E4266E797BB0DE3D75586767C4F1683F20E2CF0F375101E6058FE8"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformCityForDimension",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "ADD830553478F7ED7B7DD0234F62FCC909F9C993B6CDDE40396A30FD88F112E2"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformCustomerCategoryForDimension",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "E2DD0F6D4B8911E66F6513AA6C2BA3130E2B8B4B6CD2C5F61ACE5D056EABDB13"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformCustomerSegmentForDimension",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "218D85CBB2C97612F360E031BC781F1FF6F3B2B97A0C81675FD7D556B11C5F25"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformCustomerTransactionForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "B0D1674C183631951DAFD528CC22F9C0E1B924C35F71CCF1399FDC67BEE35A66"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformDailyInventorySnapshotForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "C696E2AAAFAD5AD1B913AADB9487D8E1825142EB361ECFB96DC323AF21477550"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformDailySalesSnapshotForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "1CFF64D1D81B6ABBE58583EBE35E47DD90B970816BEFFFCB4E1E0C2DC3561391"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformGlPostingForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "9D9DBC73BCA8F8F03669E507D969F796973BAFC55F047C837932972CEA4F1DF2"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformLoyaltyPointsForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "3D2C1FC85C6E94FA1A8F0EA67424F60979DDD39EEE982C3B45F4DDBEF6951866"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformMovementForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "7752BC4767BDE18524E9EBDCD7B42EF5027AF732540E5B5C9196793062234F51"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformOrderFulfilmentForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "984500E592DF67534D429215080B703504B809512029D13CBEFC83F858DD5E90"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformProductCategoryForDimension",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "A99D1426C4C02B7D139AB670D4C74EDE81FC5B97853758C1C4CA735D62D79F75"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformPurchaseForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "55DD281AF3B2347F9EA62BA7B4507E9DC28E4BF639958CB33DADB3538DBEA735"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformPurchaseReceiptForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "9FEC1E9866133DC2F96B8811B546CA8F1C6E96346F0E53985B49A22905ECE191"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformStockHoldingForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "9FEEF32C7C176AEE7B5A8FAC903F746FD65858E9822E98C1E1C27D291AC201A5"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformSupplierPaymentForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "E03AB82BB80E3C6B6DEF05F61C4BC80BB4FBA2D15D7EE260025806B64EDC6D70"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformSupplierTransactionForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "D5C766D8E3D4F3F9A89EF23396E1E6F56FDD81D1B0A3AA36713132C81EE30836"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConformTransactionForFact",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "A85DA8E3C736E7DDD3E732A67AAF43FFCD03869A12E3DFF91C194193CF04F7BD"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_ConvertCurrencyAmounts",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "2F4026176B64146D7020F2B8B2502C8CC2371D8071ACA6E22A7A5DEDBF3398F4"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_DeduplicateCustomer",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "2E9CAD0F3F59791E245021B9E17DDA7E58D0DFC26DBB4E6766A10F414FFCBA96"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_DeduplicateOrderLine",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "72779F4C7E3CEA5C695902BC7DC5AE2653BF0FE2E8E243201789A822D586DD6F"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_DeduplicateSupplier",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "650E6EED4C3EA04E8754B2E22DE01E3941C4F9515A7107389D66BF79B28ADD68"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_NormalizeAddress",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "E16787431814A5B2C7A67EB5ACAB3EACE05D08E27A3B49084D6D926AE6BAE177"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_NormalizeCustomer",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "26526C8BD3379578B1036D65F7A3D7EBE89433082D7C672124C1995171D459FE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_NormalizeSupplier",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "4C72914F5A55EBC55D3ADCE17BD5DDEB6510EC4DA57AA04BFC79CD2488F6C056"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_TranslateSourceCodes",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "BFB2B3DAB878B77EA4ABCABB75C20AD39164ED0D72FD9E8F704BCDC24910E84B"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_TruncateAndReload_Customer",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "751E76A8FF25C33D7F9804A2DC8208585017C0F35E9ACB75F3BFC91EBD3440D6"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_TruncateAndReload_Geography",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "9343FAEF7325D710291C5A2259C8D21C744CC448106F526E71E2355958CE98B7"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_TruncateAndReload_Product",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "7B38E00CA5058E682D5DC74931816A3DA9576EAB0455A868F0602CCAC5756746"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_TruncateAndReload_Receipt",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "A2569809C6CE82F119DBF231881845EE1BF86A42F25A7DAC1D4EFE9908644C6F"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "usp_TruncateAndReload_Supplier",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "1C334E2638A508DE46FA25DA7E1CC02AFDF664C9D0083DF5688EB198FC7D7C38"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "VendorContract",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_CustomerReadyForDimension",
+    "kind": "VIEW",
+    "module_sha256": "C185C72361CB13A4E76E57427CDDEAA5BDB6FEDFCDA0D6D730BA177B448E4EC2"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_OrderLineReadyForFact",
+    "kind": "VIEW",
+    "module_sha256": "C005CF535D18834BC0852F208F1187A0FED423D7B0490E337EEB69ACA73B519F"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_PaymentReadyForFact",
+    "kind": "VIEW",
+    "module_sha256": "20614DB02F5AE6A0075A005760A3E0BB6645FCA1A92050263912F6F9956D303B"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_ProductReadyForDimension",
+    "kind": "VIEW",
+    "module_sha256": "6F9CE180678EA42958901CA52C70C95F893580D603D1F54665DB00F88BA6E893"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_PurchaseLineReadyForFact",
+    "kind": "VIEW",
+    "module_sha256": "D7A945BC88FEEEBC9D15E83F0CACC8C42F129B4788FFDF230374A70B269700C7"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_SaleLineReadyForFact",
+    "kind": "VIEW",
+    "module_sha256": "91F6C4EE18E2A5563B81DD92CB37B6451D9DE2E50A194E612DF0F3209950A2E7"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_ShipmentReadyForFact",
+    "kind": "VIEW",
+    "module_sha256": "0CF48D17179F23A617DDB6848E12BF43E161C2AEFDF9B690DAC6021FA0DA5242"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "vw_SupplierReadyForDimension",
+    "kind": "VIEW",
+    "module_sha256": "84E75CD853E66888CE4CEAEFC2D290D411519BEE6E7831D60ECE2F255526170B"
+  },
+  {
+    "schema_name": "stg",
+    "object_name": "WebSession",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "CurrencyConversionScratch",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "CustomerAddressStandardized",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "CustomerDedup",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "FactRekeyQueue",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "InventoryPositionDaily",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "LateArrivingDimensionQueue",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "OrderLineEnriched",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "PaymentMatched",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "ProductCrosswalk",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "PurchaseLineEnriched",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "SaleLineEnriched",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "SupplierDedup",
+    "kind": "USER_TABLE"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "usp_BuildInventoryPositionDaily",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "45AAF14B22C8193EC56BE26660D6F1CEC41E8850FCF3D5B169C31EEF47FB85D9"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "usp_BuildProductCrosswalk",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "164A05E1360D306D34FBD0F77967D5412C0711298540C72B3BABA7277B53C689"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "usp_MatchPaymentsToInvoices",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "811A44EBF594F7F591B30FA6AF8AB0693AA2D13BD6F56D9CBE34ACA2CAA59019"
+  },
+  {
+    "schema_name": "work",
+    "object_name": "usp_QueueLateArrivingDimensions",
+    "kind": "SQL_STORED_PROCEDURE",
+    "module_sha256": "0C37F903587D8281598BF0C775FC7843198016BAF76E166E3D5104679E311F95"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "workspace_host": "dbc-c22a0245-3975.cloud.databricks.com",
+  "principal": "c11e1fd8-d2cd-4875-9bfc-7214af64ca4f",
+  "warehouse_id": "6dc4b80538621b7b",
+  "warehouse_name": "Serverless Starter Warehouse",
+  "writable_sandbox_catalog": "devin_dev",
+  "target_reference_catalog": "mig_sqlserver_ssis",
+  "target_reference_schemas": [
+    "daily_sales_bronze",
+    "daily_sales_evidence",
+    "daily_sales_gold",
+    "daily_sales_silver",
+    "default",
+    "information_schema"
+  ],
+  "federation_to_local_nonprod": "unavailable (VM loopback 127.0.0.1:14331 unreachable from Databricks cloud)"
+}

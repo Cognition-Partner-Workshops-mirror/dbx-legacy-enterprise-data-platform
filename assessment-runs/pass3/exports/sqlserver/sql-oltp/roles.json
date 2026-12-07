@@ -1,0 +1,47 @@
+[
+  {
+    "is_fixed_role": false,
+    "role_name": "External Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Far West Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Great Lakes Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Mideast Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "New England Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Plains Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Rocky Mountain Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Southeast Sales",
+    "type_desc": "DATABASE_ROLE"
+  },
+  {
+    "is_fixed_role": false,
+    "role_name": "Southwest Sales",
+    "type_desc": "DATABASE_ROLE"
+  }
+]

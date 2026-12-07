@@ -1,0 +1,30 @@
+[
+  {
+    "fk_name": "FK_BatchStep_Batch",
+    "from_schema": "etl",
+    "from_table": "BatchStep",
+    "to_schema": "etl",
+    "to_table": "Batch"
+  },
+  {
+    "fk_name": "FK_PackageExecution_Batch",
+    "from_schema": "etl",
+    "from_table": "PackageExecution",
+    "to_schema": "etl",
+    "to_table": "Batch"
+  },
+  {
+    "fk_name": "FK_PackageExecution_BatchStep",
+    "from_schema": "etl",
+    "from_table": "PackageExecution",
+    "to_schema": "etl",
+    "to_table": "BatchStep"
+  },
+  {
+    "fk_name": "FK_RowCountAudit_PackageExecution",
+    "from_schema": "etl",
+    "from_table": "RowCountAudit",
+    "to_schema": "etl",
+    "to_table": "PackageExecution"
+  }
+]

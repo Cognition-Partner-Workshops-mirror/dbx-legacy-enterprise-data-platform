@@ -1,0 +1,911 @@
+[
+  {
+    "schema_name": "Application",
+    "object_name": "DetermineCustomerAccess",
+    "type_code": "IF",
+    "type_desc": "SQL_INLINE_TABLE_VALUED_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/function/DetermineCustomerAccess.sql",
+    "lines": 19,
+    "sha256": "cf64347c2c84b0b1ca389a623d97c90c2bcc80ce8ff70870a7922069bd7769c0"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "AddRoleMemberIfNonexistent",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/AddRoleMemberIfNonexistent.sql",
+    "lines": 35,
+    "sha256": "2fc71601af69974e2f145efe27c29616f18016a3350fbbc6ebf8516fbb48406f"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyAuditing",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_ApplyAuditing.sql",
+    "lines": 77,
+    "sha256": "6e3f6a322407746963fb4696f4e467e4679e59cf5ce4a734299de122dfca87a0"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyColumnstoreIndexing",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_ApplyColumnstoreIndexing.sql",
+    "lines": 94,
+    "sha256": "22de5dcd830129d1ec58576db183289d7592183a459fa804f1aa69b0b0557407"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyFullTextIndexing",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_ApplyFullTextIndexing.sql",
+    "lines": 190,
+    "sha256": "20dc5338eabc50746f7938a78ff9226bc958f92342ebf634356c87c1194010ea"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyPartitioning",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_ApplyPartitioning.sql",
+    "lines": 227,
+    "sha256": "aa340e37594b72c6e548d9224d3e2371b037ac2445660478961ac4823c3ccdf8"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ApplyRowLevelSecurity",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_ApplyRowLevelSecurity.sql",
+    "lines": 55,
+    "sha256": "22505f2e63200a705f52d0dd7a052fd445c0a98253920bd880e4195264793dd7"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_ConfigureForEnterpriseEdition",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_ConfigureForEnterpriseEdition.sql",
+    "lines": 14,
+    "sha256": "96ca41db5e848b3acf46ed46b6b54460d273415cedda8126c895be93575eda4d"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_EnableInMemory",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_EnableInMemory.sql",
+    "lines": 493,
+    "sha256": "323dd1d3af049b5cdf3719f42d057594fa63d07b21c06563f174497186fa9d11"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_RemoveAuditing",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_RemoveAuditing.sql",
+    "lines": 51,
+    "sha256": "881d1168647640e307bdd930e688fc517f0393ee34ba8465ad5fc8b45e2c1a1a"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "Configuration_RemoveRowLevelSecurity",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/Configuration_RemoveRowLevelSecurity.sql",
+    "lines": 25,
+    "sha256": "6ba4636eb17cbc506c93092a6077cd7d3b7db97af0455080b330ad770fc6b6fb"
+  },
+  {
+    "schema_name": "Application",
+    "object_name": "CreateRoleIfNonexistent",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Application/procedure/CreateRoleIfNonexistent.sql",
+    "lines": 25,
+    "sha256": "40bafa0bb67a62088fce6f3b98a4f5cda08c5c933d500b5f0c3f71f2d3c13000"
+  },
+  {
+    "schema_name": "DataLoadSimulation",
+    "object_name": "Configuration_ApplyDataLoadSimulationProcedures",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/DataLoadSimulation/procedure/Configuration_ApplyDataLoadSimulationProcedures.sql",
+    "lines": 2770,
+    "sha256": "03c7c931e6835084b7bb439d26959cc284a8febc2ab84cab1101bac8959708c0"
+  },
+  {
+    "schema_name": "DataLoadSimulation",
+    "object_name": "Configuration_RemoveDataLoadSimulationProcedures",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/DataLoadSimulation/procedure/Configuration_RemoveDataLoadSimulationProcedures.sql",
+    "lines": 29,
+    "sha256": "4688a777996e52808f0e1637a3a70af56bbd7a026c04e7cf499b66e6b6b43620"
+  },
+  {
+    "schema_name": "DataLoadSimulation",
+    "object_name": "DeactivateTemporalTablesBeforeDataLoad",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/DataLoadSimulation/procedure/DeactivateTemporalTablesBeforeDataLoad.sql",
+    "lines": 705,
+    "sha256": "0900b02d6f56e5c74aaa2f4cbb326f5bc27895fb5ad168f136015d750dde2d42"
+  },
+  {
+    "schema_name": "DataLoadSimulation",
+    "object_name": "PopulateDataToCurrentDate",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/DataLoadSimulation/procedure/PopulateDataToCurrentDate.sql",
+    "lines": 29,
+    "sha256": "1030f323b9d896397773e49e80fb6c4951e10d744e4b7868ed3cac71ed6720f4"
+  },
+  {
+    "schema_name": "DataLoadSimulation",
+    "object_name": "ReactivateTemporalTablesAfterDataLoad",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/DataLoadSimulation/procedure/ReactivateTemporalTablesAfterDataLoad.sql",
+    "lines": 80,
+    "sha256": "fdaa219cb11d2837e65ae1b820633364656982d69df7e932211b2a734afd9a98"
+  },
+  {
+    "schema_name": "Ecommerce",
+    "object_name": "tr_CartLines_MaintainCartTotals",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Ecommerce/trigger/tr_CartLines_MaintainCartTotals.sql",
+    "lines": 73,
+    "sha256": "70391a8d60034e69995274cbc2e718cd4955d2ced9c3d2c4000207f1508eb4fa"
+  },
+  {
+    "schema_name": "Ecommerce",
+    "object_name": "vw_WebConversionFunnel",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Ecommerce/view/vw_WebConversionFunnel.sql",
+    "lines": 46,
+    "sha256": "8ea2fb531bc3bcb8c30a2d9d3ae8f7f69a6f82d1c148cae53792f09f1ee8b657"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetCityUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetCityUpdates.sql",
+    "lines": 181,
+    "sha256": "df5673def2ef2b0f6150fb0f46079ec091caddb694272dc33d9338574c2cc650"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetCustomerUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetCustomerUpdates.sql",
+    "lines": 196,
+    "sha256": "e6bc96263d08ff0471b04602c3e87aa9a9b9200b3af91494e8ccdb7d9cb5726f"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetEmployeeUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetEmployeeUpdates.sql",
+    "lines": 86,
+    "sha256": "70c558d2d5a65312429fc23311944a9a49945c2b02fd0568aa6f75c168497698"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetMovementUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetMovementUpdates.sql",
+    "lines": 27,
+    "sha256": "bcde6c17b29cb10366eb8fadfaa7f3bec7ac7e8b94c122da44f2f54d435dc2a4"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetOrderUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetOrderUpdates.sql",
+    "lines": 42,
+    "sha256": "389521369df48f6f883855f297a1724b5e222d594fbab9be9d8708866b32aef4"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetPaymentMethodUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetPaymentMethodUpdates.sql",
+    "lines": 78,
+    "sha256": "b27e2577e9c545ce4ff5570ef9276f41071e5ae1fe2c209af05dee79e8a68185"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetPurchaseUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetPurchaseUpdates.sql",
+    "lines": 34,
+    "sha256": "17841ec7c57bec7064dee77f371f534e1b1d5967ed4d1cf8a18f031bff68c108"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetSaleUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetSaleUpdates.sql",
+    "lines": 47,
+    "sha256": "e000f8b9ca4b5c240221594de3093349c7194c74d28ab121b840ba0423b76792"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetStockHoldingUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetStockHoldingUpdates.sql",
+    "lines": 20,
+    "sha256": "7528d4cdb70460778028e86d0ae5d804f19ab2ad2a4f6e9d520d47aae7409c88"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetStockItemUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetStockItemUpdates.sql",
+    "lines": 112,
+    "sha256": "f9f4cb6ec4064b73836bf1be4f3cdd0a613777d73a6b4cb74995e85b4c272a64"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetSupplierUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetSupplierUpdates.sql",
+    "lines": 135,
+    "sha256": "e6aa53f7f6d6029c182bc98a6cdfab7705cc99c4a6f5453e01c0f0130e1eda84"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetTransactionTypeUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetTransactionTypeUpdates.sql",
+    "lines": 78,
+    "sha256": "7848a36081716a2450301191a170f36f29b5c20a077afc5208486a1573c04b3c"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "GetTransactionUpdates",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/GetTransactionUpdates.sql",
+    "lines": 58,
+    "sha256": "1d2f1c979c490850f4e03e2ab9ded0ffc79cf87d51b2b627ae4d8faea0375b47"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_EnqueueOutboundChanges",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/usp_EnqueueOutboundChanges.sql",
+    "lines": 124,
+    "sha256": "a3f8b7f1b6752894cac375d3fab3e785d79853d40c96346e942e8fc388fef765"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_GetChangeWatermark",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/usp_GetChangeWatermark.sql",
+    "lines": 68,
+    "sha256": "afd16cd67879adfdefde3c56030288de2da8a749602cb387ef6e85e03ad4d3bb"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_RegisterInboundFile",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/usp_RegisterInboundFile.sql",
+    "lines": 73,
+    "sha256": "839bb13cc83c2818d42033ce975215672cf719151883c680233cfaac20056bc4"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "usp_SetChangeWatermark",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/procedure/usp_SetChangeWatermark.sql",
+    "lines": 59,
+    "sha256": "c6965fa1a67db3d9de9ad85503989ecf1e8f2702f9f446fa27aca400c3b27adf"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "vw_ChangedKeysSinceWatermark",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/view/vw_ChangedKeysSinceWatermark.sql",
+    "lines": 79,
+    "sha256": "74c4a423bc70425a3ab404d6370247b8cec99b84a11946b864f31166df86295a"
+  },
+  {
+    "schema_name": "Integration",
+    "object_name": "vw_DeletedKeysForExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Integration/view/vw_DeletedKeysForExtract.sql",
+    "lines": 46,
+    "sha256": "1f4c281bf6682d0e75ca5b2fd0d09176f2c696e473476839bf3e687df351bcf4"
+  },
+  {
+    "schema_name": "Loyalty",
+    "object_name": "ufn_PointsForAmount",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Loyalty/function/ufn_PointsForAmount.sql",
+    "lines": 50,
+    "sha256": "4891a5a150714cc70e02a887b7d3ef07cc1b73a4fabe45acfc1d5e15637808a1"
+  },
+  {
+    "schema_name": "Loyalty",
+    "object_name": "usp_AccruePointsForInvoice",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Loyalty/procedure/usp_AccruePointsForInvoice.sql",
+    "lines": 130,
+    "sha256": "a59fdd1917034d8a5ae47e34a2a11b85723749ebd6562a041fdf7aa1dbf5a460"
+  },
+  {
+    "schema_name": "Loyalty",
+    "object_name": "usp_RecalculateMemberTier",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Loyalty/procedure/usp_RecalculateMemberTier.sql",
+    "lines": 127,
+    "sha256": "b82bdb1b5b490de3f1562790fc153f9bfb4a19e45a94ac5bde813e97a9342d7a"
+  },
+  {
+    "schema_name": "Loyalty",
+    "object_name": "usp_RedeemLoyaltyPoints",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Loyalty/procedure/usp_RedeemLoyaltyPoints.sql",
+    "lines": 159,
+    "sha256": "0b10efef886d2d2f6f415c28295c5c69153ac1cdb3afd87dccea2404aed0febe"
+  },
+  {
+    "schema_name": "Loyalty",
+    "object_name": "tr_LoyaltyPointsLedger_MaintainBalance",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Loyalty/trigger/tr_LoyaltyPointsLedger_MaintainBalance.sql",
+    "lines": 64,
+    "sha256": "04d9cef5c95ebee70f7132535bd9347fb9d873827f3f6c4b35ec83cf2681d3df"
+  },
+  {
+    "schema_name": "Loyalty",
+    "object_name": "vw_LoyaltyBalance",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Loyalty/view/vw_LoyaltyBalance.sql",
+    "lines": 64,
+    "sha256": "ae67cb347f3c61f71fd65ec7325b375ab98ba2ac14d7abd2f97cd3605244250a"
+  },
+  {
+    "schema_name": "Returns",
+    "object_name": "ufn_RestockingFee",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Returns/function/ufn_RestockingFee.sql",
+    "lines": 67,
+    "sha256": "52f21bf516e3be5e8b607844f6053c48601d5842ea90d56444872df66b50dc0a"
+  },
+  {
+    "schema_name": "Returns",
+    "object_name": "usp_AuthorizeReturn",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Returns/procedure/usp_AuthorizeReturn.sql",
+    "lines": 142,
+    "sha256": "8fd97653bbb843d24a22aea837bc6761e0a62de183f77d288c3db405faffb2a2"
+  },
+  {
+    "schema_name": "Returns",
+    "object_name": "usp_IssueCreditNote",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Returns/procedure/usp_IssueCreditNote.sql",
+    "lines": 187,
+    "sha256": "78ffc6b51a2788768616a6764791b05bdfae036fe7c95aaec56158104744e733"
+  },
+  {
+    "schema_name": "Returns",
+    "object_name": "usp_PostReturnInspection",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Returns/procedure/usp_PostReturnInspection.sql",
+    "lines": 133,
+    "sha256": "15e93dc71035c53d44fc1c6303e69f819a83e1e3af04f6a2b8c80d183f5a477e"
+  },
+  {
+    "schema_name": "Returns",
+    "object_name": "vw_CreditNoteExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Returns/view/vw_CreditNoteExtract.sql",
+    "lines": 62,
+    "sha256": "49d0654d84cbe4cd739e12a279df61228c5d1ab7b671ca0793d2cd051ad51f9e"
+  },
+  {
+    "schema_name": "Returns",
+    "object_name": "vw_ReturnExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Returns/view/vw_ReturnExtract.sql",
+    "lines": 71,
+    "sha256": "0eacd7ad0503ef80c21fa80cd7554113b0376fb6a5c59635cc8c5f442f6d6400"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "ufn_CommissionRate",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/function/ufn_CommissionRate.sql",
+    "lines": 36,
+    "sha256": "bc03b155828bd36d86756fa78698c50de91491e738d87bce5d0d19f11635eb1b"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "ufn_DiscountPercentForCustomer",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/function/ufn_DiscountPercentForCustomer.sql",
+    "lines": 74,
+    "sha256": "144e39cc2ecd450dd0d9f259de97b32450878a38b4014ea8edbd5aabe3cc5374"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "ufn_LineNetAmount",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/function/ufn_LineNetAmount.sql",
+    "lines": 49,
+    "sha256": "3002a3d48e57e879e9f49ba1cd102e47a3554ab222f39c51c9aa2b895e8f0da2"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "usp_ApplyPromotionToOrder",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/procedure/usp_ApplyPromotionToOrder.sql",
+    "lines": 235,
+    "sha256": "3f8d1583bcc919a50918279c8e5bd4efc672fff34f02e36e46c5c15310c14ed1"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "usp_AssignCustomerSegments",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/procedure/usp_AssignCustomerSegments.sql",
+    "lines": 143,
+    "sha256": "ab0a06cf888f890dac420958c919211a4b9864c286e2e829ad28cc7307a7fd67"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "usp_CalculateOrderDiscounts",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/procedure/usp_CalculateOrderDiscounts.sql",
+    "lines": 116,
+    "sha256": "59b003ece80a7d04f4f09470a02f5de96a8097b0e3f8fbc59e09518618ba4ed6"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "usp_ConvertQuoteToOrder",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/procedure/usp_ConvertQuoteToOrder.sql",
+    "lines": 169,
+    "sha256": "fe58d39d4846626439d95264c8c93d69a41333da3bb444c8f8ef09e4bef76c30"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "usp_RecalculateCommissionAccruals",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/procedure/usp_RecalculateCommissionAccruals.sql",
+    "lines": 134,
+    "sha256": "2dababe8862c2d38d74723c1d6bad282e8686c43f66b19bffc37f554f0d4a0a9"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "usp_RefreshSalesQuotaAttainment",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/procedure/usp_RefreshSalesQuotaAttainment.sql",
+    "lines": 75,
+    "sha256": "e50c8657635733349bc4f4eb415cbb0328cbbfeb206c4871086351bdb3a3884b"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "tr_CustomerPayments_MaintainCreditPosition",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/trigger/tr_CustomerPayments_MaintainCreditPosition.sql",
+    "lines": 91,
+    "sha256": "c078b07280c616470c3d8e72a98fb06a1650743675b26bee221189583cb33a05"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "tr_OrderLines_MaintainOrderTotals",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/trigger/tr_OrderLines_MaintainOrderTotals.sql",
+    "lines": 57,
+    "sha256": "78b8ea635b11656010375b9d3ea46ccbdac67d43b99e65ea8e0ff1193cf9003c"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "tr_Orders_Amendment",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/trigger/tr_Orders_Amendment.sql",
+    "lines": 131,
+    "sha256": "8e5056c8af4d0f1f675435239131e9851bfe1db42e95142e63970200608912b4"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "tr_Orders_DeletionLog",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/trigger/tr_Orders_DeletionLog.sql",
+    "lines": 57,
+    "sha256": "06b6e699b4ee38af7fabeb7799fa4822fe0b007ca8083081b5c1a1644c93f65b"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "vw_CustomerSegmentCurrent",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/view/vw_CustomerSegmentCurrent.sql",
+    "lines": 50,
+    "sha256": "1564873917e7e53d027528e341593df499a87d13120a61c42a5514cc0e9712e0"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "vw_InvoiceExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/view/vw_InvoiceExtract.sql",
+    "lines": 64,
+    "sha256": "c3486cec35ff8b7d10a05261c2025c7928f66ff718b5005048455803e6c3a960"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "vw_OrderLineExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/view/vw_OrderLineExtract.sql",
+    "lines": 85,
+    "sha256": "5b1c11576009a677b31fa47e0b2c21b6d458ab4261616a0576a186f6f07f2e60"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "vw_PromotionEffectiveness",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/view/vw_PromotionEffectiveness.sql",
+    "lines": 61,
+    "sha256": "ac6519768e61be7f9218b18c4ed1328b3e80faa9d5c7821bfe18c514b4e1d061"
+  },
+  {
+    "schema_name": "Sales",
+    "object_name": "vw_SalespersonPerformance",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Sales/view/vw_SalespersonPerformance.sql",
+    "lines": 73,
+    "sha256": "739bc48aacdd331975f0ea7daceb3ba347609153c95b51d3525ec00a32c876f9"
+  },
+  {
+    "schema_name": "Sequences",
+    "object_name": "ReseedAllSequences",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sequences/procedure/ReseedAllSequences.sql",
+    "lines": 35,
+    "sha256": "628b66a5a74c65b645ffb2b627e9a9d2b5495d599657e2f7d6bb31fda2fa4b37"
+  },
+  {
+    "schema_name": "Sequences",
+    "object_name": "ReseedSequenceBeyondTableValues",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Sequences/procedure/ReseedSequenceBeyondTableValues.sql",
+    "lines": 34,
+    "sha256": "dd7288b6d812657294e04f8ec1b4bdae3dfd362e006242f0bd62de90ccde9752"
+  },
+  {
+    "schema_name": "Shipping",
+    "object_name": "ufn_FreightCost",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Shipping/function/ufn_FreightCost.sql",
+    "lines": 79,
+    "sha256": "56c4dfd50eb53a5dea277f11962443ae62c993d962996e7a1e91878e91914259"
+  },
+  {
+    "schema_name": "Shipping",
+    "object_name": "usp_CreateShipmentFromOrder",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Shipping/procedure/usp_CreateShipmentFromOrder.sql",
+    "lines": 148,
+    "sha256": "49b330b822a4c84adeac3c6ae0650b5bd0a29213c9ad9013e7ac4716990b9957"
+  },
+  {
+    "schema_name": "Shipping",
+    "object_name": "usp_RateShipment",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Shipping/procedure/usp_RateShipment.sql",
+    "lines": 110,
+    "sha256": "12d88996d779f70db986e2cfa3cf612e0e462290f513c7ecbbac83ee24df1727"
+  },
+  {
+    "schema_name": "Shipping",
+    "object_name": "usp_RecordShipmentEvent",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Shipping/procedure/usp_RecordShipmentEvent.sql",
+    "lines": 132,
+    "sha256": "998936d10eb16fb0e6fbbddc00f8d33b87baabc8e13ab1ac7591ae18a35e14f7"
+  },
+  {
+    "schema_name": "Shipping",
+    "object_name": "vw_DeliveryPerformance",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Shipping/view/vw_DeliveryPerformance.sql",
+    "lines": 60,
+    "sha256": "76fb45529902bcc029065d3713365d0cc53115a3814c2d351d6c28863ce15a14"
+  },
+  {
+    "schema_name": "Shipping",
+    "object_name": "vw_ShipmentExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Shipping/view/vw_ShipmentExtract.sql",
+    "lines": 75,
+    "sha256": "bf8c2b38b95a8243e3f14f71cd9cf349c33ed50e87123b7bfbd9d73c699ab60a"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "ufn_AvailableToPromise",
+    "type_code": "IF",
+    "type_desc": "SQL_INLINE_TABLE_VALUED_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/function/ufn_AvailableToPromise.sql",
+    "lines": 67,
+    "sha256": "2e8260d0a27a59d6cb4856e7e782ec07119a4d9470e8ae30f549a9bf954bd213"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "usp_GenerateReplenishmentOrders",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/procedure/usp_GenerateReplenishmentOrders.sql",
+    "lines": 98,
+    "sha256": "0a6470169790478119cb7a43c2e5bb2a922154d6a9c7fe8e87a0404be02f82ce"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "usp_PostStockMovement",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/procedure/usp_PostStockMovement.sql",
+    "lines": 121,
+    "sha256": "6a53ae6b41e81aa41b7e497b26027c072b0142148d548abe9d8d37cc87d0f1d5"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "usp_ReconcileCycleCount",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/procedure/usp_ReconcileCycleCount.sql",
+    "lines": 199,
+    "sha256": "3a993664c79796ac00b9c5b651aaf22f6bbb3e86970864c2534a21405f91772e"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "usp_TransferStockBetweenSites",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/procedure/usp_TransferStockBetweenSites.sql",
+    "lines": 216,
+    "sha256": "59a236d33aada271ecab628b91004aedc21afee7a9079378d1f4ee5ea2c3aed5"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "tr_StockItems_DeletionLog",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/trigger/tr_StockItems_DeletionLog.sql",
+    "lines": 64,
+    "sha256": "e053753d496fe484e4e9d836fd03c651080e746dc9182b5fe010076e36bcdaf7"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "tr_StockMovementDetails_MaintainHoldings",
+    "type_code": "TR",
+    "type_desc": "SQL_TRIGGER",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/trigger/tr_StockMovementDetails_MaintainHoldings.sql",
+    "lines": 70,
+    "sha256": "c9526d836228ef006d6c44060088222ddbaa6f3b7a5f4a412c9c98020b884f60"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "vw_CycleCountVariance",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/view/vw_CycleCountVariance.sql",
+    "lines": 57,
+    "sha256": "98edef2eec306b95a7a8326dce1c347f993636627f725955bbe52942afd51f7e"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "vw_StockMovementExtract",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/view/vw_StockMovementExtract.sql",
+    "lines": 48,
+    "sha256": "fe5f86be19fd14fd4e158fc66484f252d67af4acaeda5be057c3d04aebbabb4f"
+  },
+  {
+    "schema_name": "Warehouse",
+    "object_name": "vw_StockOnHandBySite",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Warehouse/view/vw_StockOnHandBySite.sql",
+    "lines": 48,
+    "sha256": "7ac3f89f8e01e23ba858280179ac393dac2a4151aab0c1fce9ee0fe5072b91f2"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "CalculateCustomerPrice",
+    "type_code": "FN",
+    "type_desc": "SQL_SCALAR_FUNCTION",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/function/CalculateCustomerPrice.sql",
+    "lines": 86,
+    "sha256": "fbe754cf250f50d4ffb4a83bfb615761c72069a8bf3b470f38afa7dcffc0f753"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "ActivateWebsiteLogon",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/ActivateWebsiteLogon.sql",
+    "lines": 27,
+    "sha256": "47d774936b760819c6c2a878b735431105bbff02542d7bab668361f45d5eec28"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "ChangePassword",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/ChangePassword.sql",
+    "lines": 26,
+    "sha256": "077c50ae670843098401969f821877d7d3f14c30edd4a022e611d1d2b438fbd6"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "InsertCustomerOrders",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/InsertCustomerOrders.sql",
+    "lines": 65,
+    "sha256": "352a79b52977d2b6f1bf6fc3273f72a6e2a8a51cf5209bcce5fc751f8cad2dc5"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "InvoiceCustomerOrders",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/InvoiceCustomerOrders.sql",
+    "lines": 155,
+    "sha256": "668948eb06e9f730a5d89a480d2c25c69c1ee8c08dd8b8130edca532552dd712"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "RecordColdRoomTemperatures",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/RecordColdRoomTemperatures.sql",
+    "lines": 51,
+    "sha256": "f583562083d542c52104e82b560998ceb16d67ac0c1102ed1d0dc699615bea42"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "RecordVehicleTemperature",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/RecordVehicleTemperature.sql",
+    "lines": 59,
+    "sha256": "fe6c795931521745d2bb887070a657ee115e79e38cbba18919bcda1b19a359b4"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "SearchForCustomers",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/SearchForCustomers.sql",
+    "lines": 24,
+    "sha256": "abf6612f6b2cc919b2f29f40a6aa8d268ae7e2f03af1d2bbe76a20c74c1e786f"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "SearchForPeople",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/SearchForPeople.sql",
+    "lines": 28,
+    "sha256": "a270657d7d0e3c2c170bc98b6753ac3dabb9a5879a9fec4513fc761619478523"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "SearchForStockItems",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/SearchForStockItems.sql",
+    "lines": 15,
+    "sha256": "5883b3293a2a1d7d5f2947eb798fe965a6406af47c8d0599a6abe5b97a622037"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "SearchForStockItemsByTags",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/SearchForStockItemsByTags.sql",
+    "lines": 15,
+    "sha256": "ac776c4495b4a3697e9e97f96a6b8388729eac74a93760097469d8b944c33474"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "SearchForSuppliers",
+    "type_code": "P",
+    "type_desc": "SQL_STORED_PROCEDURE",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/procedure/SearchForSuppliers.sql",
+    "lines": 24,
+    "sha256": "9a2d2ad2e82146c2dbc0bad982ebf45180720166a84e9dbda7e590f99f4d0124"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "Customers",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/view/Customers.sql",
+    "lines": 30,
+    "sha256": "bd680e35bc0917a3b4b8a5ad06ac0e9d05efe315b7bfa12c5686a251865b091c"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "Suppliers",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/view/Suppliers.sql",
+    "lines": 26,
+    "sha256": "7cb5f188fe9d28adc23e9b78f805d1d7ed8a6ff486c9870872c19a74f6c6d6e4"
+  },
+  {
+    "schema_name": "Website",
+    "object_name": "VehicleTemperatures",
+    "type_code": "V",
+    "type_desc": "VIEW",
+    "path": "exports/sqlserver/sql-oltp/modules/Website/view/VehicleTemperatures.sql",
+    "lines": 13,
+    "sha256": "d5e976e8acaf6979d85afcfaef9e3a2f8386c3d4649f3f24d78df580b024ad28"
+  }
+]

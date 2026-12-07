@@ -1,0 +1,96 @@
+[
+  {
+    "engine": "databricks",
+    "label": "create_schema",
+    "statement_id": "01f1f20a-815f-1cb6-95ed-d6d1fad82626",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:50:39Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-001 fixture",
+    "statement_id": "01f1f20a-8396-18ee-a2f3-53307772a82c",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:50:48Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-001 convert view",
+    "statement_id": "01f1f20a-8953-179d-b49d-82076301dcf5",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:50:50Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-001 aggregates",
+    "statement_id": "01f1f20a-89ef-1db9-bc81-7325db1fadff",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:50:52Z"
+  },
+  {
+    "engine": "sqlserver-nonprod",
+    "label": "S-001 legacy model aggregates",
+    "exit_code": 0,
+    "at": "2026-12-07T06:50:52Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-002 convert aggregate",
+    "statement_id": "01f1f20a-8b40-1a44-9e40-10e213f14fe8",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:50:55Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-002 aggregates",
+    "statement_id": "01f1f20a-8d3d-1627-9e71-72720f1e7870",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:50:56Z"
+  },
+  {
+    "engine": "sqlserver-nonprod",
+    "label": "S-002 legacy model aggregates",
+    "exit_code": 0,
+    "at": "2026-12-07T06:50:56Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-003 convert scd",
+    "statement_id": "01f1f20a-8df7-194f-9de4-8a7539df38f4",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:51:00Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-003 aggregates",
+    "statement_id": "01f1f20a-9005-1929-a612-4738ccce9b84",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:51:01Z"
+  },
+  {
+    "engine": "sqlserver-nonprod",
+    "label": "S-003 legacy model aggregates",
+    "exit_code": 0,
+    "at": "2026-12-07T06:51:01Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-004 convert fact",
+    "statement_id": "01f1f20a-90c1-1666-935d-ccb3f3e40c5c",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:51:04Z"
+  },
+  {
+    "engine": "databricks",
+    "label": "S-004 aggregates",
+    "statement_id": "01f1f20a-9265-1d2c-b0b8-5659fd1d5f20",
+    "state": "SUCCEEDED",
+    "at": "2026-12-07T06:51:05Z"
+  },
+  {
+    "engine": "sqlserver-nonprod",
+    "label": "S-004 legacy model aggregates",
+    "exit_code": 0,
+    "at": "2026-12-07T06:51:05Z"
+  }
+]

@@ -1,0 +1,3495 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass3",
+  "generated_at": "2026-12-07T06:52:00Z",
+  "generator": "estate-assess@0.3.0",
+  "provisional": true,
+  "packages": [
+    {
+      "id": "WP-001",
+      "wave": 1,
+      "title": "UC Schemas & Governance Roles Foundation (1)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:schema:aggregate",
+        "sql-dw:schema:application",
+        "sql-dw:schema:dimension",
+        "sql-dw:schema:err",
+        "sql-dw:schema:etl",
+        "sql-dw:schema:fact",
+        "sql-dw:schema:integration",
+        "sql-dw:schema:powerbi",
+        "sql-dw:schema:raw",
+        "sql-dw:schema:ref",
+        "sql-dw:schema:report",
+        "sql-dw:schema:reports",
+        "sql-dw:schema:sequences",
+        "sql-dw:schema:stg",
+        "sql-dw:schema:website",
+        "sql-dw:schema:work",
+        "sql-oltp:role:external%20sales",
+        "sql-oltp:role:far%20west%20sales",
+        "sql-oltp:role:great%20lakes%20sales",
+        "sql-oltp:role:mideast%20sales"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-002",
+      "wave": 1,
+      "title": "UC Schemas & Governance Roles Foundation (2)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-oltp:role:new%20england%20sales",
+        "sql-oltp:role:plains%20sales",
+        "sql-oltp:role:rocky%20mountain%20sales",
+        "sql-oltp:role:southeast%20sales",
+        "sql-oltp:role:southwest%20sales",
+        "sql-oltp:schema:application",
+        "sql-oltp:schema:dataloadsimulation",
+        "sql-oltp:schema:ecommerce",
+        "sql-oltp:schema:integration",
+        "sql-oltp:schema:loyalty",
+        "sql-oltp:schema:powerbi",
+        "sql-oltp:schema:purchasing",
+        "sql-oltp:schema:reports",
+        "sql-oltp:schema:returns",
+        "sql-oltp:schema:sales",
+        "sql-oltp:schema:sequences",
+        "sql-oltp:schema:shipping",
+        "sql-oltp:schema:warehouse",
+        "sql-oltp:schema:website",
+        "sql-security:role:wwi_changetrackingreader"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-003",
+      "wave": 1,
+      "title": "UC Schemas & Governance Roles Foundation (3)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-security:role:wwi_controlreader",
+        "sql-security:role:wwi_datasteward",
+        "sql-security:role:wwi_etl_joboperator",
+        "sql-security:role:wwi_extractreader",
+        "sql-security:role:wwi_financereader",
+        "sql-security:role:wwi_regionalreader_apac",
+        "sql-security:role:wwi_regionalreader_eu",
+        "sql-security:role:wwi_regionalreader_na",
+        "sql-security:role:wwi_stagingloader",
+        "sql-security:role:wwi_stagingreader",
+        "sql-security:role:wwi_warehouseloader",
+        "sql-security:role:wwi_warehousereader",
+        "sql-staging:schema:err",
+        "sql-staging:schema:etl",
+        "sql-staging:schema:raw",
+        "sql-staging:schema:ref",
+        "sql-staging:schema:stg",
+        "sql-staging:schema:work"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.7,
+        "acu_p90": 6.3,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-004",
+      "wave": 1,
+      "title": "Sample S-001 (LOW): Report.vw_DailySalesTrend",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:view:report.vw_dailysalestrend"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.0,
+        "acu_p90": 2.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "Approved Gate 2 sample S-001 (synthetic fixture parity).",
+        "synthetic fixture parity only (real-data parity not_run); n=1 per tier"
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-005",
+      "wave": 1,
+      "title": "Sample S-002 (MEDIUM): Integration.usp_RefreshAggregateDailySales",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:procedure:integration.usp_refreshaggregatedailysales"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.5,
+        "acu_p90": 3.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "Approved Gate 2 sample S-002 (synthetic fixture parity).",
+        "synthetic fixture parity only (real-data parity not_run); n=1 per tier"
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-006",
+      "wave": 1,
+      "title": "Sample S-003 (HIGH): Integration.usp_MigrateStagedCustomerDataV2",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:procedure:integration.usp_migratestagedcustomerdatav2"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.0,
+        "acu_p90": 4.5,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "Approved Gate 2 sample S-003 (synthetic fixture parity).",
+        "synthetic fixture parity only (real-data parity not_run); n=1 per tier"
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-007",
+      "wave": 1,
+      "title": "Sample S-004 (VERY_HIGH): Integration.usp_LoadFactSale",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:procedure:integration.usp_loadfactsale"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.5,
+        "acu_p90": 5.5,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "Approved Gate 2 sample S-004 (synthetic fixture parity).",
+        "synthetic fixture parity only (real-data parity not_run); n=1 per tier"
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-008",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 platform_and_control (1)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:table:dimension.employee%20territory%20bridge",
+        "sql-dw:table:etl.archiveexpirylist",
+        "sql-dw:table:etl.batch",
+        "sql-dw:table:etl.batcharchive",
+        "sql-dw:table:etl.batchhold",
+        "sql-dw:table:etl.batchstep",
+        "sql-dw:table:etl.batchsteprerunrequest",
+        "sql-dw:table:etl.configuration",
+        "sql-dw:table:etl.controlpurgeaudit",
+        "sql-dw:table:etl.dataqualityresult",
+        "sql-dw:table:etl.dataqualityrule",
+        "sql-dw:table:etl.dataqualityruleexception",
+        "sql-dw:table:etl.errorlog",
+        "sql-dw:table:etl.factrekeyqueue",
+        "sql-dw:table:etl.filecontroltotal",
+        "sql-dw:table:etl.fileingestionlog",
+        "sql-dw:table:etl.fxrateavailability",
+        "sql-dw:table:etl.inboundfileregister",
+        "sql-dw:table:etl.loadvolumehistory",
+        "sql-dw:table:etl.maintenancelog"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-009",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 platform_and_control (2)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:table:etl.operatornotification",
+        "sql-dw:table:etl.packagedependency",
+        "sql-dw:table:etl.packageexecution",
+        "sql-dw:table:etl.preflightresult",
+        "sql-dw:table:etl.purgeaudit",
+        "sql-dw:table:etl.reconciliationexemption",
+        "sql-dw:table:etl.reconciliationresult",
+        "sql-dw:table:etl.regionperiodstatus",
+        "sql-dw:table:etl.rejectedrecord",
+        "sql-dw:table:etl.rejectedrecordstaging",
+        "sql-dw:table:etl.requiredconfigurationkey",
+        "sql-dw:table:etl.rowcountaudit",
+        "sql-dw:table:etl.rowcounttolerance",
+        "sql-dw:table:etl.sourcesystem",
+        "sql-dw:table:etl.stagingtableregister",
+        "sql-dw:table:etl.watermark",
+        "sql-dw:table:integration.city_staging",
+        "sql-dw:table:integration.dimensionkeyregistry",
+        "sql-dw:table:integration.dimensionloadaudit",
+        "sql-dw:table:integration.employee_staging"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-010",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 platform_and_control (3)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:table:integration.etl%20cutoff",
+        "sql-dw:table:integration.inferredmemberqueue",
+        "sql-dw:table:integration.lineage",
+        "sql-oltp:table:integration.changetrackingwatermark",
+        "sql-oltp:table:integration.deletedrowlog",
+        "sql-oltp:table:integration.inboundfileregister",
+        "sql-oltp:table:integration.outboundinterfacequeue",
+        "sql-staging:table:err.rejectedconstraintviolation",
+        "sql-staging:table:err.rejectedfilerow",
+        "sql-staging:table:err.rejectedlookupfailure",
+        "sql-staging:table:err.rejectedproduct",
+        "sql-staging:table:etl.archiveexpirylist",
+        "sql-staging:table:etl.batch",
+        "sql-staging:table:etl.batcharchive",
+        "sql-staging:table:etl.batchhold",
+        "sql-staging:table:etl.batchstep",
+        "sql-staging:table:etl.batchsteprerunrequest",
+        "sql-staging:table:etl.configuration",
+        "sql-staging:table:etl.controlpurgeaudit",
+        "sql-staging:table:etl.dataqualityresult"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-011",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 platform_and_control (4)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-staging:table:etl.dataqualityrule",
+        "sql-staging:table:etl.dataqualityruleexception",
+        "sql-staging:table:etl.errorlog",
+        "sql-staging:table:etl.factrekeyqueue",
+        "sql-staging:table:etl.filecontroltotal",
+        "sql-staging:table:etl.fileingestionlog",
+        "sql-staging:table:etl.fxrateavailability",
+        "sql-staging:table:etl.inboundfileregister",
+        "sql-staging:table:etl.loadvolumehistory",
+        "sql-staging:table:etl.maintenancelog",
+        "sql-staging:table:etl.operatornotification",
+        "sql-staging:table:etl.packagedependency",
+        "sql-staging:table:etl.packageexecution",
+        "sql-staging:table:etl.preflightresult",
+        "sql-staging:table:etl.purgeaudit",
+        "sql-staging:table:etl.reconciliationexemption",
+        "sql-staging:table:etl.reconciliationresult",
+        "sql-staging:table:etl.regionperiodstatus",
+        "sql-staging:table:etl.rejectedrecord",
+        "sql-staging:table:etl.rejectedrecordstaging"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-012",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 platform_and_control (5)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-staging:table:etl.requiredconfigurationkey",
+        "sql-staging:table:etl.rowcountaudit",
+        "sql-staging:table:etl.rowcounttolerance",
+        "sql-staging:table:etl.sourcesystem",
+        "sql-staging:table:etl.stagingtableregister",
+        "sql-staging:table:etl.watermark",
+        "sql-staging:table:raw.filefxoverride",
+        "sql-staging:table:raw.oraclefxrate",
+        "sql-staging:table:raw.oraclegeography",
+        "sql-staging:table:raw.oracleproductmaster",
+        "sql-staging:table:raw.oraclereceiptline",
+        "sql-staging:table:raw.oracletaxrate",
+        "sql-staging:table:raw.sqlreturnline",
+        "sql-staging:table:stg.city",
+        "sql-staging:table:stg.employee",
+        "sql-staging:table:stg.fxrate",
+        "sql-staging:table:stg.geography",
+        "sql-staging:table:stg.product",
+        "sql-staging:table:stg.productcategory",
+        "sql-staging:table:stg.receipt"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-013",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 platform_and_control (6)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-staging:table:stg.return",
+        "sql-staging:table:stg.taxrate",
+        "sql-staging:table:work.factrekeyqueue",
+        "sql-staging:table:work.latearrivingdimensionqueue",
+        "sql-staging:table:work.productcrosswalk"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.8,
+        "acu_p90": 1.8,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-014",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 shared_reference (1)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-dw:sequence:sequences.citykey",
+        "sql-dw:sequence:sequences.countrykey",
+        "sql-dw:sequence:sequences.employeekey",
+        "sql-dw:sequence:sequences.geographykey",
+        "sql-dw:table:dimension.city",
+        "sql-dw:table:dimension.country",
+        "sql-dw:table:dimension.date",
+        "sql-dw:table:dimension.employee",
+        "sql-dw:table:dimension.geography",
+        "sql-dw:table:dimension.time",
+        "sql-oltp:sequence:sequences.cityid",
+        "sql-oltp:sequence:sequences.countryid",
+        "sql-oltp:sequence:sequences.stateprovinceid",
+        "sql-oltp:table:application.cities",
+        "sql-oltp:table:application.cities_archive",
+        "sql-oltp:table:application.countries",
+        "sql-oltp:table:application.countries_archive",
+        "sql-oltp:table:application.employeeshifts",
+        "sql-oltp:table:application.extensionattributedefinitions",
+        "sql-oltp:table:application.extensionattributevalues"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-015",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 shared_reference (2)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-oltp:table:application.people",
+        "sql-oltp:table:application.people_archive",
+        "sql-oltp:table:application.stateprovinces",
+        "sql-oltp:table:application.stateprovinces_archive",
+        "sql-oltp:table:application.systemparameters",
+        "sql-staging:table:ref.codecrosswalk",
+        "sql-staging:table:ref.country",
+        "sql-staging:table:ref.fxratedaily",
+        "sql-staging:table:ref.postalformatrule",
+        "sql-staging:table:ref.reasoncode",
+        "sql-staging:table:ref.region",
+        "sql-staging:table:ref.sourcekeycrosswalk",
+        "sql-staging:table:ref.statuscode",
+        "sql-staging:table:ref.taxjurisdiction",
+        "sql-staging:table:ref.unitofmeasure",
+        "sql-staging:table:ref.uomconversion"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.4,
+        "acu_p90": 5.6,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-016",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (1)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:sequence:sequences.customercategorykey",
+        "sql-dw:sequence:sequences.customerdemographickey",
+        "sql-dw:sequence:sequences.customerkey",
+        "sql-dw:sequence:sequences.customersegmentkey",
+        "sql-dw:sequence:sequences.loyaltytierkey",
+        "sql-dw:sequence:sequences.orderstatusjunkkey",
+        "sql-dw:sequence:sequences.promotionkey",
+        "sql-dw:sequence:sequences.saleschannelkey",
+        "sql-dw:sequence:sequences.salespersonkey",
+        "sql-dw:sequence:sequences.salesterritorykey",
+        "sql-dw:table:aggregate.customer%20360",
+        "sql-dw:table:aggregate.customer%20rolling%2012%20month",
+        "sql-dw:table:aggregate.daily%20sales%20summary",
+        "sql-dw:table:aggregate.monthly%20margin%20analysis",
+        "sql-dw:table:aggregate.monthly%20sales%20summary",
+        "sql-dw:table:aggregate.promotion%20effectiveness",
+        "sql-dw:table:aggregate.regional%20sales%20performance",
+        "sql-dw:table:dimension.customer",
+        "sql-dw:table:dimension.customer%20buying%20group%20bridge",
+        "sql-dw:table:dimension.customer%20category"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-017",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (2)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:table:dimension.customer%20demographic",
+        "sql-dw:table:dimension.customer%20segment",
+        "sql-dw:table:dimension.loyalty%20tier",
+        "sql-dw:table:dimension.order%20status%20junk",
+        "sql-dw:table:dimension.promotion",
+        "sql-dw:table:dimension.sales%20channel",
+        "sql-dw:table:dimension.sales%20territory",
+        "sql-dw:table:dimension.salesperson",
+        "sql-dw:table:fact.credit%20note",
+        "sql-dw:table:fact.customer%20transaction",
+        "sql-dw:table:fact.daily%20sales%20snapshot",
+        "sql-dw:table:fact.loyalty%20points",
+        "sql-dw:table:fact.monthly%20customer%20balance",
+        "sql-dw:table:fact.monthly%20salesperson%20performance",
+        "sql-dw:table:fact.order",
+        "sql-dw:table:fact.order%20fulfilment",
+        "sql-dw:table:fact.promotion%20eligibility",
+        "sql-dw:table:fact.sale",
+        "sql-dw:table:fact.sales%20margin",
+        "sql-dw:table:fact.salesperson%20territory%20coverage"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-018",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (3)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:table:fact.web%20session",
+        "sql-dw:table:integration.customer_staging",
+        "sql-dw:table:integration.order_staging",
+        "sql-dw:table:integration.sale_staging",
+        "sql-oltp:sequence:sequences.creditnoteid",
+        "sql-oltp:sequence:sequences.customercategoryid",
+        "sql-oltp:sequence:sequences.customerid",
+        "sql-oltp:sequence:sequences.invoiceid",
+        "sql-oltp:sequence:sequences.invoicelineid",
+        "sql-oltp:sequence:sequences.loyaltymembernumber",
+        "sql-oltp:sequence:sequences.orderid",
+        "sql-oltp:sequence:sequences.orderlineid",
+        "sql-oltp:sequence:sequences.promotionid",
+        "sql-oltp:sequence:sequences.purchaseorderid",
+        "sql-oltp:sequence:sequences.purchaseorderlineid",
+        "sql-oltp:table:application.salesteammembers",
+        "sql-oltp:table:application.salesteams",
+        "sql-oltp:table:ecommerce.cartheaders",
+        "sql-oltp:table:ecommerce.cartlines",
+        "sql-oltp:table:ecommerce.productreviews"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-019",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (4)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-oltp:table:ecommerce.websessions",
+        "sql-oltp:table:ecommerce.wishlistlines",
+        "sql-oltp:table:ecommerce.wishlists",
+        "sql-oltp:table:loyalty.loyaltymembers",
+        "sql-oltp:table:loyalty.loyaltypointsledger",
+        "sql-oltp:table:loyalty.loyaltyprograms",
+        "sql-oltp:table:loyalty.loyaltyredemptions",
+        "sql-oltp:table:loyalty.loyaltytiers",
+        "sql-oltp:table:purchasing.purchaseorderlines",
+        "sql-oltp:table:purchasing.purchaseorders",
+        "sql-oltp:table:returns.creditnotelines",
+        "sql-oltp:table:returns.creditnotes",
+        "sql-oltp:table:sales.backorders",
+        "sql-oltp:table:sales.buyinggroups",
+        "sql-oltp:table:sales.buyinggroups_archive",
+        "sql-oltp:table:sales.commissionaccruals",
+        "sql-oltp:table:sales.commissionplans",
+        "sql-oltp:table:sales.customercategories",
+        "sql-oltp:table:sales.customercategories_archive",
+        "sql-oltp:table:sales.customercreditholds"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-020",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (5)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-oltp:table:sales.customerdisputes",
+        "sql-oltp:table:sales.customerpayments",
+        "sql-oltp:table:sales.customers",
+        "sql-oltp:table:sales.customers_archive",
+        "sql-oltp:table:sales.customersegmentassignments",
+        "sql-oltp:table:sales.customersegments",
+        "sql-oltp:table:sales.customerstatements",
+        "sql-oltp:table:sales.customertransactions",
+        "sql-oltp:table:sales.customerwriteoffs",
+        "sql-oltp:table:sales.invoicelines",
+        "sql-oltp:table:sales.invoices",
+        "sql-oltp:table:sales.orderallocations",
+        "sql-oltp:table:sales.orderamendments",
+        "sql-oltp:table:sales.orderdeletionlog",
+        "sql-oltp:table:sales.orderdiscounts",
+        "sql-oltp:table:sales.orderholds",
+        "sql-oltp:table:sales.orderlines",
+        "sql-oltp:table:sales.orders",
+        "sql-oltp:table:sales.paymentallocations",
+        "sql-oltp:table:sales.pricelistlines"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-021",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (6)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-oltp:table:sales.pricelists",
+        "sql-oltp:table:sales.promotionlines",
+        "sql-oltp:table:sales.promotionredemptions",
+        "sql-oltp:table:sales.promotions",
+        "sql-oltp:table:sales.quoteheaders",
+        "sql-oltp:table:sales.quotelines",
+        "sql-oltp:table:sales.saleschannels",
+        "sql-oltp:table:sales.salesquotas",
+        "sql-oltp:table:sales.salesterritories",
+        "sql-oltp:table:sales.specialdeals",
+        "sql-oltp:table:warehouse.replenishmentorders",
+        "sql-staging:table:err.rejectedcustomer",
+        "sql-staging:table:err.rejectedinvoiceline",
+        "sql-staging:table:err.rejectedorderline",
+        "sql-staging:table:raw.filepartnersales",
+        "sql-staging:table:raw.oracleapinvoicehdr",
+        "sql-staging:table:raw.oracleapinvoiceline",
+        "sql-staging:table:raw.oraclecustomeraddress",
+        "sql-staging:table:raw.oraclecustomermaster",
+        "sql-staging:table:raw.oraclepurchaseorderhdr"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-022",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (7)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-staging:table:raw.oraclepurchaseorderline",
+        "sql-staging:table:raw.sqlcreditnote",
+        "sql-staging:table:raw.sqlinvoice",
+        "sql-staging:table:raw.sqlinvoiceline",
+        "sql-staging:table:raw.sqlloyaltyledger",
+        "sql-staging:table:raw.sqlorder",
+        "sql-staging:table:raw.sqlorderline",
+        "sql-staging:table:raw.sqlwebsession",
+        "sql-staging:table:stg.apinvoice",
+        "sql-staging:table:stg.apinvoiceline",
+        "sql-staging:table:stg.creditnote",
+        "sql-staging:table:stg.customer",
+        "sql-staging:table:stg.customeraddress",
+        "sql-staging:table:stg.customercategory",
+        "sql-staging:table:stg.customersegment",
+        "sql-staging:table:stg.customersegmentassignment",
+        "sql-staging:table:stg.customertransaction",
+        "sql-staging:table:stg.dailysalessnapshot",
+        "sql-staging:table:stg.loyaltyledger",
+        "sql-staging:table:stg.loyaltypoints"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-023",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 sales_and_customer (8)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-staging:table:stg.order",
+        "sql-staging:table:stg.orderfulfilment",
+        "sql-staging:table:stg.orderline",
+        "sql-staging:table:stg.partnersale",
+        "sql-staging:table:stg.promotion",
+        "sql-staging:table:stg.purchaseorder",
+        "sql-staging:table:stg.purchaseorderline",
+        "sql-staging:table:stg.sale",
+        "sql-staging:table:stg.saleline",
+        "sql-staging:table:stg.salesperson",
+        "sql-staging:table:stg.salesterritory",
+        "sql-staging:table:stg.websession",
+        "sql-staging:table:work.customeraddressstandardized",
+        "sql-staging:table:work.customerdedup",
+        "sql-staging:table:work.orderlineenriched",
+        "sql-staging:table:work.salelineenriched"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.4,
+        "acu_p90": 5.6,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-024",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 inventory_and_logistics (1)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "sql-dw:sequence:sequences.carrierkey",
+        "sql-dw:sequence:sequences.stockitemkey",
+        "sql-dw:sequence:sequences.warehousesitekey",
+        "sql-dw:table:aggregate.daily%20inventory%20health",
+        "sql-dw:table:aggregate.delivery%20performance%20summary",
+        "sql-dw:table:dimension.carrier",
+        "sql-dw:table:dimension.stock%20item",
+        "sql-dw:table:dimension.warehouse%20site",
+        "sql-dw:table:fact.daily%20inventory%20snapshot",
+        "sql-dw:table:fact.movement",
+        "sql-dw:table:fact.shipment",
+        "sql-dw:table:fact.stock%20holding",
+        "sql-dw:table:integration.movement_staging",
+        "sql-dw:table:integration.stockholding_staging",
+        "sql-dw:table:integration.stockitem_staging",
+        "sql-oltp:sequence:sequences.deliverymethodid",
+        "sql-oltp:sequence:sequences.shipmentid",
+        "sql-oltp:sequence:sequences.shipmentlineid",
+        "sql-oltp:sequence:sequences.stockgroupid",
+        "sql-oltp:sequence:sequences.stockitemid"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-025",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 inventory_and_logistics (2)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "sql-oltp:sequence:sequences.stockitemstockgroupid",
+        "sql-oltp:sequence:sequences.stockmovementid",
+        "sql-oltp:table:application.deliverymethods",
+        "sql-oltp:table:application.deliverymethods_archive",
+        "sql-oltp:table:shipping.carriers",
+        "sql-oltp:table:shipping.customsdeclarations",
+        "sql-oltp:table:shipping.deliveryroutes",
+        "sql-oltp:table:shipping.deliverystops",
+        "sql-oltp:table:shipping.freightrates",
+        "sql-oltp:table:shipping.packagingtypes",
+        "sql-oltp:table:shipping.shipmentevents",
+        "sql-oltp:table:shipping.shipmentheaders",
+        "sql-oltp:table:shipping.shipmentlines",
+        "sql-oltp:table:warehouse.bincontents",
+        "sql-oltp:table:warehouse.bins",
+        "sql-oltp:table:warehouse.coldroomtemperatures",
+        "sql-oltp:table:warehouse.coldroomtemperatures_archive",
+        "sql-oltp:table:warehouse.colors",
+        "sql-oltp:table:warehouse.colors_archive",
+        "sql-oltp:table:warehouse.cyclecountlines"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-026",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 inventory_and_logistics (3)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "sql-oltp:table:warehouse.cyclecounts",
+        "sql-oltp:table:warehouse.packagetypes",
+        "sql-oltp:table:warehouse.packagetypes_archive",
+        "sql-oltp:table:warehouse.replenishmentrules",
+        "sql-oltp:table:warehouse.stockgroups",
+        "sql-oltp:table:warehouse.stockgroups_archive",
+        "sql-oltp:table:warehouse.stockitemdeletionlog",
+        "sql-oltp:table:warehouse.stockitemholdings",
+        "sql-oltp:table:warehouse.stockitems",
+        "sql-oltp:table:warehouse.stockitems_archive",
+        "sql-oltp:table:warehouse.stockitemstockgroups",
+        "sql-oltp:table:warehouse.stockitemtransactions",
+        "sql-oltp:table:warehouse.stockmovementdetails",
+        "sql-oltp:table:warehouse.stocktransferlines",
+        "sql-oltp:table:warehouse.stocktransfers",
+        "sql-oltp:table:warehouse.vehicletemperatures",
+        "sql-oltp:table:warehouse.warehousesites",
+        "sql-staging:table:err.rejectedshipment",
+        "sql-staging:table:raw.filecarrierscan",
+        "sql-staging:table:raw.sqlshipment"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-027",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 inventory_and_logistics (4)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "sql-staging:table:raw.sqlshipmentline",
+        "sql-staging:table:raw.sqlstockitem",
+        "sql-staging:table:raw.sqlstockmovement",
+        "sql-staging:table:stg.dailyinventorysnapshot",
+        "sql-staging:table:stg.movement",
+        "sql-staging:table:stg.shipment",
+        "sql-staging:table:stg.shipmentline",
+        "sql-staging:table:stg.stockholding",
+        "sql-staging:table:stg.stockitem",
+        "sql-staging:table:stg.stockmovement",
+        "sql-staging:table:work.inventorypositiondaily"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.6,
+        "acu_p90": 3.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-028",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 procurement (1)",
+      "domain": "procurement",
+      "assets": [
+        "sql-dw:sequence:sequences.suppliercategorykey",
+        "sql-dw:sequence:sequences.supplierkey",
+        "sql-dw:sequence:sequences.vendorcontractkey",
+        "sql-dw:table:aggregate.supplier%20performance",
+        "sql-dw:table:dimension.supplier",
+        "sql-dw:table:dimension.supplier%20category",
+        "sql-dw:table:dimension.vendor%20contract",
+        "sql-dw:table:etl.supplierscoringweight",
+        "sql-dw:table:fact.procure%20to%20pay",
+        "sql-dw:table:fact.purchase",
+        "sql-dw:table:fact.purchase%20receipt",
+        "sql-dw:table:fact.supplier%20payment",
+        "sql-dw:table:fact.supplier%20transaction",
+        "sql-dw:table:integration.purchase_staging",
+        "sql-dw:table:integration.supplier_staging",
+        "sql-oltp:sequence:sequences.suppliercategoryid",
+        "sql-oltp:sequence:sequences.supplierid",
+        "sql-oltp:table:purchasing.suppliercategories",
+        "sql-oltp:table:purchasing.suppliercategories_archive",
+        "sql-oltp:table:purchasing.suppliers"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-029",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 procurement (2)",
+      "domain": "procurement",
+      "assets": [
+        "sql-oltp:table:purchasing.suppliers_archive",
+        "sql-oltp:table:purchasing.suppliertransactions",
+        "sql-staging:table:err.rejectedsupplier",
+        "sql-staging:table:etl.supplierscoringweight",
+        "sql-staging:table:raw.filesuppliercatalog",
+        "sql-staging:table:raw.oraclesuppliermaster",
+        "sql-staging:table:raw.oraclevendorcontract",
+        "sql-staging:table:stg.purchase",
+        "sql-staging:table:stg.purchasereceipt",
+        "sql-staging:table:stg.supplier",
+        "sql-staging:table:stg.supplierpayment",
+        "sql-staging:table:stg.suppliertransaction",
+        "sql-staging:table:stg.vendorcontract",
+        "sql-staging:table:work.purchaselineenriched",
+        "sql-staging:table:work.supplierdedup"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.2,
+        "acu_p90": 5.2,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-030",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 finance (1)",
+      "domain": "finance",
+      "assets": [
+        "sql-dw:sequence:sequences.costcenterkey",
+        "sql-dw:sequence:sequences.currencykey",
+        "sql-dw:sequence:sequences.glaccountkey",
+        "sql-dw:sequence:sequences.paymentmethodkey",
+        "sql-dw:sequence:sequences.paymenttermskey",
+        "sql-dw:sequence:sequences.transactiontypekey",
+        "sql-dw:table:aggregate.finance%20close%20summary",
+        "sql-dw:table:dimension.currency",
+        "sql-dw:table:dimension.gl%20account",
+        "sql-dw:table:dimension.payment%20method",
+        "sql-dw:table:dimension.payment%20terms",
+        "sql-dw:table:dimension.transaction%20type",
+        "sql-dw:table:fact.gl%20posting",
+        "sql-dw:table:fact.payment",
+        "sql-dw:table:fact.transaction",
+        "sql-dw:table:integration.paymentmethod_staging",
+        "sql-dw:table:integration.transaction_staging",
+        "sql-dw:table:integration.transactiontype_staging",
+        "sql-oltp:sequence:sequences.paymentmethodid",
+        "sql-oltp:sequence:sequences.transactionid"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-031",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 finance (2)",
+      "domain": "finance",
+      "assets": [
+        "sql-oltp:sequence:sequences.transactiontypeid",
+        "sql-oltp:table:application.paymentmethods",
+        "sql-oltp:table:application.paymentmethods_archive",
+        "sql-oltp:table:application.transactiontypes",
+        "sql-oltp:table:application.transactiontypes_archive",
+        "sql-staging:table:err.rejectedpayment",
+        "sql-staging:table:raw.oracleappayment",
+        "sql-staging:table:raw.oraclecostcenter",
+        "sql-staging:table:raw.oraclecurrency",
+        "sql-staging:table:raw.oraclegljournalline",
+        "sql-staging:table:raw.oraclepaymentterms",
+        "sql-staging:table:ref.currency",
+        "sql-staging:table:stg.costcenter",
+        "sql-staging:table:stg.currency",
+        "sql-staging:table:stg.gljournalline",
+        "sql-staging:table:stg.glposting",
+        "sql-staging:table:stg.payment",
+        "sql-staging:table:stg.paymentterms",
+        "sql-staging:table:stg.transaction",
+        "sql-staging:table:work.currencyconversionscratch"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-032",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 finance (3)",
+      "domain": "finance",
+      "assets": [
+        "sql-staging:table:work.paymentmatched"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.5,
+        "acu_p90": 1.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-033",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 general (1)",
+      "domain": "general",
+      "assets": [
+        "sql-dw:sequence:sequences.buyinggroupkey",
+        "sql-dw:sequence:sequences.lineagekey",
+        "sql-dw:sequence:sequences.productcategorykey",
+        "sql-dw:sequence:sequences.producthierarchykey",
+        "sql-dw:sequence:sequences.regionkey",
+        "sql-dw:sequence:sequences.returnreasonkey",
+        "sql-dw:table:aggregate.product%20performance",
+        "sql-dw:table:dimension.buying%20group",
+        "sql-dw:table:dimension.cost%20center",
+        "sql-dw:table:dimension.fiscal%20calendar",
+        "sql-dw:table:dimension.product%20category",
+        "sql-dw:table:dimension.product%20hierarchy",
+        "sql-dw:table:dimension.region",
+        "sql-dw:table:dimension.return%20reason",
+        "sql-dw:table:dimension.tax%20jurisdiction",
+        "sql-dw:table:fact.daily%20backlog",
+        "sql-dw:table:fact.fact%20load%20hold",
+        "sql-dw:table:fact.monthly%20ap%20aging",
+        "sql-dw:table:fact.monthly%20ar%20aging",
+        "sql-dw:table:fact.return"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-034",
+      "wave": 2,
+      "title": "Delta Tables & Sequences \u2014 general (2)",
+      "domain": "general",
+      "assets": [
+        "sql-oltp:sequence:sequences.buyinggroupid",
+        "sql-oltp:sequence:sequences.colorid",
+        "sql-oltp:sequence:sequences.outboundmessageid",
+        "sql-oltp:sequence:sequences.packagetypeid",
+        "sql-oltp:sequence:sequences.personid",
+        "sql-oltp:sequence:sequences.quoteid",
+        "sql-oltp:sequence:sequences.returnauthorizationid",
+        "sql-oltp:sequence:sequences.specialdealid",
+        "sql-oltp:sequence:sequences.systemparameterid",
+        "sql-oltp:table:returns.returnauthorizations",
+        "sql-oltp:table:returns.returninspections",
+        "sql-oltp:table:returns.returnlines",
+        "sql-oltp:table:returns.returnreasons"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.9,
+        "acu_p90": 4.5,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-035",
+      "wave": 3,
+      "title": "SQL Views, Functions, Triggers & Synonyms (1)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-dw:function:etl.ufn_getconfigurationvalue",
+        "sql-dw:function:integration.generatedatedimensioncolumns",
+        "sql-dw:view:dimension.vw_deliverydate",
+        "sql-dw:view:dimension.vw_duedate",
+        "sql-dw:view:dimension.vw_invoicedate",
+        "sql-dw:view:dimension.vw_orderdate",
+        "sql-dw:view:dimension.vw_ordertime",
+        "sql-dw:view:dimension.vw_paymentdate",
+        "sql-dw:view:dimension.vw_receiveddate",
+        "sql-dw:view:dimension.vw_shipdate",
+        "sql-dw:view:dimension.vw_shiptime",
+        "sql-dw:view:etl.vw_batchstatus",
+        "sql-dw:view:etl.vw_packageexecutionhistory",
+        "sql-dw:view:etl.vw_recenterrors",
+        "sql-dw:view:etl.vw_rejectsummary",
+        "sql-dw:view:etl.vw_rowcountreconciliation",
+        "sql-dw:view:etl.vw_slowpackages",
+        "sql-dw:view:etl.vw_watermarkstatus",
+        "sql-dw:view:report.vw_apagingcurrent",
+        "sql-dw:view:report.vw_customer360"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-036",
+      "wave": 3,
+      "title": "SQL Views, Functions, Triggers & Synonyms (2)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-dw:view:report.vw_customerchurnrisk",
+        "sql-dw:view:report.vw_financeclosestatus",
+        "sql-dw:view:report.vw_inventoryhealthcurrent",
+        "sql-dw:view:report.vw_loyaltyprogramsummary",
+        "sql-dw:view:report.vw_marginbyproductcategory",
+        "sql-dw:view:report.vw_ordertocashcycle",
+        "sql-dw:view:report.vw_promotionroi",
+        "sql-dw:view:report.vw_returnsratebycategory",
+        "sql-dw:view:report.vw_salesbycustomermonth",
+        "sql-dw:view:report.vw_salesbyproductmonth",
+        "sql-dw:view:report.vw_salesbyterritorymonth",
+        "sql-dw:view:report.vw_supplierontimedelivery",
+        "sql-dw:view:report.vw_supplierspendytd",
+        "sql-oltp:function:application.determinecustomeraccess",
+        "sql-oltp:function:loyalty.ufn_pointsforamount",
+        "sql-oltp:function:returns.ufn_restockingfee",
+        "sql-oltp:function:sales.ufn_commissionrate",
+        "sql-oltp:function:sales.ufn_discountpercentforcustomer",
+        "sql-oltp:function:sales.ufn_linenetamount",
+        "sql-oltp:function:shipping.ufn_freightcost"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.7,
+        "acu_p90": 8.6,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-037",
+      "wave": 3,
+      "title": "SQL Views, Functions, Triggers & Synonyms (3)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-oltp:function:warehouse.ufn_availabletopromise",
+        "sql-oltp:function:website.calculatecustomerprice",
+        "sql-oltp:other:ecommerce.tr_cartlines_maintaincarttotals",
+        "sql-oltp:other:loyalty.tr_loyaltypointsledger_maintainbalance",
+        "sql-oltp:other:sales.tr_customerpayments_maintaincreditposition",
+        "sql-oltp:other:sales.tr_orderlines_maintainordertotals",
+        "sql-oltp:other:sales.tr_orders_amendment",
+        "sql-oltp:other:sales.tr_orders_deletionlog",
+        "sql-oltp:other:warehouse.tr_stockitems_deletionlog",
+        "sql-oltp:other:warehouse.tr_stockmovementdetails_maintainholdings",
+        "sql-oltp:view:ecommerce.vw_webconversionfunnel",
+        "sql-oltp:view:integration.vw_changedkeyssincewatermark",
+        "sql-oltp:view:integration.vw_deletedkeysforextract",
+        "sql-oltp:view:loyalty.vw_loyaltybalance",
+        "sql-oltp:view:returns.vw_creditnoteextract",
+        "sql-oltp:view:returns.vw_returnextract",
+        "sql-oltp:view:sales.vw_customersegmentcurrent",
+        "sql-oltp:view:sales.vw_invoiceextract",
+        "sql-oltp:view:sales.vw_orderlineextract",
+        "sql-oltp:view:sales.vw_promotioneffectiveness"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 4.8,
+        "acu_p90": 10.8,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-038",
+      "wave": 3,
+      "title": "SQL Views, Functions, Triggers & Synonyms (4)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-oltp:view:sales.vw_salespersonperformance",
+        "sql-oltp:view:shipping.vw_deliveryperformance",
+        "sql-oltp:view:shipping.vw_shipmentextract",
+        "sql-oltp:view:warehouse.vw_cyclecountvariance",
+        "sql-oltp:view:warehouse.vw_stockmovementextract",
+        "sql-oltp:view:warehouse.vw_stockonhandbysite",
+        "sql-oltp:view:website.customers",
+        "sql-oltp:view:website.suppliers",
+        "sql-oltp:view:website.vehicletemperatures",
+        "sql-staging:function:etl.ufn_getconfigurationvalue",
+        "sql-staging:function:stg.ufn_cleanstring",
+        "sql-staging:function:stg.ufn_safedate",
+        "sql-staging:function:stg.ufn_safedecimal",
+        "sql-staging:function:stg.ufn_sourcesystemkey",
+        "sql-staging:function:stg.ufn_standardizephone",
+        "sql-staging:function:stg.ufn_standardizepostalcode",
+        "sql-staging:other:stg.fn_cleanstring",
+        "sql-staging:other:stg.fn_safedate",
+        "sql-staging:other:stg.fn_safedecimal",
+        "sql-staging:other:stg.fn_sourcesystemkey"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 5.2,
+        "acu_p90": 11.7,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-039",
+      "wave": 3,
+      "title": "SQL Views, Functions, Triggers & Synonyms (5)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-staging:other:stg.fn_standardizephone",
+        "sql-staging:other:stg.fn_standardizepostalcode",
+        "sql-staging:view:err.vw_rejectsummarybybatch",
+        "sql-staging:view:err.vw_rejecttrend",
+        "sql-staging:view:etl.vw_batchstatus",
+        "sql-staging:view:etl.vw_packageexecutionhistory",
+        "sql-staging:view:etl.vw_recenterrors",
+        "sql-staging:view:etl.vw_rejectsummary",
+        "sql-staging:view:etl.vw_rowcountreconciliation",
+        "sql-staging:view:etl.vw_slowpackages",
+        "sql-staging:view:etl.vw_watermarkstatus",
+        "sql-staging:view:ref.vw_unmappedsourcecode",
+        "sql-staging:view:stg.vw_customerreadyfordimension",
+        "sql-staging:view:stg.vw_orderlinereadyforfact",
+        "sql-staging:view:stg.vw_paymentreadyforfact",
+        "sql-staging:view:stg.vw_productreadyfordimension",
+        "sql-staging:view:stg.vw_purchaselinereadyforfact",
+        "sql-staging:view:stg.vw_salelinereadyforfact",
+        "sql-staging:view:stg.vw_shipmentreadyforfact",
+        "sql-staging:view:stg.vw_supplierreadyfordimension"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-040",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 platform_and_control (1)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:procedure:application.configuration_reseedetl",
+        "sql-dw:procedure:etl.usp_assertrowcountreconciliation",
+        "sql-dw:procedure:etl.usp_assertrowcounttolerance",
+        "sql-dw:procedure:etl.usp_endbatch",
+        "sql-dw:procedure:etl.usp_endbatchstep",
+        "sql-dw:procedure:etl.usp_evaluatedataqualityrules",
+        "sql-dw:procedure:etl.usp_getconfiguration",
+        "sql-dw:procedure:etl.usp_getwatermark",
+        "sql-dw:procedure:etl.usp_logerror",
+        "sql-dw:procedure:etl.usp_logpackageend",
+        "sql-dw:procedure:etl.usp_logpackagestart",
+        "sql-dw:procedure:etl.usp_logreject",
+        "sql-dw:procedure:etl.usp_logrejectedrecord",
+        "sql-dw:procedure:etl.usp_logrejectedrecordset",
+        "sql-dw:procedure:etl.usp_logrowcount",
+        "sql-dw:procedure:etl.usp_purgecontrolhistory",
+        "sql-dw:procedure:etl.usp_setwatermark",
+        "sql-dw:procedure:etl.usp_startbatch",
+        "sql-dw:procedure:etl.usp_startbatchstep",
+        "sql-dw:procedure:integration.getlastetlcutofftime"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 10.2,
+        "acu_p90": 22.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-041",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 platform_and_control (2)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:procedure:integration.getlineagekey",
+        "sql-dw:procedure:integration.migratestagedcitydata",
+        "sql-dw:procedure:integration.migratestagedemployeedata",
+        "sql-dw:procedure:integration.populatedatedimensionforyear",
+        "sql-dw:procedure:integration.usp_allocatedimensionkeyrange",
+        "sql-dw:procedure:integration.usp_applyfactcorrections",
+        "sql-dw:procedure:integration.usp_enrichinferredmembers",
+        "sql-dw:procedure:integration.usp_ensureunknownmembers",
+        "sql-dw:procedure:integration.usp_insertinferredmember",
+        "sql-dw:procedure:integration.usp_loadbridgeemployeeterritory",
+        "sql-dw:procedure:integration.usp_loadfactreturn",
+        "sql-dw:procedure:integration.usp_loadproducthierarchy",
+        "sql-dw:procedure:integration.usp_migratestagedbuyinggroupdata",
+        "sql-dw:procedure:integration.usp_migratestagedcitydata",
+        "sql-dw:procedure:integration.usp_migratestagedemployeedata",
+        "sql-dw:procedure:integration.usp_migratestagedgeographydata",
+        "sql-dw:procedure:integration.usp_migratestagedproductdata",
+        "sql-dw:procedure:integration.usp_migratestagedreturnreasondata",
+        "sql-dw:procedure:integration.usp_populatedatedimension",
+        "sql-dw:procedure:integration.usp_populatedatedimensionrange"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 13.1,
+        "acu_p90": 29.4,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-042",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 platform_and_control (3)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-dw:procedure:integration.usp_populatetimedimension",
+        "sql-dw:procedure:integration.usp_rebuildcolumnstoreindexes",
+        "sql-dw:procedure:integration.usp_refreshaggregateproductperformance",
+        "sql-dw:procedure:integration.usp_rekeylatearrivingdimensions",
+        "sql-oltp:procedure:application.configuration_applyauditing",
+        "sql-oltp:procedure:application.configuration_removeauditing",
+        "sql-oltp:procedure:integration.getcityupdates",
+        "sql-oltp:procedure:integration.getemployeeupdates",
+        "sql-oltp:procedure:integration.usp_enqueueoutboundchanges",
+        "sql-oltp:procedure:integration.usp_getchangewatermark",
+        "sql-oltp:procedure:integration.usp_registerinboundfile",
+        "sql-oltp:procedure:integration.usp_setchangewatermark",
+        "sql-staging:procedure:err.usp_logrejectedrows",
+        "sql-staging:procedure:err.usp_purgerejectedrows",
+        "sql-staging:procedure:etl.usp_assertrowcountreconciliation",
+        "sql-staging:procedure:etl.usp_assertrowcounttolerance",
+        "sql-staging:procedure:etl.usp_endbatch",
+        "sql-staging:procedure:etl.usp_endbatchstep",
+        "sql-staging:procedure:etl.usp_evaluatedataqualityrules",
+        "sql-staging:procedure:etl.usp_getconfiguration"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 14.7,
+        "acu_p90": 33.2,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-043",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 platform_and_control (4)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-staging:procedure:etl.usp_getwatermark",
+        "sql-staging:procedure:etl.usp_logerror",
+        "sql-staging:procedure:etl.usp_logpackageend",
+        "sql-staging:procedure:etl.usp_logpackagestart",
+        "sql-staging:procedure:etl.usp_logreject",
+        "sql-staging:procedure:etl.usp_logrejectedrecord",
+        "sql-staging:procedure:etl.usp_logrejectedrecordset",
+        "sql-staging:procedure:etl.usp_logrowcount",
+        "sql-staging:procedure:etl.usp_purgecontrolhistory",
+        "sql-staging:procedure:etl.usp_setwatermark",
+        "sql-staging:procedure:etl.usp_startbatch",
+        "sql-staging:procedure:etl.usp_startbatchstep",
+        "sql-staging:procedure:stg.usp_conformcityfordimension",
+        "sql-staging:procedure:stg.usp_conformproductcategoryfordimension",
+        "sql-staging:procedure:stg.usp_normalizeaddress",
+        "sql-staging:procedure:stg.usp_translatesourcecodes",
+        "sql-staging:procedure:stg.usp_truncateandreload_geography",
+        "sql-staging:procedure:stg.usp_truncateandreload_product",
+        "sql-staging:procedure:stg.usp_truncateandreload_receipt",
+        "sql-staging:procedure:work.usp_buildproductcrosswalk"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 11.8,
+        "acu_p90": 26.5,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-044",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 platform_and_control (5)",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-staging:procedure:work.usp_queuelatearrivingdimensions"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.8,
+        "acu_p90": 1.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-045",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 shared_reference (1)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-dw:procedure:application.configuration_applypartitionedcolumnstoreindexing",
+        "sql-dw:procedure:application.configuration_applypolybase",
+        "sql-dw:procedure:application.configuration_configureforenterpriseedition",
+        "sql-dw:procedure:application.configuration_enableinmemory",
+        "sql-oltp:procedure:application.addrolememberifnonexistent",
+        "sql-oltp:procedure:application.configuration_applycolumnstoreindexing",
+        "sql-oltp:procedure:application.configuration_applyfulltextindexing",
+        "sql-oltp:procedure:application.configuration_applypartitioning",
+        "sql-oltp:procedure:application.configuration_applyrowlevelsecurity",
+        "sql-oltp:procedure:application.configuration_configureforenterpriseedition",
+        "sql-oltp:procedure:application.configuration_enableinmemory",
+        "sql-oltp:procedure:application.configuration_removerowlevelsecurity",
+        "sql-oltp:procedure:application.createroleifnonexistent",
+        "sql-oltp:procedure:dataloadsimulation.populatedatatocurrentdate",
+        "sql-staging:procedure:ref.usp_loadcodecrosswalk",
+        "sql-staging:procedure:ref.usp_loadcountry",
+        "sql-staging:procedure:ref.usp_loadfxratedaily",
+        "sql-staging:procedure:ref.usp_loadpostalformatrule",
+        "sql-staging:procedure:ref.usp_loadreasoncode",
+        "sql-staging:procedure:ref.usp_loadregion"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 8.4,
+        "acu_p90": 19.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-046",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 shared_reference (2)",
+      "domain": "shared_reference",
+      "assets": [
+        "sql-staging:procedure:ref.usp_loadsourcekeycrosswalk",
+        "sql-staging:procedure:ref.usp_loadstatuscode",
+        "sql-staging:procedure:ref.usp_loadtaxjurisdiction",
+        "sql-staging:procedure:ref.usp_loadunitofmeasure",
+        "sql-staging:procedure:ref.usp_loaduomconversion",
+        "sql-staging:procedure:ref.usp_reportunmappedcodes"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 5.3,
+        "acu_p90": 11.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-047",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 sales_and_customer (1)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:procedure:application.configuration_populatelargesaletable",
+        "sql-dw:procedure:integration.migratestagedcustomerdata",
+        "sql-dw:procedure:integration.migratestagedorderdata",
+        "sql-dw:procedure:integration.migratestagedsaledata",
+        "sql-dw:procedure:integration.usp_deduplicatefactsale",
+        "sql-dw:procedure:integration.usp_loadbridgecustomerbuyinggroup",
+        "sql-dw:procedure:integration.usp_loadcustomerdemographicminidimension",
+        "sql-dw:procedure:integration.usp_loadfactcreditnote",
+        "sql-dw:procedure:integration.usp_loadfactdailysalessnapshot",
+        "sql-dw:procedure:integration.usp_loadfactloyaltypoints",
+        "sql-dw:procedure:integration.usp_loadfactorder",
+        "sql-dw:procedure:integration.usp_loadfactorderfulfilment",
+        "sql-dw:procedure:integration.usp_loadfactwebsession",
+        "sql-dw:procedure:integration.usp_loadjunkdimensionorderstatus",
+        "sql-dw:procedure:integration.usp_migratestagedcustomercategorydata",
+        "sql-dw:procedure:integration.usp_migratestagedcustomersegmentdata",
+        "sql-dw:procedure:integration.usp_migratestagedloyaltytierdata",
+        "sql-dw:procedure:integration.usp_migratestagedpromotiondata",
+        "sql-dw:procedure:integration.usp_migratestagedsaleschanneldata",
+        "sql-dw:procedure:integration.usp_migratestagedsalespersondata"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 11.6,
+        "acu_p90": 26.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-048",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 sales_and_customer (2)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-dw:procedure:integration.usp_migratestagedsalesterritorydata",
+        "sql-dw:procedure:integration.usp_refreshaggregatecustomer360",
+        "sql-dw:procedure:integration.usp_refreshaggregatemarginanalysis",
+        "sql-dw:procedure:integration.usp_refreshaggregatemonthlysales",
+        "sql-dw:procedure:integration.usp_refreshaggregatepromotioneffectiveness",
+        "sql-dw:procedure:integration.usp_refreshaggregateregionalsales",
+        "sql-oltp:procedure:integration.getcustomerupdates",
+        "sql-oltp:procedure:integration.getorderupdates",
+        "sql-oltp:procedure:integration.getsaleupdates",
+        "sql-oltp:procedure:loyalty.usp_accruepointsforinvoice",
+        "sql-oltp:procedure:loyalty.usp_recalculatemembertier",
+        "sql-oltp:procedure:loyalty.usp_redeemloyaltypoints",
+        "sql-oltp:procedure:returns.usp_issuecreditnote",
+        "sql-oltp:procedure:sales.usp_applypromotiontoorder",
+        "sql-oltp:procedure:sales.usp_assigncustomersegments",
+        "sql-oltp:procedure:sales.usp_calculateorderdiscounts",
+        "sql-oltp:procedure:sales.usp_convertquotetoorder",
+        "sql-oltp:procedure:sales.usp_recalculatecommissionaccruals",
+        "sql-oltp:procedure:sales.usp_refreshsalesquotaattainment",
+        "sql-oltp:procedure:shipping.usp_createshipmentfromorder"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 9.2,
+        "acu_p90": 20.7,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-049",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 sales_and_customer (3)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-oltp:procedure:warehouse.usp_generatereplenishmentorders",
+        "sql-oltp:procedure:website.activatewebsitelogon",
+        "sql-oltp:procedure:website.changepassword",
+        "sql-oltp:procedure:website.insertcustomerorders",
+        "sql-oltp:procedure:website.invoicecustomerorders",
+        "sql-oltp:procedure:website.recordcoldroomtemperatures",
+        "sql-oltp:procedure:website.recordvehicletemperature",
+        "sql-oltp:procedure:website.searchforcustomers",
+        "sql-oltp:procedure:website.searchforpeople",
+        "sql-oltp:procedure:website.searchforstockitems",
+        "sql-oltp:procedure:website.searchforsuppliers",
+        "sql-staging:procedure:stg.usp_appendincremental_orderline",
+        "sql-staging:procedure:stg.usp_appendincremental_saleline",
+        "sql-staging:procedure:stg.usp_conformcustomercategoryfordimension",
+        "sql-staging:procedure:stg.usp_conformcustomersegmentfordimension",
+        "sql-staging:procedure:stg.usp_conformcustomertransactionforfact",
+        "sql-staging:procedure:stg.usp_conformdailysalessnapshotforfact",
+        "sql-staging:procedure:stg.usp_conformloyaltypointsforfact",
+        "sql-staging:procedure:stg.usp_conformorderfulfilmentforfact",
+        "sql-staging:procedure:stg.usp_deduplicatecustomer"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 10.7,
+        "acu_p90": 23.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-050",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 sales_and_customer (4)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "sql-staging:procedure:stg.usp_deduplicateorderline",
+        "sql-staging:procedure:stg.usp_normalizecustomer",
+        "sql-staging:procedure:stg.usp_truncateandreload_customer",
+        "sql-staging:procedure:work.usp_matchpaymentstoinvoices"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 4.9,
+        "acu_p90": 11.1,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-051",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 inventory_and_logistics (1)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "sql-dw:procedure:integration.migratestagedmovementdata",
+        "sql-dw:procedure:integration.migratestagedstockholdingdata",
+        "sql-dw:procedure:integration.migratestagedstockitemdata",
+        "sql-dw:procedure:integration.usp_loadfactdailyinventorysnapshot",
+        "sql-dw:procedure:integration.usp_loadfactmovement",
+        "sql-dw:procedure:integration.usp_loadfactshipment",
+        "sql-dw:procedure:integration.usp_loadfactstockholding",
+        "sql-dw:procedure:integration.usp_migratestagedcarrierdata",
+        "sql-dw:procedure:integration.usp_migratestagedstockitemdata",
+        "sql-dw:procedure:integration.usp_migratestagedwarehousesitedata",
+        "sql-dw:procedure:integration.usp_refreshaggregatedeliveryperformance",
+        "sql-dw:procedure:integration.usp_refreshaggregateinventoryhealth",
+        "sql-oltp:procedure:integration.getmovementupdates",
+        "sql-oltp:procedure:integration.getstockholdingupdates",
+        "sql-oltp:procedure:integration.getstockitemupdates",
+        "sql-oltp:procedure:shipping.usp_rateshipment",
+        "sql-oltp:procedure:shipping.usp_recordshipmentevent",
+        "sql-oltp:procedure:warehouse.usp_poststockmovement",
+        "sql-oltp:procedure:warehouse.usp_reconcilecyclecount",
+        "sql-oltp:procedure:warehouse.usp_transferstockbetweensites"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 11.7,
+        "acu_p90": 26.3,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-052",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 inventory_and_logistics (2)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "sql-staging:procedure:stg.usp_appendincremental_shipment",
+        "sql-staging:procedure:stg.usp_appendincremental_stockmovement",
+        "sql-staging:procedure:stg.usp_conformdailyinventorysnapshotforfact",
+        "sql-staging:procedure:stg.usp_conformmovementforfact",
+        "sql-staging:procedure:stg.usp_conformstockholdingforfact",
+        "sql-staging:procedure:work.usp_buildinventorypositiondaily"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.9,
+        "acu_p90": 8.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-053",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 procurement",
+      "domain": "procurement",
+      "assets": [
+        "sql-dw:procedure:integration.migratestagedpurchasedata",
+        "sql-dw:procedure:integration.migratestagedsupplierdata",
+        "sql-dw:procedure:integration.usp_loadfactpurchase",
+        "sql-dw:procedure:integration.usp_loadfactpurchasereceipt",
+        "sql-dw:procedure:integration.usp_loadfactsupplierpayment",
+        "sql-dw:procedure:integration.usp_loadsuppliercategorydimension",
+        "sql-dw:procedure:integration.usp_migratestagedsupplierdatav2",
+        "sql-dw:procedure:integration.usp_migratestagedvendorcontractdata",
+        "sql-dw:procedure:integration.usp_refreshaggregatesupplierperformance",
+        "sql-oltp:procedure:integration.getpurchaseupdates",
+        "sql-oltp:procedure:integration.getsupplierupdates",
+        "sql-staging:procedure:stg.usp_conformpurchaseforfact",
+        "sql-staging:procedure:stg.usp_conformpurchasereceiptforfact",
+        "sql-staging:procedure:stg.usp_conformsupplierpaymentforfact",
+        "sql-staging:procedure:stg.usp_conformsuppliertransactionforfact",
+        "sql-staging:procedure:stg.usp_deduplicatesupplier",
+        "sql-staging:procedure:stg.usp_normalizesupplier",
+        "sql-staging:procedure:stg.usp_truncateandreload_supplier"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 11.9,
+        "acu_p90": 26.7,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-054",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 finance (1)",
+      "domain": "finance",
+      "assets": [
+        "sql-dw:procedure:integration.migratestagedpaymentmethoddata",
+        "sql-dw:procedure:integration.migratestagedtransactiondata",
+        "sql-dw:procedure:integration.migratestagedtransactiontypedata",
+        "sql-dw:procedure:integration.usp_loadfactglposting",
+        "sql-dw:procedure:integration.usp_loadfactpayment",
+        "sql-dw:procedure:integration.usp_loadglaccounthierarchy",
+        "sql-dw:procedure:integration.usp_migratestagedcostcenterdata",
+        "sql-dw:procedure:integration.usp_migratestagedcurrencydata",
+        "sql-dw:procedure:integration.usp_migratestagedpaymentmethoddata",
+        "sql-dw:procedure:integration.usp_migratestagedpaymenttermsdata",
+        "sql-dw:procedure:integration.usp_migratestagedtransactiontypedata",
+        "sql-dw:procedure:integration.usp_publishreportinglayer",
+        "sql-dw:procedure:integration.usp_refreshaggregatefinanceclose",
+        "sql-oltp:procedure:integration.getpaymentmethodupdates",
+        "sql-oltp:procedure:integration.gettransactiontypeupdates",
+        "sql-oltp:procedure:integration.gettransactionupdates",
+        "sql-staging:procedure:ref.usp_loadcurrency",
+        "sql-staging:procedure:stg.usp_appendincremental_payment",
+        "sql-staging:procedure:stg.usp_conformglpostingforfact",
+        "sql-staging:procedure:stg.usp_conformtransactionforfact"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 16.0,
+        "acu_p90": 36.0,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-055",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 finance (2)",
+      "domain": "finance",
+      "assets": [
+        "sql-staging:procedure:stg.usp_convertcurrencyamounts"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.8,
+        "acu_p90": 1.9,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-056",
+      "wave": 4,
+      "title": "SQL Stored Procedures \u2014 general",
+      "domain": "general",
+      "assets": [
+        "sql-dw:procedure:sequences.reseedallsequences",
+        "sql-dw:procedure:sequences.reseedsequencebeyondtablevalues",
+        "sql-oltp:procedure:dataloadsimulation.configuration_applydataloadsimulationprocedures",
+        "sql-oltp:procedure:dataloadsimulation.configuration_removedataloadsimulationprocedures",
+        "sql-oltp:procedure:dataloadsimulation.deactivatetemporaltablesbeforedataload",
+        "sql-oltp:procedure:dataloadsimulation.reactivatetemporaltablesafterdataload",
+        "sql-oltp:procedure:returns.usp_authorizereturn",
+        "sql-oltp:procedure:returns.usp_postreturninspection",
+        "sql-oltp:procedure:sequences.reseedallsequences",
+        "sql-oltp:procedure:sequences.reseedsequencebeyondtablevalues"
+      ],
+      "depends_on": [
+        "WP-008"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.9,
+        "acu_p90": 6.7,
+        "basis": "calibrated_samples"
+      },
+      "risks": [
+        "calibrated from n=1 SQL synthetic-fixture sample per tier (wide P50/P90)"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-057",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 platform_and_control (1)",
+      "domain": "platform_and_control",
+      "assets": [
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20city%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20employee%20data%20to%20staging",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_reject_reprocess.dft%20reprocess%20rejects",
+        "ssis-legacy:etl_step:wwi_errorhandling.err_reconcile_rowcounts.evaluate%20reconciliation",
+        "ssis-legacy:etl_step:wwi_errorhandling.err_route_rejectedrows.route%20rejects%20to%20share",
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_fxoverride.ingest%20fx%20overrides",
+        "ssis-legacy:etl_step:wwi_maintenance.mnt_check_diskspace.evaluate%20preflight",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_employee.dft%20conform%20employee",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_geography.dft%20conform%20geography",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_product.dft%20conform%20product",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_taxandterms.dft%20conform%20tax%20rate",
+        "ssis-legacy:etl_step:wwi_staging.stg_work_productcrosswalk.dft%20rebuild%20product%20crosswalk",
+        "ssis-legacy:package:daily%20etl.dailyetlmain",
+        "ssis-legacy:package:wwi_dataquality.dq_reject_reprocess",
+        "ssis-legacy:package:wwi_errorhandling.err_handle_packagefailure",
+        "ssis-legacy:package:wwi_errorhandling.err_notify_operations",
+        "ssis-legacy:package:wwi_errorhandling.err_quarantine_badfiles",
+        "ssis-legacy:package:wwi_errorhandling.err_reconcile_rowcounts",
+        "ssis-legacy:package:wwi_errorhandling.err_retry_failedsteps",
+        "ssis-legacy:package:wwi_errorhandling.err_route_rejectedrows"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.2,
+        "acu_p90": 7.5,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-058",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 platform_and_control (2)",
+      "domain": "platform_and_control",
+      "assets": [
+        "ssis-legacy:package:wwi_ingest_files.ing_file_fxoverride",
+        "ssis-legacy:package:wwi_maintenance.mnt_archive_processedfiles",
+        "ssis-legacy:package:wwi_maintenance.mnt_check_diskspace",
+        "ssis-legacy:package:wwi_maintenance.mnt_purge_controlhistory",
+        "ssis-legacy:package:wwi_maintenance.mnt_purge_staginghistory",
+        "ssis-legacy:package:wwi_maintenance.mnt_rebuild_indexes",
+        "ssis-legacy:package:wwi_maintenance.mnt_update_statistics",
+        "ssis-legacy:package:wwi_maintenance.mnt_validate_configuration",
+        "ssis-legacy:package:wwi_orchestration.master_daily_etl",
+        "ssis-legacy:package:wwi_orchestration.master_weekly_maintenance",
+        "ssis-legacy:package:wwi_staging.stg_load_employee",
+        "ssis-legacy:package:wwi_staging.stg_load_geography",
+        "ssis-legacy:package:wwi_staging.stg_load_product",
+        "ssis-legacy:package:wwi_staging.stg_load_taxandterms",
+        "ssis-legacy:package:wwi_staging.stg_work_productcrosswalk"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.7,
+        "acu_p90": 6.3,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-059",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 shared_reference (1)",
+      "domain": "shared_reference",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_productperformance.rebuild%20product%20performance",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_city.load%20city%20versions",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_employee.load%20employee%20versions",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_geography.load%20geography",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_people.load%20people",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_codetranslation.dft%20publish%20code%20crosswalk%20configuration",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_codetranslation.dft%20scan%20for%20unmapped%20codes",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_datedimension.dft%20generate%20calendar",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_geography.dft%20publish%20geography%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_returnreason.dft%20publish%20return%20reason%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_unknownmembers.dft%20publish%20unknown%20members",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_productperformance",
+        "ssis-legacy:package:wwi_dataquality.dq_referential_screen",
+        "ssis-legacy:package:wwi_dimensions.dim_load_city",
+        "ssis-legacy:package:wwi_dimensions.dim_load_employee",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_geography",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_people",
+        "ssis-legacy:package:wwi_orchestration.master_weekly_reference_load",
+        "ssis-legacy:package:wwi_referencedata.ref_load_codetranslation",
+        "ssis-legacy:package:wwi_referencedata.ref_load_datedimension"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.2,
+        "acu_p90": 7.5,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-060",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 shared_reference (2)",
+      "domain": "shared_reference",
+      "assets": [
+        "ssis-legacy:package:wwi_referencedata.ref_load_geography",
+        "ssis-legacy:package:wwi_referencedata.ref_load_returnreason",
+        "ssis-legacy:package:wwi_referencedata.ref_load_unknownmembers"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.5,
+        "acu_p90": 1.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-061",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (1)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20customer%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20order%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20sale%20data%20to%20staging",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_customer360.rebuild%20customer%20360",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_customerrolling12month.rebuild%20rolling%2012%20month",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_dailysalessummary.rebuild%20daily%20sales%20summary",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_monthlymarginanalysis.rebuild%20margin%20analysis",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_monthlysalessummary.rebuild%20monthly%20sales%20summary",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_promotioneffectiveness.rebuild%20promotion%20effectiveness",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_regionalsalesperformance.rebuild%20regional%20sales%20performance",
+        "ssis-legacy:etl_step:wwi_customer360.c360_build_churnflags.score%20churn%20risk",
+        "ssis-legacy:etl_step:wwi_customer360.c360_build_customerprofile.build%20customer%20profile",
+        "ssis-legacy:etl_step:wwi_customer360.c360_build_loyaltyoverlay.publish%20loyalty%20overlay",
+        "ssis-legacy:etl_step:wwi_customer360.c360_build_rollingmetrics.derive%20rolling%20metrics",
+        "ssis-legacy:etl_step:wwi_customer360.c360_publish_segments.publish%20segments",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_customer_screen.dft%20screen%20customer",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_invoiceline_screen.dft%20screen%20invoice%20line",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_orderline_screen.dft%20screen%20order%20line",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_referential_screen.dft%20order%20line%20referential",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_referential_screen.dft%20sale%20line%20referential"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-062",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (2)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_dimensions.dim_apac_load_customer.load%20customer%20apac%20versions",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_eu_load_customer.load%20customer%20eu%20versions",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_customercategory.load%20customer%20category",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_customersegment.load%20customer%20segment%20versions",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_promotion.load%20promotion%20versions",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_salesperson.load%20salesperson%20versions",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_salesterritory.load%20sales%20territory",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_na_load_customer.load%20customer%20na%20versions",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_apinvoicehdr.extract%20ap%20invoice%20headers",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_apinvoiceline.extract%20ap%20invoice%20lines",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_customeraddress.extract%20customer%20addresses",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_customermaster.detect%20deleted%20customers",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_customermaster.extract%20customer%20master",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_purchaseorderhdr.extract%20purchase%20orders",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_purchaseorderline.extract%20purchase%20order%20lines",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_creditnotes.extract%20credit%20note%20lines",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_customersegments.load%20customer%20segments",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_customertransactions.extract%20customer%20transactions",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_invoicelines.extract%20invoice%20lines",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_invoices.extract%20invoices"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-063",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (3)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_loyaltyledger.extract%20loyalty%20ledger",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_orderlines.extract%20order%20lines",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_orders.detect%20deleted%20orders",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_orders.extract%20orders",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_promotions.load%20promotions",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_salesterritories.load%20sales%20territories",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_websessions.extract%20web%20sessions",
+        "ssis-legacy:etl_step:wwi_facts.fact_apac_load_sale.load%20fact%20sale%20apac",
+        "ssis-legacy:etl_step:wwi_facts.fact_dedup_sale.detect%20duplicate%20sale%20rows",
+        "ssis-legacy:etl_step:wwi_facts.fact_eu_load_sale.load%20fact%20sale%20eu",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_creditnote.load%20fact%20credit%20note",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_customertransaction.load%20fact%20customer%20transaction",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_dailysalessnapshot.build%20daily%20sales%20snapshot",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_loyaltypoints.load%20fact%20loyalty%20points",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_order.load%20fact%20order",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_orderfulfilment.load%20fact%20order%20fulfilment",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_websession.load%20fact%20web%20session",
+        "ssis-legacy:etl_step:wwi_facts.fact_na_load_sale.load%20fact%20sale%20na",
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_partnersales_apac.ingest%20apac%20partner%20sales",
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_partnersales_eu.ingest%20eu%20partner%20sales"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-064",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (4)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_partnersales_na.ingest%20na%20partner%20sales",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_loyaltytier.dft%20publish%20loyalty%20tier%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_saleschannel.dft%20publish%20sales%20channel%20dimension",
+        "ssis-legacy:etl_step:wwi_sales.sls_apac_load_commission.calculate%20apac%20commission",
+        "ssis-legacy:etl_step:wwi_sales.sls_eu_load_commission.calculate%20eu%20commission",
+        "ssis-legacy:etl_step:wwi_sales.sls_export_partnerfeed.write%20partner%20feed",
+        "ssis-legacy:etl_step:wwi_sales.sls_load_promotionredemption.attribute%20redemptions",
+        "ssis-legacy:etl_step:wwi_sales.sls_load_quotaattainment.publish%20quota%20attainment",
+        "ssis-legacy:etl_step:wwi_sales.sls_na_load_commission.calculate%20na%20commission",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_apinvoice.dft%20ap%20invoice%20header",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_apinvoice.dft%20ap%20invoice%20line",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_customer.dft%20conform%20customer",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_customeraddress.dft%20standardize%20apac%20address",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_customeraddress.dft%20standardize%20eu%20address",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_customeraddress.dft%20standardize%20na%20address",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_employee.dft%20conform%20salesperson",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_loyaltyledger.dft%20conform%20loyalty%20ledger",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_order.dft%20order%20header",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_order.dft%20order%20line",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_partnersale.dft%20conform%20partner%20sales"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-065",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (5)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_staging.stg_load_promotionandterritory.dft%20conform%20promotion",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_promotionandterritory.dft%20conform%20sales%20territory",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_purchaseorder.dft%20purchase%20order%20header",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_purchaseorder.dft%20purchase%20order%20line",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_returnandcredit.dft%20credit%20note",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_returnandcredit.dft%20return%20line",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_sale.dft%20sale%20header",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_sale.dft%20sale%20line",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_websession.dft%20conform%20web%20session",
+        "ssis-legacy:etl_step:wwi_staging.stg_work_customerdedup.dft%20deduplicate%20customer",
+        "ssis-legacy:etl_step:wwi_staging.stg_work_customerdedup.dft%20standardize%20customer%20address",
+        "ssis-legacy:etl_step:wwi_staging.stg_work_paymentmatch.dft%20match%20payments%20to%20invoices",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_customer360",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_customerrolling12month",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_dailysalessummary",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_monthlymarginanalysis",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_monthlysalessummary",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_promotioneffectiveness",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_regionalsalesperformance",
+        "ssis-legacy:package:wwi_customer360.c360_build_churnflags"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-066",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (6)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:package:wwi_customer360.c360_build_customerprofile",
+        "ssis-legacy:package:wwi_customer360.c360_build_loyaltyoverlay",
+        "ssis-legacy:package:wwi_customer360.c360_build_rollingmetrics",
+        "ssis-legacy:package:wwi_customer360.c360_publish_segments",
+        "ssis-legacy:package:wwi_dataquality.dq_customer_screen",
+        "ssis-legacy:package:wwi_dataquality.dq_invoiceline_screen",
+        "ssis-legacy:package:wwi_dataquality.dq_orderline_screen",
+        "ssis-legacy:package:wwi_dimensions.dim_apac_load_customer",
+        "ssis-legacy:package:wwi_dimensions.dim_eu_load_customer",
+        "ssis-legacy:package:wwi_dimensions.dim_load_customercategory",
+        "ssis-legacy:package:wwi_dimensions.dim_load_customersegment",
+        "ssis-legacy:package:wwi_dimensions.dim_load_promotion",
+        "ssis-legacy:package:wwi_dimensions.dim_load_salesperson",
+        "ssis-legacy:package:wwi_dimensions.dim_load_salesterritory",
+        "ssis-legacy:package:wwi_dimensions.dim_na_load_customer",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_apinvoicehdr",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_apinvoiceline",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_customeraddress",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_customermaster",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_purchaseorderhdr"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 4.2,
+        "acu_p90": 9.8,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-067",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (7)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_purchaseorderline",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_creditnotes",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_customersegments",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_customertransactions",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_invoicelines",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_invoices",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_loyaltyledger",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_orderlines",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_orders",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_promotions",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_salesterritories",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_websessions",
+        "ssis-legacy:package:wwi_facts.fact_apac_load_sale",
+        "ssis-legacy:package:wwi_facts.fact_dedup_sale",
+        "ssis-legacy:package:wwi_facts.fact_eu_load_sale",
+        "ssis-legacy:package:wwi_facts.fact_load_creditnote",
+        "ssis-legacy:package:wwi_facts.fact_load_customertransaction",
+        "ssis-legacy:package:wwi_facts.fact_load_dailysalessnapshot",
+        "ssis-legacy:package:wwi_facts.fact_load_loyaltypoints",
+        "ssis-legacy:package:wwi_facts.fact_load_order"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.2,
+        "acu_p90": 7.5,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-068",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (8)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:package:wwi_facts.fact_load_orderfulfilment",
+        "ssis-legacy:package:wwi_facts.fact_load_websession",
+        "ssis-legacy:package:wwi_facts.fact_na_load_sale",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_partnersales_apac",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_partnersales_eu",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_partnersales_na",
+        "ssis-legacy:package:wwi_orchestration.master_customer_sync",
+        "ssis-legacy:package:wwi_referencedata.ref_load_loyaltytier",
+        "ssis-legacy:package:wwi_referencedata.ref_load_saleschannel",
+        "ssis-legacy:package:wwi_sales.sls_apac_load_commission",
+        "ssis-legacy:package:wwi_sales.sls_eu_load_commission",
+        "ssis-legacy:package:wwi_sales.sls_export_partnerfeed",
+        "ssis-legacy:package:wwi_sales.sls_load_promotionredemption",
+        "ssis-legacy:package:wwi_sales.sls_load_quotaattainment",
+        "ssis-legacy:package:wwi_sales.sls_na_load_commission",
+        "ssis-legacy:package:wwi_staging.stg_load_apinvoice",
+        "ssis-legacy:package:wwi_staging.stg_load_customer",
+        "ssis-legacy:package:wwi_staging.stg_load_customeraddress",
+        "ssis-legacy:package:wwi_staging.stg_load_loyaltyledger",
+        "ssis-legacy:package:wwi_staging.stg_load_order"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.7,
+        "acu_p90": 8.6,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-069",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 sales_and_customer (9)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssis-legacy:package:wwi_staging.stg_load_partnersale",
+        "ssis-legacy:package:wwi_staging.stg_load_promotionandterritory",
+        "ssis-legacy:package:wwi_staging.stg_load_purchaseorder",
+        "ssis-legacy:package:wwi_staging.stg_load_returnandcredit",
+        "ssis-legacy:package:wwi_staging.stg_load_sale",
+        "ssis-legacy:package:wwi_staging.stg_load_websession",
+        "ssis-legacy:package:wwi_staging.stg_work_customerdedup"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.1,
+        "acu_p90": 2.5,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-070",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 inventory_and_logistics (1)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20all%20stock%20holding%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20movement%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20stock%20item%20data%20to%20staging",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_dailyinventoryhealth.rebuild%20inventory%20health",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_deliveryperformancesummary.rebuild%20delivery%20performance",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_stockitem.load%20stock%20item%20hybrid%20scd",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_shipmentlines.extract%20shipment%20lines",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_shipments.extract%20shipments",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_stockitems.detect%20deleted%20stock%20items",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_stockitems.extract%20stock%20items",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_stockmovements.extract%20stock%20movements",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_stocktransfers.extract%20stock%20transfers",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_dailyinventorysnapshot.build%20daily%20inventory%20snapshot",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_movement.load%20fact%20movement",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_shipment.load%20fact%20shipment",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_stockholding.load%20fact%20stock%20holding",
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_carrierscan.ingest%20carrier%20scans",
+        "ssis-legacy:etl_step:wwi_inventory.inv_load_dailysnapshot.load%20inventory%20snapshot",
+        "ssis-legacy:etl_step:wwi_inventory.inv_load_replenishment.calculate%20replenishment",
+        "ssis-legacy:etl_step:wwi_inventory.inv_load_stocktransfer.load%20transfer%20movements"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-071",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 inventory_and_logistics (2)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_carrier.dft%20publish%20carrier%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_warehousesite.dft%20publish%20warehouse%20site%20dimension",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_shipment.dft%20shipment%20header",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_shipment.dft%20shipment%20line",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_stockitem.dft%20conform%20stock%20item",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_stockmovement.dft%20conform%20stock%20movement",
+        "ssis-legacy:etl_step:wwi_staging.stg_work_inventoryposition.dft%20rebuild%20inventory%20position",
+        "ssis-legacy:etl_step:wwi_staging.stg_work_productcrosswalk.dft%20stock%20item%20crosswalk%20feed",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_dailyinventoryhealth",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_deliveryperformancesummary",
+        "ssis-legacy:package:wwi_dimensions.dim_load_stockitem",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_shipmentlines",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_shipments",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_stockitems",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_stockmovements",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_stocktransfers",
+        "ssis-legacy:package:wwi_facts.fact_load_dailyinventorysnapshot",
+        "ssis-legacy:package:wwi_facts.fact_load_movement",
+        "ssis-legacy:package:wwi_facts.fact_load_shipment",
+        "ssis-legacy:package:wwi_facts.fact_load_stockholding"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-072",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 inventory_and_logistics (3)",
+      "domain": "inventory_and_logistics",
+      "assets": [
+        "ssis-legacy:package:wwi_ingest_files.ing_file_carrierscan",
+        "ssis-legacy:package:wwi_inventory.inv_load_cyclecountvariance",
+        "ssis-legacy:package:wwi_inventory.inv_load_dailysnapshot",
+        "ssis-legacy:package:wwi_inventory.inv_load_replenishment",
+        "ssis-legacy:package:wwi_inventory.inv_load_stocktransfer",
+        "ssis-legacy:package:wwi_inventory.inv_reconcile_onhand",
+        "ssis-legacy:package:wwi_orchestration.master_intraday_inventory",
+        "ssis-legacy:package:wwi_referencedata.ref_load_carrier",
+        "ssis-legacy:package:wwi_referencedata.ref_load_warehousesite",
+        "ssis-legacy:package:wwi_staging.stg_load_shipment",
+        "ssis-legacy:package:wwi_staging.stg_load_stockitem",
+        "ssis-legacy:package:wwi_staging.stg_load_stockmovement",
+        "ssis-legacy:package:wwi_staging.stg_work_inventoryposition"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.2,
+        "acu_p90": 5.1,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-073",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 procurement (1)",
+      "domain": "procurement",
+      "assets": [
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20purchase%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20supplier%20data%20to%20staging",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_supplierperformance.rebuild%20supplier%20performance",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_supplier_screen.dft%20screen%20supplier",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_supplier.load%20supplier%20hybrid%20scd",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_vendorcontract.load%20vendor%20contract%20versions",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_apaging.load%20ap%20aging%20snapshot",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_suppliermaster.extract%20supplier%20master",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_vendorcontract.load%20vendor%20contracts",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_suppliertransactions.extract%20supplier%20transactions",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_purchase.load%20fact%20purchase",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_purchasereceipt.load%20fact%20purchase%20receipt",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_supplierpayment.load%20fact%20supplier%20payment",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_suppliertransaction.load%20fact%20supplier%20transaction",
+        "ssis-legacy:etl_step:wwi_finance.fin_load_apaging.load%20ap%20aging%20buckets",
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_suppliercatalog.ingest%20supplier%20catalog",
+        "ssis-legacy:etl_step:wwi_procurement.prc_export_supplierstatement.write%20supplier%20statement",
+        "ssis-legacy:etl_step:wwi_procurement.prc_load_purchasespend.load%20purchase%20spend",
+        "ssis-legacy:etl_step:wwi_procurement.prc_load_receiptmatching.match%20receipts",
+        "ssis-legacy:etl_step:wwi_procurement.prc_load_supplierscorecard.score%20suppliers"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-074",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 procurement (2)",
+      "domain": "procurement",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_staging.stg_load_supplier.dft%20conform%20supplier",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_vendorcontract.dft%20conform%20vendor%20contract",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_supplierperformance",
+        "ssis-legacy:package:wwi_dataquality.dq_supplier_screen",
+        "ssis-legacy:package:wwi_dimensions.dim_load_supplier",
+        "ssis-legacy:package:wwi_dimensions.dim_load_vendorcontract",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_apaging",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_suppliermaster",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_vendorcontract",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_suppliertransactions",
+        "ssis-legacy:package:wwi_facts.fact_load_purchase",
+        "ssis-legacy:package:wwi_facts.fact_load_purchasereceipt",
+        "ssis-legacy:package:wwi_facts.fact_load_supplierpayment",
+        "ssis-legacy:package:wwi_facts.fact_load_suppliertransaction",
+        "ssis-legacy:package:wwi_finance.fin_load_apaging",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_suppliercatalog",
+        "ssis-legacy:package:wwi_procurement.prc_export_supplierstatement",
+        "ssis-legacy:package:wwi_procurement.prc_load_contractcompliance",
+        "ssis-legacy:package:wwi_procurement.prc_load_purchasespend",
+        "ssis-legacy:package:wwi_procurement.prc_load_receiptmatching"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 4.0,
+        "acu_p90": 9.2,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-075",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 procurement (3)",
+      "domain": "procurement",
+      "assets": [
+        "ssis-legacy:package:wwi_procurement.prc_load_supplierscorecard",
+        "ssis-legacy:package:wwi_staging.stg_load_supplier",
+        "ssis-legacy:package:wwi_staging.stg_load_vendorcontract"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.5,
+        "acu_p90": 1.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-076",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 finance (1)",
+      "domain": "finance",
+      "assets": [
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20payment%20method%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20transaction%20data%20to%20staging",
+        "ssis-legacy:etl_step:daily%20etl.dailyetlmain.extract%20updated%20transaction%20type%20data%20to%20staging",
+        "ssis-legacy:etl_step:wwi_aggregates.agg_refresh_financeclosesummary.rebuild%20finance%20close%20summary",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_payment_screen.dft%20screen%20payment",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_appayment.extract%20ap%20payments",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_appaymentapply.extract%20payment%20applications",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_costcenter.load%20cost%20centers",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_currency.load%20currencies",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_gljournalline.extract%20gl%20journal%20lines",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_paymentterms.load%20payment%20terms",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_paymentmethods.load%20payment%20methods",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_transactiontypes.load%20transaction%20types",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_glposting.load%20fact%20gl%20posting",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_payment.load%20fact%20payment",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_transaction.load%20fact%20transaction",
+        "ssis-legacy:etl_step:wwi_finance.fin_currency_revaluation.load%20closing%20rates",
+        "ssis-legacy:etl_step:wwi_finance.fin_load_costallocation.publish%20allocation%20summary",
+        "ssis-legacy:etl_step:wwi_finance.fin_load_glpostings.load%20gl%20postings",
+        "ssis-legacy:etl_step:wwi_finance.fin_load_withholdingtax.split%20withholding%20tax"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-077",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 finance (2)",
+      "domain": "finance",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_costcenter.dft%20publish%20cost%20center%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_currency.dft%20publish%20currency%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_paymentmethod.dft%20publish%20payment%20method%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_paymentterms.dft%20publish%20payment%20terms%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_transactiontype.dft%20publish%20transaction%20type%20dimension",
+        "ssis-legacy:etl_step:wwi_referencedata.ref_load_transactiontype.dft%20publish%20unit%20of%20measure",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_costcenter.dft%20conform%20cost%20center",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_currency.dft%20conform%20currency",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_currency.dft%20conform%20fx%20rate",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_gljournal.dft%20conform%20gl%20journal",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_payment.dft%20conform%20payment",
+        "ssis-legacy:etl_step:wwi_staging.stg_load_taxandterms.dft%20conform%20payment%20terms",
+        "ssis-legacy:package:wwi_aggregates.agg_publish_reportinglayer",
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_financeclosesummary",
+        "ssis-legacy:package:wwi_dataquality.dq_payment_screen",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_appayment",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_appaymentapply",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_costcenter",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_currency",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_gljournalline"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 4.2,
+        "acu_p90": 9.8,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-078",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 finance (3)",
+      "domain": "finance",
+      "assets": [
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_paymentterms",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_paymentmethods",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_transactiontypes",
+        "ssis-legacy:package:wwi_facts.fact_load_glposting",
+        "ssis-legacy:package:wwi_facts.fact_load_payment",
+        "ssis-legacy:package:wwi_facts.fact_load_transaction",
+        "ssis-legacy:package:wwi_finance.fin_close_periodlock",
+        "ssis-legacy:package:wwi_finance.fin_currency_revaluation",
+        "ssis-legacy:package:wwi_finance.fin_load_costallocation",
+        "ssis-legacy:package:wwi_finance.fin_load_glpostings",
+        "ssis-legacy:package:wwi_finance.fin_load_withholdingtax",
+        "ssis-legacy:package:wwi_finance.fin_reconcile_subledgertogl",
+        "ssis-legacy:package:wwi_orchestration.master_finance_close",
+        "ssis-legacy:package:wwi_referencedata.ref_load_costcenter",
+        "ssis-legacy:package:wwi_referencedata.ref_load_currency",
+        "ssis-legacy:package:wwi_referencedata.ref_load_paymentmethod",
+        "ssis-legacy:package:wwi_referencedata.ref_load_paymentterms",
+        "ssis-legacy:package:wwi_referencedata.ref_load_transactiontype",
+        "ssis-legacy:package:wwi_staging.stg_load_costcenter",
+        "ssis-legacy:package:wwi_staging.stg_load_currency"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.2,
+        "acu_p90": 7.5,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-079",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 finance (4)",
+      "domain": "finance",
+      "assets": [
+        "ssis-legacy:package:wwi_staging.stg_load_gljournal",
+        "ssis-legacy:package:wwi_staging.stg_load_payment",
+        "ssis-legacy:package:wwi_staging.stg_work_paymentmatch"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.5,
+        "acu_p90": 1.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-080",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 general (1)",
+      "domain": "general",
+      "assets": [
+        "ssis-legacy:etl_step:wwi_dataquality.dq_file_screen.dft%20screen%20partner%20file",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_rule_engine.dft%20load%20rule%20set",
+        "ssis-legacy:etl_step:wwi_dataquality.dq_threshold_gate.dft%20reconcile%20control%20totals",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_load_productcategory.load%20product%20category",
+        "ssis-legacy:etl_step:wwi_dimensions.dim_rekey_latearriving.classify%20late%20arriving%20queue",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_codetranslation.load%20code%20translations",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_fxratedaily.extract%20fx%20rates",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_producthierarchy.load%20product%20hierarchy",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_productmaster.detect%20obsoleted%20products",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_productmaster.extract%20product%20master",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_receiptline.extract%20receipt%20lines",
+        "ssis-legacy:etl_step:wwi_extract_oracle.ext_ora_taxrate.load%20tax%20rates",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_cities.load%20cities",
+        "ssis-legacy:etl_step:wwi_extract_sqlserver.ext_sql_returns.extract%20return%20lines",
+        "ssis-legacy:etl_step:wwi_facts.fact_apply_corrections.classify%20corrections",
+        "ssis-legacy:etl_step:wwi_facts.fact_load_return.load%20fact%20return",
+        "ssis-legacy:etl_step:wwi_ingest_files.ing_file_quarantinemalformed.sweep%20quarantined%20rows",
+        "ssis-legacy:package:wwi_dataquality.dq_file_screen",
+        "ssis-legacy:package:wwi_dataquality.dq_rule_engine",
+        "ssis-legacy:package:wwi_dataquality.dq_threshold_gate"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 3.0,
+        "acu_p90": 7.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-081",
+      "wave": 5,
+      "title": "SSIS Lakeflow Pipelines \u2014 general (2)",
+      "domain": "general",
+      "assets": [
+        "ssis-legacy:package:wwi_dimensions.dim_load_productcategory",
+        "ssis-legacy:package:wwi_dimensions.dim_rekey_latearriving",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_codetranslation",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_fxratedaily",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_producthierarchy",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_productmaster",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_receiptline",
+        "ssis-legacy:package:wwi_extract_oracle.ext_ora_taxrate",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_cities",
+        "ssis-legacy:package:wwi_extract_sqlserver.ext_sql_returns",
+        "ssis-legacy:package:wwi_facts.fact_apply_corrections",
+        "ssis-legacy:package:wwi_facts.fact_load_return",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_quarantinemalformed",
+        "ssis-legacy:package:wwi_orchestration.master_file_ingestion",
+        "ssis-legacy:package:wwi_orchestration.master_hourly_incremental",
+        "ssis-legacy:package:wwi_orchestration.master_month_end"
+      ],
+      "depends_on": [
+        "WP-040"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 4.1,
+        "acu_p90": 9.4,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Confirm SSIS shutdown intent (Q-003).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-082",
+      "wave": 6,
+      "title": "SSAS Multidimensional Redesign (Metric Views)",
+      "domain": "sales_and_customer",
+      "assets": [
+        "ssas-md:other:wwi-ssasmd.dim.city",
+        "ssas-md:other:wwi-ssasmd.dim.customer",
+        "ssas-md:other:wwi-ssasmd.dim.date",
+        "ssas-md:other:wwi-ssasmd.dim.employee",
+        "ssas-md:other:wwi-ssasmd.dim.payment%20method",
+        "ssas-md:other:wwi-ssasmd.dim.purchase%20finalized",
+        "ssas-md:other:wwi-ssasmd.dim.stock%20item",
+        "ssas-md:other:wwi-ssasmd.dim.supplier",
+        "ssas-md:other:wwi-ssasmd.dim.transaction%20finalized",
+        "ssas-md:other:wwi-ssasmd.dim.transaction%20type",
+        "ssas-md:semantic_model:wwi-ssasmd.wide%20world%20importers"
+      ],
+      "depends_on": [
+        "WP-035"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 2.3,
+        "acu_p90": 5.4,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "NO_EQUIVALENT blocker; confirm SSAS replacement (Q-004).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-083",
+      "wave": 6,
+      "title": "Power BI Report Repointing",
+      "domain": "sales_and_customer",
+      "assets": [
+        "pbi-reports:report:wwi-salesorders",
+        "pbi-reports:report:wwidw-sales"
+      ],
+      "depends_on": [
+        "WP-035"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 0.8,
+        "acu_p90": 1.8,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Embedded DataModel uninspected (Q-002).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-084",
+      "wave": 6,
+      "title": "SQL Agent to Databricks Jobs Orchestration",
+      "domain": "platform_and_control",
+      "assets": [
+        "sql-agent:etl_job:wwi%20-%20control%20history%20purge",
+        "sql-agent:etl_job:wwi%20-%20customer%20master%20sync",
+        "sql-agent:etl_job:wwi%20-%20daily%20etl",
+        "sql-agent:etl_job:wwi%20-%20etl%20health%20check",
+        "sql-agent:etl_job:wwi%20-%20file%20ingestion",
+        "sql-agent:etl_job:wwi%20-%20finance%20close",
+        "sql-agent:etl_job:wwi%20-%20hourly%20incremental",
+        "sql-agent:etl_job:wwi%20-%20intraday%20inventory%20refresh",
+        "sql-agent:etl_job:wwi%20-%20month%20end",
+        "sql-agent:etl_job:wwi%20-%20reject%20reprocessing",
+        "sql-agent:etl_job:wwi%20-%20weekly%20maintenance",
+        "sql-agent:etl_job:wwi%20-%20weekly%20reference%20refresh"
+      ],
+      "depends_on": [
+        "WP-057"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.8,
+        "acu_p90": 4.2,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Includes calendar-sensitive Month End & Finance Close jobs.",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    },
+    {
+      "id": "WP-085",
+      "wave": 6,
+      "title": "Prod-Only & Non-Prod-Only Drift Resolution",
+      "domain": "general",
+      "assets": [
+        "sql-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+        "sql-oltp:procedure:sales.usp_getorderactivitycount",
+        "sql-oltp:procedure:website.searchforstockitemsbytags",
+        "sql-oltp:view:sales.vw_orderactivitysummary"
+      ],
+      "depends_on": [
+        "WP-001"
+      ],
+      "acceptance_criteria": [
+        "All target objects created in approved Unity Catalog namespace.",
+        "Schema, row-count, aggregate, and keyed-hash parity checks pass.",
+        "Open questions affecting this package resolved by Technical Owner."
+      ],
+      "effort": {
+        "acu_p50": 1.4,
+        "acu_p90": 3.0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Requires prod DDL export / owner decision (Q-005).",
+        "uncalibrated: non-SQL (SSIS/SSAS/Agent/PBI) uses tier_defaults"
+      ],
+      "is_sample": false
+    }
+  ]
+}

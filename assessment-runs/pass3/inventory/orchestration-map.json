@@ -1,0 +1,305 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass3",
+  "generated_at": "2026-12-07T06:44:00Z",
+  "generator": "estate-assess@0.3.0",
+  "provisional": true,
+  "jobs": [
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20calendar%20close%20verification",
+      "scheduler": "sql_server_agent",
+      "schedule": null,
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": true,
+      "proposed_target": "databricks_job",
+      "notes": "Prod-only calendar-sensitive fixture job; 0 runs in unverified partial msdb window (not proof of zero use)."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20control%20history%20purge",
+      "scheduler": "sql_server_agent",
+      "schedule": "Weekly (mask=1) at 05:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_maintenance.mnt_purge_controlhistory"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI Platform - Maintenance; 4 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20customer%20master%20sync",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily at 00:15",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_staging.stg_load_customeraddress"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Nightly; 5 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20daily%20etl",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily at 01:30",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_errorhandling.err_notify_operations",
+        "ssis-legacy:package:wwi_maintenance.mnt_update_statistics"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Nightly; 6 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20etl%20health%20check",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily every 30m starting 00:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_maintenance.mnt_check_diskspace",
+        "ssis-legacy:package:wwi_maintenance.mnt_validate_configuration"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI Platform - Monitoring; 5 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20file%20ingestion",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily every 15m starting 00:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_errorhandling.err_quarantine_badfiles",
+        "ssis-legacy:package:wwi_maintenance.mnt_archive_processedfiles"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Intraday; 5 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20finance%20close",
+      "scheduler": "sql_server_agent",
+      "schedule": "Monthly day 1 at 05:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_aggregates.agg_refresh_financeclosesummary"
+      ],
+      "sla": null,
+      "calendar_sensitive": true,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Period Close; 5 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20hourly%20incremental",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily every 1h starting 05:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Intraday; 4 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20intraday%20inventory%20refresh",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily every 20m starting 05:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Intraday; 3 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20month%20end",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily at 04:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": true,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Period Close; 4 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20reject%20reprocessing",
+      "scheduler": "sql_server_agent",
+      "schedule": "Daily every 4h starting 00:10",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_errorhandling.err_retry_failedsteps",
+        "ssis-legacy:package:wwi_errorhandling.err_route_rejectedrows"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Recovery; 5 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20weekly%20maintenance",
+      "scheduler": "sql_server_agent",
+      "schedule": "Weekly (mask=64) at 22:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_maintenance.mnt_purge_staginghistory",
+        "ssis-legacy:package:wwi_maintenance.mnt_rebuild_indexes",
+        "ssis-legacy:package:wwi_orchestration.master_weekly_maintenance"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI Platform - Maintenance; 5 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "sql-agent:etl_job:wwi%20-%20weekly%20reference%20refresh",
+      "scheduler": "sql_server_agent",
+      "schedule": "Weekly (mask=1) at 03:00",
+      "trigger": "time",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_dataquality.dq_referential_screen"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Category: WWI ETL - Reference; 4 job step(s). Run history unknown until DBA prod pack."
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_customer_sync",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Nightly customer master synchronisation from the ERP. Runs ahead of the main nightly load so that the regional customer dimensions and the customer-360 mart see the same ERP snapshot; the three region"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_daily_etl",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Nightly full warehouse load: extract -> stage -> quality -> reference -> dimensions -> facts -> aggregates -> domain marts -> publish. Supports resuming a failed batch from a named step and retries th"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_file_ingestion",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Partner and carrier file ingestion cycle. The three regional partner drops arrive on different schedules and in different formats, so each is ingested in its own stream; anything unparsable is quarant"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_finance_close",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": true,
+      "proposed_target": "databricks_job",
+      "notes": "Month-end finance close sequence. Gated on the accounting period being open, runs the subledger loads, revalues open items at the month-end rate, ties the subledger to the GL and only then locks the p"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_hourly_incremental",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [
+        "ssis-legacy:package:wwi_ingest_files.ing_file_carrierscan",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_fxoverride",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_partnersales_apac",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_partnersales_eu",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_partnersales_na",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_quarantinemalformed",
+        "ssis-legacy:package:wwi_ingest_files.ing_file_suppliercatalog"
+      ],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Hourly incremental order, invoice and shipment load. Runs 06:00-22:00 on the hour, skips itself when the nightly batch is still running, and keeps its own watermark window."
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_intraday_inventory",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Intraday inventory movement refresh. Runs every two hours during warehouse operating hours, keeps the movement fact and the on-hand position current, and stands the replenishment suggestion refresh do"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_month_end",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": true,
+      "proposed_target": "databricks_job",
+      "notes": "Month-end snapshot, corrections and aggregate rebuild. Applies the accounting corrections the business raised during the month, rebuilds every monthly aggregate and refreshes the customer marts on top"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_weekly_maintenance",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Weekend maintenance window. Pre-flight checks first, then purge, then index and statistics maintenance, then archive. Everything after the pre-flight uses completion precedence so a single failed hous"
+    },
+    {
+      "asset": "ssis-legacy:package:wwi_orchestration.master_weekly_reference_load",
+      "scheduler": "ssis_orchestration_plan",
+      "schedule": null,
+      "trigger": "upstream",
+      "upstream_jobs": [],
+      "runs": [],
+      "sla": null,
+      "calendar_sensitive": false,
+      "proposed_target": "databricks_job",
+      "notes": "Weekly full refresh of reference data. Reference tables are small and are always reloaded in full, then the unknown members are re-seeded and the code translation map is rebuilt before any dimension c"
+    }
+  ]
+}

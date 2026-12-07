@@ -1,0 +1,25 @@
+
+CREATE VIEW [Dimension].[vw_OrderDate]
+AS
+SELECT
+      [Date]                            AS [Order Date Key]
+    , [Date]                            AS [Order Date]
+    , [Day]                             AS [Order Day]
+    , [Day of Week]                     AS [Order Day of Week]
+    , [Month]                           AS [Order Month]
+    , [Short Month]                     AS [Order Short Month]
+    , [Calendar Month Number]           AS [Order Calendar Month Number]
+    , [Calendar Quarter Number]         AS [Order Calendar Quarter Number]
+    , [Calendar Year]                   AS [Order Calendar Year]
+    , [NA Fiscal Year Label]            AS [Order NA Fiscal Year]
+    , [NA Fiscal Period Label]          AS [Order NA Fiscal Period]
+    , [NA Fiscal Week Label]            AS [Order NA Fiscal Week]
+    , [EU Fiscal Period Label]          AS [Order EU Fiscal Period]
+    , [EU ISO Week Label]               AS [Order EU ISO Week]
+    , [APAC Fiscal Year Label]          AS [Order APAC Fiscal Year]
+    , [APAC Fiscal Period Label]        AS [Order APAC Fiscal Period]
+    , [NA Is Trading Day]               AS [Order NA Is Trading Day]
+    , [EU Is Trading Day]               AS [Order EU Is Trading Day]
+    , [APAC Is Trading Day]             AS [Order APAC Is Trading Day]
+    , [Is Reserved Member]              AS [Order Date Is Reserved Member]
+FROM [Dimension].[Date];
