@@ -45,6 +45,11 @@ systems:
     dialect: tsql
     mode: local-nonprod-and-pinned-source
     definition_paths: [sqlserver/staging/, sqlserver/control/, sqlserver/reference/]
+    database_aliases:
+      local_fixture: WideWorldImportersStaging
+      estate_catalog: WideWorldImporters_Staging
+      production: null
+      basis: attached restore.sql and deploy-sql-stage.sh; pinned config/estate-catalog.yaml estate.databases.sqlserver_staging
     access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
     metadata_anchor: WideWorldImportersStaging.stg.ufn_CleanString
     anchor_basis: pinned staging deployment DDL
