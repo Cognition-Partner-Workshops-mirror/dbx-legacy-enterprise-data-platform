@@ -1,0 +1,21 @@
+{
+  "unit_id": "setup/intake",
+  "attempt": 1,
+  "status": "done",
+  "started_utc": "2026-12-07T05:10:50Z",
+  "ended_utc": "2026-12-07T05:12:34Z",
+  "meter": "estimate",
+  "acu_start": 0,
+  "acu_end": 1,
+  "inputs": "run.json#input_revisions",
+  "output_checksums": {
+    "estate.yaml": "0dc9220f848a06472cce789daea44f21c23f9cb857433edce358ac5f33b41294",
+    ".assessment/00_context.md": "addd17712a3380750787bdad4c9762acbaeb0e6b764e1aecf7f98872b89aa012",
+    ".assessment/01_target_profile.md": "57d7d5933523df3ad66837a1cfd5c62e9c8c36ec898789124c4d14953ad6ae81",
+    ".assessment/02_conventions.md": "02a12f4fd45bcea52d96e9472601cb4b09472d39c38bc4385c374fabe429474b",
+    ".assessment/03_glossary.md": "63468d5e78c3360792bbd853809a80a728b5d9ef31c9439775c27b87ec47f99a"
+  },
+  "exceptions": [
+    "Organization-wide cap not exposed; no measured usage or confirmed Slack/Teams integration."
+  ]
+}

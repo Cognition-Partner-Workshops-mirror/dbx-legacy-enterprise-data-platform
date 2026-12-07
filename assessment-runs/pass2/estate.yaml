@@ -1,0 +1,109 @@
+run_id: e1-wwi-pass2
+session_id: devin-783dc56390b942d7be930b3d367d2d3f
+technical_owner: Mason Batchelor
+data_engineer: Mason Batchelor
+dba: Mason Batchelor
+source_revision: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce
+target_reference_revision: 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6
+write_destination: dbx-legacy-enterprise-data-platform:run/e1-wwi-pass2:assessment-runs/pass2/
+excluded_input_paths: [oracle/, assessment-runs/]
+default_sample_count: 4
+sample_count_is_proposed: true
+requested_usage_days: 90
+usage_window_is_default: true
+organization_cap_acu: null
+run_cap_acu: 60
+phase_share_percent: {gate1: 5, discovery: 15, first_pass: 15, plan: 5, deeper_review: 25, dispositions: 10, samples: 20, readout_audit: 5}
+systems:
+  - id: wwi-oltp
+    type: sqlserver_database
+    family: sqlserver
+    dialect: tsql
+    mode: local-nonprod-and-pinned-source
+    definition_paths: [wwi-ssdt/, sqlserver/oltp/, sqlserver/control/]
+    access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
+    metadata_anchor: WideWorldImporters.Integration.GetOrderUpdates
+    query_anchor: WideWorldImporters.Sales.Orders
+    anchor_basis: pinned SSDT project
+    extract: filtered SQL catalog definitions and pinned SSDT project
+    expected_workload_evidence: DBA metadata pack; no production connection
+  - id: wwi-dw
+    type: sqlserver_database
+    family: sqlserver
+    dialect: tsql
+    mode: local-nonprod-and-pinned-source
+    definition_paths: [wwi-dw-ssdt/, sqlserver/warehouse/, sqlserver/views/, sqlserver/procedures/]
+    access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
+    metadata_anchor: WideWorldImportersDW.Report.vw_DailySalesTrend
+    query_anchor: WideWorldImportersDW.Fact.Sale
+    anchor_basis: pinned deployment DDL and owner-provided Fact.Sale probe
+    extract: filtered SQL catalog definitions and pinned SSDT project
+    expected_workload_evidence: DBA metadata pack; no production connection
+  - id: wwi-staging
+    type: sqlserver_database
+    family: sqlserver
+    dialect: tsql
+    mode: local-nonprod-and-pinned-source
+    definition_paths: [sqlserver/staging/]
+    access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
+    metadata_anchor: WideWorldImportersStaging.stg.ufn_CleanString
+    anchor_basis: pinned staging deployment DDL
+    extract: metadata only via filtered SQL catalog and pinned DDL; no table SELECT expected
+    expected_workload_evidence: DBA metadata pack; no production connection
+  - id: wwi-ssis
+    type: integration_services
+    family: ssis
+    mode: export-only
+    definition_paths: [wwi-ssis/, ssis/]
+    access: pinned source-controlled XML projects/packages and orchestration plan
+    extract: parse manifests and definitions; treat Oracle references as external boundaries
+    expected_workload_evidence: no live runtime; DBA export if available
+  - id: wwi-agent
+    type: scheduled_jobs
+    family: sqlserver-agent
+    dialect: tsql
+    mode: export-only
+    definition_paths: [sqlserver/agent/]
+    access: pinned source-controlled SQL Agent job, step and schedule definitions
+    extract: parse declared jobs and schedules, no job execution
+    expected_workload_evidence: no live Windows proxy/runtime; DBA export if available
+  - id: wwi-ssas
+    type: multidimensional_cube
+    family: ssas
+    mode: export-only
+    definition_paths: [wwi-ssasmd/]
+    access: pinned source-controlled project/cube definitions
+    extract: parse project and cube XML
+    expected_workload_evidence: no live query/refresh histories
+  - id: wwi-pbi
+    type: report_and_model
+    family: power-bi
+    mode: export-only
+    definition_paths: [power-bi-dashboards/]
+    access: pinned PBIX containers; approved metadata only; no embedded DataModel content
+    extract: safe ZIP manifest and metadata; separate sanitized model metadata only if available
+    expected_workload_evidence: no service usage/refresh histories
+  - id: dbx-sandbox
+    type: unity_catalog_sandbox
+    family: databricks
+    dialect: databricks-sql
+    mode: non-prod
+    access: configured Databricks CLI file OIDC; devin_dev only for writes
+    metadata_anchor: devin_dev
+    extract: catalog/warehouse metadata and one constant query; no sample writes at Gate 1
+    expected_workload_evidence: Gate 2-approved sample checks only
+  - id: dbx-target
+    type: migration_target_reference
+    family: databricks
+    mode: export-only
+    definition_paths: [README.md, bundle/README.md, infra/databricks/README.md]
+    access: pinned migration reference repo; mig_sqlserver_ssis read-only context
+    extract: read existing target design; do not assume deployment
+    expected_workload_evidence: no target workload requested
+  - id: wwi-prod-pack
+    type: production_metadata_pack
+    family: sqlserver-and-downstream
+    mode: file-delivery-only
+    access: approved DBA-run scripts and sanitized session attachments, after Gate 2
+    extract: no live production probe; validate manifest and safe metadata when delivered
+    expected_workload_evidence: 90-day default request; actual coverage unknown

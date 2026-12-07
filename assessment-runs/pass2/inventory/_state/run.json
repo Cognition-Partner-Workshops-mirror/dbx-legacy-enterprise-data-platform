@@ -1,0 +1,74 @@
+{
+  "run_id": "e1-wwi-pass2",
+  "session_id": "devin-783dc56390b942d7be930b3d367d2d3f",
+  "root": "assessment-runs/pass2",
+  "branch": "run/e1-wwi-pass2",
+  "generator": "estate-assess@0.2.0",
+  "input_revisions": {
+    "legacy": {
+      "commit": "137c0c044ae9f19e3e29f16dabe02a7a863d2fce",
+      "git_tree": "37c2879849c7fe807d42a79f81dccfbf720ea9a1"
+    },
+    "target": {
+      "commit": "92f6e39d4fcefc6a6b02eaf8464949a89e1382c6",
+      "git_tree": "6af6140c1ecdb9a17945d0e792fee35a1788c31d"
+    },
+    "plugin": {
+      "tag": "v0.2.0",
+      "commit": "babdca18ab31bf23269073aa48ae9ce3f78fc1ce",
+      "git_tree": "f7cd3dd4cb99b97ce28dcaa3d80cd22e8065f86d"
+    }
+  },
+  "budget": {
+    "run_acu": 60,
+    "organization_cap_acu": null,
+    "meter": "estimate",
+    "used_acu": 2.5
+  },
+  "phases": {
+    "gate1": "running",
+    "discover": "pending",
+    "first_pass": "pending",
+    "plan": "pending",
+    "pack_intake": "pending",
+    "deeper_review": "pending",
+    "dispositions": "pending",
+    "samples": "pending",
+    "readout_audit": "pending"
+  },
+  "planned_unit_ids": [
+    "setup/intake",
+    "access/grants",
+    "discover/exports",
+    "first_pass/inventory",
+    "first_pass/lineage",
+    "plan/production-pack",
+    "plan/samples",
+    "pack_intake/eligibility",
+    "deeper_review/lineage",
+    "dispositions/waves",
+    "samples/verification",
+    "readout/report",
+    "readout/independent-audit"
+  ],
+  "approvals": {
+    "gate1": null,
+    "gate2": null
+  },
+  "gate1_handoff": {
+    "verification_completed_utc": "2026-12-07T05:16:14Z",
+    "approval_pending": true,
+    "request": "reports/gate1-access.md",
+    "matrix": "reports/gate1-matrix.md",
+    "blockers": []
+  },
+  "clock": {
+    "assessment_start_utc": "2026-12-07T05:10:50Z",
+    "two_week_start_utc": null
+  },
+  "output_checksums": {
+    "estate.yaml": "0dc9220f848a06472cce789daea44f21c23f9cb857433edce358ac5f33b41294",
+    "reports/gate1-access.md": "440f2e5ee9f8e82453f720aa9186acf097920fafe107ab410b20f12727f24505",
+    "reports/gate1-matrix.md": "f87f6b22eb99d741fbacc94518ed175e43a871155552ced9cd49e05047c9e065"
+  }
+}
