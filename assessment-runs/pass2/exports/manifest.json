@@ -1,0 +1,172 @@
+{
+  "capture_start_utc": "2026-12-07T05:17:56Z",
+  "capture_end_utc": "2026-12-07T05:19:54Z",
+  "generated_by": "agent-authored:e1-collect@1",
+  "input_pin": "137c0c044ae9f19e3e29f16dabe02a7a863d2fce",
+  "systems": {
+    "wwi-oltp": {
+      "owner": "technical owner",
+      "format": "T-SQL metadata JSONL + Git index",
+      "notes": "SSDT Build members and custom OLTP deployment; source-declared versus reader-visible objects remain separate.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        },
+        {
+          "path": "exports/sqlserver/wwi-oltp.jsonl",
+          "sha256": "7e2c55cf5e142fb37d52b2f51e44f2bd0084ca57fcdcb5421a9bf8f818ef0860",
+          "lines": 270
+        }
+      ]
+    },
+    "wwi-dw": {
+      "owner": "technical owner",
+      "format": "T-SQL metadata JSONL + Git index",
+      "notes": "SSDT and custom warehouse/procedure/view deployment; custom control framework intentionally repeated in DW and staging.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        },
+        {
+          "path": "exports/sqlserver/wwi-dw.jsonl",
+          "sha256": "800edf42fd097ebd391d9d119419462a94a459ba09ac27434290685dcb8c3477",
+          "lines": 328
+        }
+      ]
+    },
+    "wwi-staging": {
+      "owner": "technical owner",
+      "format": "T-SQL metadata JSONL + Git index",
+      "notes": "Local WideWorldImportersStaging, estate catalog WideWorldImporters_Staging; custom control, staging and reference stages.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        },
+        {
+          "path": "exports/sqlserver/wwi-staging.jsonl",
+          "sha256": "228c766718f866e74102058dc81aa564d4260f25a110082224e03d7b8fa3683a",
+          "lines": 266
+        }
+      ]
+    },
+    "wwi-ssis": {
+      "owner": "technical owner",
+      "format": "Git index/manifest JSONL; source-specific XML/T-SQL/ZIP metadata",
+      "notes": "SSIS reference and custom project/package manifests plus connection-manager and orchestration-plan definitions. Oracle extraction packages are in SSIS scope, but Oracle definitions and connections are not explored.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        }
+      ]
+    },
+    "wwi-agent": {
+      "owner": "technical owner",
+      "format": "Git index/manifest JSONL; source-specific XML/T-SQL/ZIP metadata",
+      "notes": "Declared job/step/schedule scripts only. Retain fixture omissions; Windows proxies, deployment and history were not verified.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        }
+      ]
+    },
+    "wwi-ssas": {
+      "owner": "technical owner",
+      "format": "Git index/manifest JSONL; source-specific XML/T-SQL/ZIP metadata",
+      "notes": "DW project, cube, dimensions, partitions and named data-source declarations only. Track machine-specific alternate files as context; do not count them as deployed instances.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        }
+      ]
+    },
+    "wwi-pbi": {
+      "owner": "technical owner",
+      "format": "Git index/manifest JSONL; source-specific XML/T-SQL/ZIP metadata",
+      "notes": "Both report ZIP layouts parsed; no raw PBIX, report rows or embedded DataModel staged. Separate semantic, usage and refresh exports missing.",
+      "outputs": [
+        {
+          "path": "exports/source/pinned-files.jsonl",
+          "sha256": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+          "lines": 1206
+        },
+        {
+          "path": "exports/source/project-members.jsonl",
+          "sha256": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+          "lines": 589
+        }
+      ]
+    },
+    "dbx-sandbox": {
+      "owner": "technical owner",
+      "format": "reference only",
+      "notes": "Approved Unity Catalog devin_dev and namespace, compute and effective grant snapshots from Gate 1. No assessment-schema/table exists yet; do not browse unrelated workloads.",
+      "outputs": [
+        {
+          "path": "reports/gate1-matrix.md",
+          "sha256": "f87f6b22eb99d741fbacc94518ed175e43a871155552ced9cd49e05047c9e065",
+          "lines": 81
+        }
+      ]
+    },
+    "dbx-target": {
+      "owner": "technical owner",
+      "format": "reference only",
+      "notes": "Read-only Git reference 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6, documented Daily Sales catalog/layout; no deployed target state inferred.",
+      "outputs": [
+        {
+          "path": ".assessment/01_target_profile.md",
+          "sha256": "57d7d5933523df3ad66837a1cfd5c62e9c8c36ec898789124c4d14953ad6ae81",
+          "lines": 7
+        }
+      ]
+    },
+    "wwi-prod-pack": {
+      "owner": "DBA / service export owners",
+      "format": "reference only",
+      "notes": "No production capture before approval and DBA handoff; do not use empty coverage as a production count.",
+      "outputs": []
+    }
+  }
+}

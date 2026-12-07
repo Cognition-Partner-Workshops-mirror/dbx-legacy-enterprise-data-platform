@@ -1,0 +1,29 @@
+{
+  "pack_version": "e1-wwi-pass2@1",
+  "environment": "production",
+  "collector_role": "DBA / system custodian",
+  "capture_utc": null,
+  "source_product_version": null,
+  "hash_algorithm": "sha256",
+  "module_normalization_version": "sqlserver-nvarchar-stored-bytes@1",
+  "usage_normalization_version": null,
+  "delivery": "approved session attachments only",
+  "files": [],
+  "required_file_fields": [
+    "path",
+    "artifact_kind",
+    "system_ids",
+    "actual_database_or_service_alias",
+    "source_version",
+    "utc_start",
+    "utc_end",
+    "complete",
+    "coverage_days",
+    "rows",
+    "sha256",
+    "exclusions",
+    "permission_limits"
+  ],
+  "missing_exports": [],
+  "redaction_reviewed": false
+}

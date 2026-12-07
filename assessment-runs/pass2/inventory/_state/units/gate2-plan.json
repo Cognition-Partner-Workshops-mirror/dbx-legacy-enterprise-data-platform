@@ -1,0 +1,35 @@
+{
+  "unit_id": "plan/scoring + plan/production-pack + plan/samples",
+  "attempt": 1,
+  "status": "done",
+  "started_utc": "2026-12-07T05:23:48Z",
+  "ended_utc": "2026-12-07T05:29:59Z",
+  "meter": "estimate",
+  "acu_start": 15.5,
+  "acu_end": 18.5,
+  "input_checksums": {
+    "inventory/assets.json": "9e316890d9d32b02ab55a5b917bed66e6b684d340f1524c3e65ef2b7f9df663f",
+    "inventory/lineage.json": "8d001f8b8f783f96bd1651a71d60e14a6df8d3cf3034694df03bcff35617073f",
+    "inventory/_state/structural-factors.json": "bbedf229701ec521a532ded64102e8d2779ef1970ab77c9541a6657bb70a0870",
+    "exports/manifest.json": "b3d9ff059d91cb6b2198498952eccb6ba092d00fde06c121e6b6b271eeee4a72"
+  },
+  "output_checksums": {
+    "inventory/_state/gate2-first-pass-scores.json": "7eefcadcda6dc684bccf9fba93acd6059bc4662d115b2747f5b0df07505c38fb",
+    "inventory/target-map.json": "d72cc2ce8f3a34d540f71526eaf331c53d5877b494e907b273b1014cb0f6f943",
+    "inventory/work-packages.json": "5155c986d24e225926a9882ac1baa999d0429595eb09ad727b165f92fc879e17",
+    "inventory/verification-spec.json": "7f8f847a40fde8c0f874a6ee035348d956abdb025915a016c49435cb4a9bfbf3",
+    "reports/gate2-plan.md": "dd43b54b19858846ad22a9525d7a516403adcb6ce3db1d3a1b196a476ae5b9a7",
+    "reports/gate2-samples.md": "0d38297a3fcee19ee365c27e182e54dac9be1d4ad8b26e0a119c8dbe205d3365",
+    "dba-pack/README.md": "683eaa4acbf631a8e81a961a35f12f6e3bef89119769a3ea1457fdd3cac44046",
+    "dba-pack/manifest-template.json": "c1cc72f98b0ed07208b0812412cdedd5624f0330e0068c48ebad08632b368cbb",
+    "dba-pack/sqlserver-catalog.sql": "26a965f945648617c60107c9bda4c550448bd5966c38626b2869d9382145b99d",
+    "dba-pack/sqlserver-agent.sql": "b32ce4d25dc63db7751c8c7af8790c8ce803e18edc41d527c0f1b1e9a9a1a220",
+    "dba-pack/sqlserver-query-store-rollup.sql": "c44e7bcbb33dd8e7a618c0178f357ee548e0657823365c74c014c877a14cd871"
+  },
+  "exceptions": [
+    "Scoring only; unmeasured complexity drivers and production usage remain unknown. No final dispositions, mappings or work packages.",
+    "No production connections, pack intake, live parity, or Databricks writes. Propose deterministic synthetic fixture parity only.",
+    "Catalog recipe checked through the non-prod reader; Agent and Query Store syntax only. Normalization and custodian exports require DBA review.",
+    "Legacy unscoped forbidden-content check rejects required migration assessment terminology under the run path. Scope/config not changed."
+  ]
+}

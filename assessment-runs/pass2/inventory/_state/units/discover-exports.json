@@ -1,0 +1,26 @@
+{
+  "unit_id": "discover/exports",
+  "attempt": 1,
+  "status": "done",
+  "started_utc": "2026-12-07T05:17:56Z",
+  "ended_utc": "2026-12-07T05:19:54Z",
+  "meter": "estimate",
+  "acu_start": 2.5,
+  "acu_end": 7.5,
+  "inputs": {
+    "estate.yaml": "2da6bc7d819c4b5181a1ca353fdc250b356a1485af920fc38ce099f899ab1633",
+    "source_commit": "137c0c044ae9f19e3e29f16dabe02a7a863d2fce"
+  },
+  "output_checksums": {
+    "exports/source/pinned-files.jsonl": "12ef5fdcdc9062d90cacecb99ac01a5e9c81728e543d8282d77dd36a88edb5b2",
+    "exports/source/project-members.jsonl": "d37b58d097bc0122309468e0b9269972aa82995edd004db55448f1957e2f9fbf",
+    "exports/sqlserver/wwi-oltp.jsonl": "7e2c55cf5e142fb37d52b2f51e44f2bd0084ca57fcdcb5421a9bf8f818ef0860",
+    "exports/sqlserver/wwi-dw.jsonl": "800edf42fd097ebd391d9d119419462a94a459ba09ac27434290685dcb8c3477",
+    "exports/sqlserver/wwi-staging.jsonl": "228c766718f866e74102058dc81aa564d4260f25a110082224e03d7b8fa3683a"
+  },
+  "exceptions": [
+    "Reader-visible catalog only; bulk SQL dependencies denied, and fixture is not production.",
+    "Landed package/model/job histories and full deployed manifests unavailable.",
+    "No raw PBIX or embedded model opened."
+  ]
+}

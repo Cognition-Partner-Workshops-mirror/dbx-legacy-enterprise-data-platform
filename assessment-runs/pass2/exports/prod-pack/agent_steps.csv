@@ -1,0 +1,2 @@
+job_name,step_id,step_name,subsystem,database_name,on_success_action,on_success_step_id,on_fail_action,on_fail_step_id,retry_attempts,retry_interval
+WWI - Calendar Close Verification,1,Calendar check,TSQL,master,1,0,2,0,0,0

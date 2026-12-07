@@ -1,0 +1,21 @@
+{
+  "unit_id": "pack_intake/preparation",
+  "attempt": 1,
+  "status": "done",
+  "started_utc": "2026-12-07T05:31:39Z",
+  "ended_utc": "2026-12-07T05:32:05Z",
+  "meter": "estimate",
+  "acu_start": 18.5,
+  "acu_end": 19,
+  "input_checksums": {
+    "reports/gate2-plan.md": "dd43b54b19858846ad22a9525d7a516403adcb6ce3db1d3a1b196a476ae5b9a7",
+    "dba-pack/manifest-template.json": "c1cc72f98b0ed07208b0812412cdedd5624f0330e0068c48ebad08632b368cbb"
+  },
+  "output_checksums": {
+    ".assessment/gate2-approval.md": "cd5f385609032d8455961f97a2707f3d416910465604241ee3d2dc1546ad60d8",
+    "reports/dba-pack-intake.md": "ff590c0b066e3078d2da3e74d67efb460812b7b727bb3bd41d5078c36e6cd923"
+  },
+  "exceptions": [
+    "Owner attachments not yet received; no production evidence accepted. Preserve the known legacy forbidden-content failure."
+  ]
+}
