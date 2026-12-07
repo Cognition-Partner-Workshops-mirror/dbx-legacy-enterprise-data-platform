@@ -1,9 +1,10 @@
--- E1 DBA review draft. Run only after the separate approved request, once per
--- approved SQL database. Replace the allowlist only after review of aliases.
--- SQL Server 2022. Export each SELECT as a separate CSV; do not export messages.
+-- E1 DBA collection: run once per approved SQL database via collect.py.
+-- SQL Server 2022. No table rows, module definitions or raw query text.
 SET NOCOUNT ON;
 
-IF DB_NAME() NOT IN (N'WideWorldImporters', N'WideWorldImportersDW', N'WideWorldImportersStaging')
+IF SESSION_CONTEXT(N'e1_expected_database') IS NULL
+   OR DB_NAME() <> CONVERT(sysname, SESSION_CONTEXT(N'e1_expected_database'))
+   OR DB_ID() <= 4
     THROW 51000, 'Select an owner-approved WWI database first.', 1;
 
 SELECT DB_NAME() AS database_name, CONVERT(nvarchar(32), SERVERPROPERTY('ProductVersion')) AS product_version,
@@ -51,6 +52,42 @@ WHERE p.type = 'R' AND g.class IN (0,1,3)
 ORDER BY p.name, g.class, g.major_id, g.minor_id, g.permission_name;
 
 SELECT actual_state_desc, query_capture_mode_desc, stale_query_threshold_days, interval_length_minutes,
-       (SELECT MIN(start_time) AT TIME ZONE 'UTC' FROM sys.query_store_runtime_stats_interval) AS first_interval_utc,
-       (SELECT MAX(end_time) AT TIME ZONE 'UTC' FROM sys.query_store_runtime_stats_interval) AS last_interval_utc
+       (SELECT CONVERT(varchar(40), MIN(start_time) AT TIME ZONE 'UTC', 127)
+        FROM sys.query_store_runtime_stats_interval) AS first_interval_utc,
+       (SELECT CONVERT(varchar(40), MAX(end_time) AT TIME ZONE 'UTC', 127)
+        FROM sys.query_store_runtime_stats_interval) AS last_interval_utc
 FROM sys.database_query_store_options;
+
+DECLARE @window_end_utc datetimeoffset(0) = TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00');
+DECLARE @window_start_utc datetimeoffset(0) = DATEADD(DAY, -90, @window_end_utc);
+
+-- Query Store reports statement executions, not full procedure invocations.
+SELECT q.query_id, SCHEMA_NAME(o.schema_id) AS module_schema, o.name AS module_name,
+       CONVERT(varchar(40), i.start_time AT TIME ZONE 'UTC', 127) AS interval_start_utc,
+       CONVERT(varchar(40), i.end_time AT TIME ZONE 'UTC', 127) AS interval_end_utc, r.execution_type_desc,
+       SUM(r.count_executions) AS executions,
+       CAST(SUM(r.avg_duration * r.count_executions) / 1000.0 AS decimal(38,3)) AS total_duration_ms
+FROM sys.query_store_runtime_stats AS r
+JOIN sys.query_store_runtime_stats_interval AS i ON i.runtime_stats_interval_id = r.runtime_stats_interval_id
+JOIN sys.query_store_plan AS p ON p.plan_id = r.plan_id
+JOIN sys.query_store_query AS q ON q.query_id = p.query_id
+LEFT JOIN sys.objects AS o ON o.object_id = q.object_id
+WHERE i.start_time >= @window_start_utc AND i.end_time <= @window_end_utc
+GROUP BY q.query_id, o.schema_id, o.name, i.start_time, i.end_time, r.execution_type_desc
+ORDER BY q.query_id, i.start_time, r.execution_type_desc;
+
+SELECT SCHEMA_NAME(o.schema_id) AS module_schema, o.name AS module_name,
+       CONVERT(varchar(40), i.start_time AT TIME ZONE 'UTC', 127) AS interval_start_utc,
+       CONVERT(varchar(40), i.end_time AT TIME ZONE 'UTC', 127) AS interval_end_utc, r.execution_type_desc,
+       COUNT(DISTINCT q.query_id) AS observed_statement_queries,
+       SUM(r.count_executions) AS statement_executions,
+       CAST(SUM(r.avg_duration * r.count_executions) / 1000.0 AS decimal(38,3)) AS total_statement_duration_ms
+FROM sys.query_store_runtime_stats AS r
+JOIN sys.query_store_runtime_stats_interval AS i ON i.runtime_stats_interval_id = r.runtime_stats_interval_id
+JOIN sys.query_store_plan AS p ON p.plan_id = r.plan_id
+JOIN sys.query_store_query AS q ON q.query_id = p.query_id
+JOIN sys.objects AS o ON o.object_id = q.object_id
+WHERE i.start_time >= @window_start_utc AND i.end_time <= @window_end_utc
+  AND o.is_ms_shipped = 0 AND o.type IN ('P','PC')
+GROUP BY o.schema_id, o.name, i.start_time, i.end_time, r.execution_type_desc
+ORDER BY module_schema, module_name, i.start_time, r.execution_type_desc;

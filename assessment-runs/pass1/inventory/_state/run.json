@@ -1,12 +1,12 @@
 {
   "run_id": "e1-wwi-pass1",
   "session_id": "devin-574bc7b8c9954d4698b995f9de1d8536",
-  "status": "waiting_gate2",
-  "wait_started_utc": "2026-12-07T04:44:43Z",
+  "status": "waiting_prod_pack",
+  "wait_started_utc": "2026-12-07T04:49:00Z",
   "cap_acu": 60,
-  "acu_used": null,
-  "meter_source": "unknown; no authorized usage API available",
-  "two_week_clock_start_utc": null,
+  "acu_used": 6,
+  "meter_source": "owner-reported approximate cumulative ACUs at Gate 2; owner monitors session meter; no direct assessor meter",
+  "two_week_clock_start_utc": "2026-12-07T05:02Z",
   "inputs": {
     "legacy": {
       "revision": "137c0c044ae9f19e3e29f16dabe02a7a863d2fce",
@@ -159,6 +159,42 @@
       "acu_start": null,
       "acu_end": null,
       "meter_source": "unknown; no authorized usage API available"
+    },
+    {
+      "id": "plan:gate2-approval",
+      "unit": "dbx-assess",
+      "status": "done",
+      "started_at": "2026-12-07T04:46:49Z",
+      "ended_at": "2026-12-07T04:46:49Z",
+      "acu_start": 6,
+      "acu_end": 6,
+      "meter_source": "owner-reported approximate cumulative ACUs at reply only",
+      "output_refs": [
+        ".assessment/gate2-approval.md"
+      ]
+    },
+    {
+      "id": "prod-pack:request",
+      "unit": "assess-prod-pack",
+      "status": "done",
+      "started_at": "2026-12-07T04:46:49Z",
+      "ended_at": "2026-12-07T04:49:00Z",
+      "acu_start": 6,
+      "acu_end": null,
+      "meter_source": "owner-reported approximate cumulative ACUs at Gate 2; owner monitors session meter; no direct assessor meter",
+      "input_refs": [
+        ".assessment/gate2-approval.md"
+      ],
+      "output_refs": [
+        "exports/prod-pack/README.md",
+        "exports/prod-pack/manifest-template.json",
+        "exports/prod-pack/collect.py",
+        "exports/prod-pack/sqlserver-catalog.sql",
+        "exports/prod-pack/sqlserver-agent.sql"
+      ],
+      "exceptions": [
+        "Local dry run only; no production connection or receipt. SSIS history and Power BI usage unavailable."
+      ]
     }
   ],
   "planned_units": [
@@ -185,16 +221,27 @@
       "approved_at": "2026-12-07T04:47Z",
       "approved_matrix_prefix_sha256": "d35ea0859339f4d827216d4c5f6e7d9aba208037bd6b67ee5dbfbe4eb6b54fbd"
     },
-    "gate2": null,
+    "gate2": {
+      "ref": ".assessment/gate2-approval.md",
+      "approved_at": "2026-12-07T05:02Z",
+      "revision": "66318ec915930d783e763eb8e517a9857958b1e5",
+      "roles": [
+        "DE",
+        "technical owner"
+      ],
+      "approver": "Mason's delegate",
+      "parent_session": "d3493c2d48894a47900ad71a8131acc3"
+    },
     "prod_pack": null
   },
   "output_checksums": {
     ".assessment/00_context": "bd2937bcf292a339f0fd36e29cd601286dbffc2fa222f2c66fb480c046d146b0",
     ".assessment/01_target_profile": "c9dbfd6d7832861c2515ab2b7b468c1fe0adea41849aa466036fe00cfc53df42",
-    ".assessment/05_progress": "ea7c703be6cac96fb5286bf5ded4c2c6bdc02061cc40cafd9e7a581fac0a24ad",
-    ".assessment/06_decisions": "fba8fc1f5aa7a643977502b90940ef43db5d8300c47f0d0d6d0885d2f7f1c517",
-    ".assessment/07_runbook": "f70cd88b000ae8bb4e9906787c792f37c7da3f04e94390cbaf07f2723e9b6631",
+    ".assessment/05_progress": "d5c61a76097cc5f2813f6fc9e534aa569208866a0f1835220762369db92ef00f",
+    ".assessment/06_decisions": "7e5cb278b069191057c0c74b8440d3f82088ab33d787170eacd0a09816f4be03",
+    ".assessment/07_runbook": "e3a1f4de611cae120a48fe68327df3ec875a172cbae626b63173c6b5fefb20b5",
     ".assessment/gate1-approval.md": "a2b5c6f16cd81dc53a5f1659fc1424d27286ae6cb6351359ebd8fbe7b57cb462",
+    ".assessment/gate2-approval.md": "67bf42b45f257c69e13066df07a48d67832027fe33ca71598857bdee6f0d0fce",
     "estate.yaml": "dd628c86d7ae9cd067e977a3bfda3da3d12224081c9341e38af835b34a5ab769",
     "evidence/gate1/databricks-results.md": "b078f1e18443d3362178c2f5c7877b60a8e0a9c64c49d833e5b7caac3510e738",
     "evidence/gate1/git-results.md": "42f4d99a0afea9ec90cde0c37452f4ba5bae202a4b3c902e1b91e7f29a6fe108",
@@ -202,10 +249,11 @@
     "evidence/gate1/probe_sql.py": "07b54c904f4e89d0d0f84b1022e0416366671f6340c4180e36b69b1e3d5f8d20",
     "evidence/gate1/sql-results.md": "556c3f48ad14c33e706b9d34f49cf998111257f2d4c5c96d377f163a2a1b0247",
     "exports/discovery/manifest.json": "2239005cf05ad56ce5fe3bf759acd60478991cc7fdf2fe1be1d9284026c4bbf9",
-    "exports/prod-pack/README.md": "3b7e1f52e68cdccbc307a8de058900e7f6f08e8d6413a8dc3507cc7647a8f67c",
-    "exports/prod-pack/manifest-template.json": "7bb965fccfa8d322d78b3a7af66b235b86cc4d41d6cebf8287dfdff6e630593c",
-    "exports/prod-pack/sqlserver-agent.sql": "fe76f8a2e710e0e3663092e73b81ea1ba6abdf44db6372c25068703f539467b2",
-    "exports/prod-pack/sqlserver-catalog.sql": "f6d4c2f5cf0304c61aea66672a138595709882cf378a4cd9ee95cc6e8b86b28c",
+    "exports/prod-pack/README.md": "4e8e867c76a91e09715440b7ff9979173594ea8c134b6532c3baf5e65ee795eb",
+    "exports/prod-pack/collect.py": "43a12858ede2055be1d22fc02007dae533b720ed7f68d307774e973e9f8baf76",
+    "exports/prod-pack/manifest-template.json": "432e083379f37e418ab69e2ed4197262b9fe7a250fb6e8ec4792c6c6a91d9b4d",
+    "exports/prod-pack/sqlserver-agent.sql": "1ac7cc33d0c43db6c3f92a0a6ff4a77d8b8996a5238b1bd1f8ae7c36b7547bc6",
+    "exports/prod-pack/sqlserver-catalog.sql": "fb2166c1b3088a1054abd195c7934bf18b3d95a9ba3960810b0957a7717a4f22",
     "inventory/_staging/breadth/sql-fragments.jsonl": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a",
     "inventory/_staging/breadth/summary.json": "338fba30f7b8d4a94fa3f3772cd79864a8d391fc576f8b1e86159452e78aa89a",
     "inventory/_staging/breadth/unresolved.jsonl": "dacb11f4deafb4791d593ba7b949e545ebcd8d095c050655017bf3d2a004ea04",
@@ -213,7 +261,7 @@
     "inventory/_state/units/gate1-attempt-2.json": "d013ce2106c3c28dad4537d3555782025714ba7e6d480178551d9d888eaa7c07",
     "inventory/assets.json": "53596b64a6ddfda09650cc6a13a53cdb2a20f6a2fc0ad5067fe8d33d8e0f12dd",
     "inventory/lineage.json": "dd5f9eb8c6de8749ae8eb9d2c2b7d7f424d2c2bdfb6a9b41e5fb16db6cf9fb09",
-    "inventory/open-questions.json": "7a8335121c2ece3a470db61b1388e4c3d2164761d26f9923c002479cdf5a3801",
+    "inventory/open-questions.json": "234452c7ebc2e591cf3ce7fa89d2ea4c8d55472ca95ea91cc8c55786c6ab2b43",
     "inventory/orchestration-map.json": "6d10e6fff2555a4242e5e75e487c264c4d6512287332c47c0b2b4950452cad52",
     "inventory/target-map.json": "73eea34099bf9629c4af1a6c8310b8eeac6e18ea6b28edae2f0769f13cb2d506",
     "inventory/verification-spec.json": "31d7916359950f5049ab142d97b789b7eaeaaf3d24367983957b98fbc0f52de6",
@@ -221,6 +269,13 @@
     "reports/gate1-access-matrix.csv": "46de96ca787a41ecc14938a80ef504bdeb984fa603afc62175ec3d1000c8e05e",
     "reports/gate1-access.md": "308d2bdbf19c4ecdb069ce53123375b1779816a4222d9379d45d7509884f322c",
     "reports/gate2-plan.md": "8d0977bd6d0e293a5749a04f828a2c0b2a01c4d49e51c561ed3ab7475221697f",
-    "reports/open-questions.md": "274922fea279087fdee39b9570e3042630450e826d0daa46f1cbd013178a1b62"
+    "reports/open-questions.md": "c23ab10f0515d2aa2fd7a754158ab225cd78a0ef12d75cb3c17bc5f631cc3dd9"
+  },
+  "prod_pack": {
+    "status": "awaiting_customer_pack_at_handoff",
+    "request_ref": "exports/prod-pack/README.md",
+    "deadline_utc": "2026-12-12T05:02Z",
+    "received_files": [],
+    "synthetic_policy": "Separate evaluation fixture; never evidence of production usage."
   }
 }

@@ -20,3 +20,6 @@ Run allowance 60 ACUs; Gate 1 soft share 3 ACUs including setup. No authorized u
 2026-12-07T04:42:05Z | plan:sample-picks-and-gate2 | running | assess-sample-verify shortlist, provisional target mapping and proposal; no sample conversion | ACU start unknown
 2026-12-07T04:44:43Z | plan:sample-picks-and-gate2 | done; waiting for exact plan signoff | reports/gate2-plan.md and seven validator-checked provisional inventory documents | elapsed 00:02:38; ACU end unknown
 2026-12-07T04:44:43Z | Gate 2 wait starts; no production metadata request, dispatch, sandbox writes or two-week clock
+2026-12-07T04:46:49Z | Gate 2 released on host | approved exact revision 66318ec by DE and technical owner; owner timestamp 2026-12-07T05:02Z starts clock | host wait 00:02:06; owner-reported cumulative ~6 ACUs
+2026-12-07T04:46:49Z | prod-pack:request | running | assess-prod-pack; scope update, DBA instructions and local dry run | ACU start ~6, owner estimate
+2026-12-07T04:49:00Z | prod-pack:request | collection handoff ready; stop after push and parent-session request | exports/prod-pack/README.md and local dry-run evidence | host work interval 00:02:11; phase consumption unmetered; no samples
