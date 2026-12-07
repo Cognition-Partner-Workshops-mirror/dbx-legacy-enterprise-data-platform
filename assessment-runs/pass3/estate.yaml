@@ -1,0 +1,186 @@
+schema_version: "0.1"
+run_id: "e1-wwi-pass3"
+session_id: "devin-2bb44c2c943841e1b87da118275714a6"
+plugin:
+  name: "estate-assess"
+  version: "0.3.0"
+  repo: "Cognition-Partner-Workshops-mirror/dbx-migration-assessment-plugin"
+  tag: "v0.3.0"
+  commit: "aaebf475edd50dea3b22458dbe0ae6b1065002ac"
+contacts:
+  technical_owner: "Parent Devin Session (devin-d3493c2d48894a47900ad71a8131acc3)"
+  data_engineer: "Parent Devin Session (devin-d3493c2d48894a47900ad71a8131acc3)"
+  dba: "Parent Devin Session (devin-d3493c2d48894a47900ad71a8131acc3)"
+approval_channel: "Run session (devin-2bb44c2c943841e1b87da118275714a6) and run PR (run/e1-wwi-pass3 -> main)"
+write_destination:
+  repo: "Cognition-Partner-Workshops-mirror/dbx-legacy-enterprise-data-platform"
+  branch: "run/e1-wwi-pass3"
+  base_commit: "137c0c044ae9f19e3e29f16dabe02a7a863d2fce"
+  root_path: "assessment-runs/pass3"
+  allow_local_writes: true
+  allow_push: true
+  allow_pr: true
+  allow_merge: false
+  sandbox_catalog: "devin_dev"
+budget:
+  org_cap_acus: null
+  org_cap_note: "Not visible via CLI/API; using approved run budget."
+  run_budget_acus: 60
+  usage_window_days: 90
+  usage_window_defaulted: true
+  proposed_sample_count: 4
+  sample_count_defaulted: true
+  phase_shares_pct:
+    gate1: 5
+    discover: 15
+    first_analysis: 15
+    plan: 5
+    prod_pack: 5
+    deeper_review: 20
+    decide: 10
+    samples: 20
+    readout_audit: 5
+source_repos:
+  legacy_estate:
+    repo: "Cognition-Partner-Workshops-mirror/dbx-legacy-enterprise-data-platform"
+    commit: "137c0c044ae9f19e3e29f16dabe02a7a863d2fce"
+    read_only_outside_root: true
+  target_reference:
+    repo: "Cognition-Partner-Workshops-mirror/dbx-sqlserver-ssis-migration"
+    commit: "92f6e39d4fcefc6a6b02eaf8464949a89e1382c6"
+    read_only: true
+    catalog: "mig_sqlserver_ssis"
+out_of_scope:
+  - path: "oracle/"
+    reason: "Explicitly excluded from E1 scope"
+  - path: "assessment-runs/* (except assessment-runs/pass3/)"
+    reason: "Prior run artifacts excluded from estate input"
+systems:
+  - system_id: "sql-oltp"
+    family: "sqlserver"
+    dialect: "tsql"
+    environment: "non-prod"
+    access_route: "live-nonprod-sqlcmd + git-source"
+    source_paths:
+      - "wwi-ssdt/"
+      - "sqlserver/oltp/"
+    live_endpoint: "127.0.0.1:14331 (container e1-wwi-nonprod, db WideWorldImporters)"
+    credential_handle: "env:E1_READER_PASSWORD (login e1_metadata_reader)"
+    anchors:
+      - "Sales.Orders"
+      - "Integration.GetOrderUpdates"
+    extraction_recipe: "SQL Server metadata catalogs (sys.tables/views/procedures/columns/foreign_keys/synonyms/sql_modules + dm_sql_referenced_entities) + SSDT/SQL static files"
+    expected_workload_evidence: "DBA production pack (object inventory, checksums, 90d normalized query stats)"
+    in_scope: true
+  - system_id: "sql-dw"
+    family: "sqlserver"
+    dialect: "tsql"
+    environment: "non-prod"
+    access_route: "live-nonprod-sqlcmd + git-source"
+    source_paths:
+      - "wwi-dw-ssdt/"
+      - "sqlserver/warehouse/"
+      - "sqlserver/procedures/"
+      - "sqlserver/views/"
+    live_endpoint: "127.0.0.1:14331 (container e1-wwi-nonprod, db WideWorldImportersDW)"
+    credential_handle: "env:E1_READER_PASSWORD (login e1_metadata_reader)"
+    anchors:
+      - "Fact.Sale"
+      - "Integration.usp_LoadFactSale"
+      - "Report.vw_DailySalesTrend"
+    extraction_recipe: "SQL Server metadata catalogs + dm_sql_referenced_entities + SSDT/SQL static files"
+    expected_workload_evidence: "DBA production pack (object inventory, checksums, 90d normalized query stats, row/size aggregates)"
+    in_scope: true
+  - system_id: "sql-staging"
+    family: "sqlserver"
+    dialect: "tsql"
+    environment: "non-prod"
+    access_route: "live-nonprod-sqlcmd-metadata-only + git-source"
+    source_paths:
+      - "sqlserver/control/"
+      - "sqlserver/staging/"
+      - "sqlserver/reference/"
+    live_endpoint: "127.0.0.1:14331 (container e1-wwi-nonprod, db WideWorldImportersStaging)"
+    credential_handle: "env:E1_READER_PASSWORD (login e1_metadata_reader, metadata-only)"
+    anchors:
+      - "stg.Order"
+      - "err.RejectedConstraintViolation"
+    extraction_recipe: "SQL Server metadata catalogs (VIEW DEFINITION only; SELECT denied on user tables) + SQL static files"
+    expected_workload_evidence: "DBA production pack (object inventory, checksums, control batch run aggregates)"
+    in_scope: true
+  - system_id: "sql-security"
+    family: "sqlserver"
+    dialect: "tsql"
+    environment: "export-only"
+    access_route: "git-source"
+    source_paths:
+      - "sqlserver/security/"
+    anchors:
+      - "sqlserver/security/02_database_roles_warehouse.sql"
+    extraction_recipe: "Static SQL security/role script parsing + DBA prod pack grants export"
+    expected_workload_evidence: "DBA production pack (database principals and object grants)"
+    in_scope: true
+  - system_id: "ssis-legacy"
+    family: "ssis"
+    dialect: "dtsx-xml"
+    environment: "export-only"
+    access_route: "git-source"
+    source_paths:
+      - "wwi-ssis/"
+      - "ssis/"
+    anchors:
+      - "wwi-ssis/wwi-ssis/Daily ETL.dtproj"
+      - "ssis/orchestration-plan.json"
+    extraction_recipe: "Static XML parsing of .dtproj/.dtsx/.conmgr + orchestration-plan.json"
+    expected_workload_evidence: "DBA production pack (SSISDB catalog execution history, if available)"
+    in_scope: true
+  - system_id: "sql-agent"
+    family: "scheduler"
+    dialect: "tsql-msdb"
+    environment: "export-only"
+    access_route: "git-source"
+    source_paths:
+      - "sqlserver/agent/"
+    anchors:
+      - "sqlserver/agent/10_job_WWI_Daily_ETL.sql"
+    extraction_recipe: "Static T-SQL parsing of sp_add_job/sp_add_jobstep/sp_add_schedule/sp_attach_schedule (read-only inspection)"
+    expected_workload_evidence: "DBA production pack (msdb SQL Agent job run history, if available)"
+    in_scope: true
+  - system_id: "ssas-md"
+    family: "bi"
+    dialect: "ssas-xml"
+    environment: "export-only"
+    access_route: "git-source"
+    source_paths:
+      - "wwi-ssasmd/"
+    anchors:
+      - "wwi-ssasmd/wwi-ssasmd/WideWorldImportersMultidimensionalCube.dwproj"
+    extraction_recipe: "Static XML parsing of .dwproj/.ds/.dsv/.dim/.cube/.partitions"
+    expected_workload_evidence: "None expected from SQL prod pack (SSAS usage unknown unless supplied)"
+    in_scope: true
+  - system_id: "pbi-reports"
+    family: "bi"
+    dialect: "powerbi-pbix"
+    environment: "export-only"
+    access_route: "git-source-safe-metadata-only"
+    source_paths:
+      - "power-bi-dashboards/"
+    anchors:
+      - "power-bi-dashboards/WWI-SalesOrders.pbix"
+      - "power-bi-dashboards/WWIDW-Sales.pbix"
+    extraction_recipe: "Safe non-model PBIX metadata only (Report/Layout, Metadata, zip manifest); embedded DataModel NOT opened"
+    expected_workload_evidence: "None expected from SQL prod pack (Power BI usage unknown unless supplied)"
+    in_scope: true
+  - system_id: "dbx-target"
+    family: "databricks"
+    dialect: "databricks-sql"
+    environment: "non-prod"
+    access_route: "databricks-cli-oidc + statements-api"
+    live_endpoint: "dbc-c22a0245-3975.cloud.databricks.com (warehouse 6dc4b80538621b7b)"
+    credential_handle: "file-oidc (~/.databrickscfg, principal c11e1fd8-d2cd-4875-9bfc-7214af64ca4f)"
+    anchors:
+      - "devin_dev"
+      - "mig_sqlserver_ssis.daily_sales_gold"
+    extraction_recipe: "Unity Catalog metadata + Databricks SQL Statements API for approved Gate 2 samples only"
+    expected_workload_evidence: "Sample conversion and parity execution evidence in devin_dev"
+    in_scope: true
