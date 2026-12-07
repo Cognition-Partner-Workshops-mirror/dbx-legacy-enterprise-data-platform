@@ -1,0 +1,69 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass1",
+  "generated_at": "2026-12-07T04:41:16Z",
+  "generator": "estate-assess@0.1.0",
+  "provisional": true,
+  "questions": [
+    {
+      "id": "Q-001",
+      "question": "Approve this exact Gate 2 plan revision as both DE and technical owner, including in-scope systems and the production-pack contract?",
+      "assumption": "No approval until explicit role- and revision-bound parent-session response.",
+      "owner": "DE and technical owner",
+      "status": "open",
+      "blocking": "gate",
+      "affects": [],
+      "raised_at": "2026-12-07T04:41:16Z"
+    },
+    {
+      "id": "Q-002",
+      "question": "Approve the bounded non-Federation copy and fixture route, its sandbox grants, proposed TTL, cleanup owner and the per-sample caps?",
+      "assumption": "No data access for samples, transfer or sandbox writes before approval and prerequisites.",
+      "owner": "DE and technical owner",
+      "status": "open",
+      "blocking": "gate",
+      "affects": [
+        "sql-wwi-oltp:table:sales.orders",
+        "sql-wwi-dw:table:fact.sale",
+        "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+      ],
+      "raised_at": "2026-12-07T04:41:16Z"
+    },
+    {
+      "id": "Q-003",
+      "question": "Confirm the production database and scheduler scope, and which of the human-owned sanitized usage exports can be supplied?",
+      "assumption": "Unknown production presence and usage; no collection requested yet.",
+      "owner": "DBA",
+      "status": "open",
+      "blocking": "none",
+      "affects": [],
+      "raised_at": "2026-12-07T04:41:16Z"
+    },
+    {
+      "id": "Q-004",
+      "question": "Provide an authorized ACU meter or designate a cap monitor and budget stop signal before sample dispatch?",
+      "assumption": "Actual spend unknown; planned ceilings are not measured spend; hold dispatch until confirmed remaining allowance.",
+      "owner": "technical owner",
+      "status": "open",
+      "blocking": "none",
+      "affects": [
+        "sql-wwi-oltp:table:sales.orders",
+        "sql-wwi-dw:table:fact.sale",
+        "sql-wwi-oltp:procedure:integration.getcustomerupdates",
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+      ],
+      "raised_at": "2026-12-07T04:41:16Z"
+    },
+    {
+      "id": "Q-005",
+      "question": "Who owns production retention, BI repointing and authorization of downstream target paths by domain?",
+      "assumption": "No retirement or final publish path proposed; provisional pattern mapping only.",
+      "owner": "technical owner",
+      "status": "open",
+      "blocking": "disposition",
+      "affects": [],
+      "raised_at": "2026-12-07T04:41:16Z"
+    }
+  ]
+}

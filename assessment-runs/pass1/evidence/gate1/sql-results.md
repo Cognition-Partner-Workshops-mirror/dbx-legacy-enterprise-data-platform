@@ -17,3 +17,7 @@ Dedicated e1_metadata_reader used host ODBC Driver 18 on TCP loopback, not the b
 - DW: sys.sql_expression_dependencies SELECT denied (229); sys.dm_sql_referenced_entities returned 12 dependency metadata rows for etl.usp_StartBatch.
 - Staging: identity unchanged; stg.vw_OrderLineReadyForFact visible=1 and definition=1. sys.sql_expression_dependencies SELECT denied (229); sys.dm_sql_referenced_entities returned 42 dependency metadata rows for the anchor view.
 - No grants changed. Targeted dependency visibility is demonstrated; bulk catalog visibility is not.
+
+## Post-approval OLTP dependency addendum
+
+2026-12-07T04:34:55Z (execution host): `python probe_sql.py sql-wwi-oltp:dependencies` under the same dedicated reader. The bulk `sys.sql_expression_dependencies` SELECT was denied (229); `sys.dm_sql_referenced_entities` returned 29 metadata rows for `Returns.usp_AuthorizeReturn`. No grant or Gate 1 approval scope changed.

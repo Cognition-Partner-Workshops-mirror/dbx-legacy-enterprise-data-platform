@@ -1,0 +1,362 @@
+{
+  "captured_utc": "2026-12-07T04:38:12Z",
+  "source_revision": "137c0c044ae9f19e3e29f16dabe02a7a863d2fce",
+  "git_inputs": "exports/discovery/git-inputs.json",
+  "omissions": "exports/discovery/git-omissions.jsonl",
+  "systems": {
+    "sql-wwi-oltp": {
+      "input_allowlist": [
+        "wwi-ssdt/",
+        "sqlserver/oltp/",
+        "sqlserver/security/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/sql-wwi-oltp-columns.jsonl",
+          "count": 2255,
+          "sha256": "0dd2299cc023fa3299adf563ea95bd5a3d00b877c254a3cd3d42cd0283eb4741",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-constraints.jsonl",
+          "count": 1025,
+          "sha256": "ae9572a757a554bdcd66a93db2462e4f405f4529bf3e0eadb4fe57010df8f6ca",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-foreign_keys.jsonl",
+          "count": 338,
+          "sha256": "36394f617173576b464b9d0547c6f1b8ae82534aa12c57188117d78990ce99da",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-git.jsonl",
+          "count": 403,
+          "sha256": "44ed349171152f1b12d742f72b1880b0768802876cf5120a98352b4ec1132d65",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-indexes.jsonl",
+          "count": 799,
+          "sha256": "2fd1b55f4615a23090a4892ab88788b2c109168c4e9bffcd031ec87d77d32757",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-objects.jsonl",
+          "count": 256,
+          "sha256": "7c8d111e438b5d98265294b99760165ec79620566c44e1642eef561d200e5078",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-role_grants.jsonl",
+          "count": 228,
+          "sha256": "d9f25379ab2c73e4af7c918cae21bb3286580802d4560f91082fc5554440e12b",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-row_estimates.jsonl",
+          "count": 120,
+          "sha256": "fbc713754504f71244a271ffcba3c4ceff3d8cfae0536da3c4423e84dae032aa",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-oltp-targeted_dependencies.jsonl",
+          "count": 29,
+          "sha256": "bb1286c931459002a7cab20aef4e391c0d87620d6713039e27b1492990cebf52",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        }
+      ],
+      "permission_boundary": "read-only local SQL metadata and immutable Git",
+      "omissions": "No production claims, raw SQL definitions, personal grants, source rows or bulk SQL dependency catalog. Targeted dependencies and FK metadata only. Non-prod source catalog objects restricted to declared SQL type set; source declarations not deployment proof.",
+      "syntax": "T-SQL catalog plus declaration and lexical markers"
+    },
+    "sql-wwi-dw": {
+      "input_allowlist": [
+        "wwi-dw-ssdt/",
+        "sqlserver/control/",
+        "sqlserver/warehouse/",
+        "sqlserver/procedures/",
+        "sqlserver/views/",
+        "sqlserver/security/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/sql-wwi-dw-columns.jsonl",
+          "count": 4094,
+          "sha256": "3a182264f62920a5c248cf9f29bf9bce2e4ade778effca9acd97fcce9d225f87",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-constraints.jsonl",
+          "count": 421,
+          "sha256": "df9f707710bf88906ec3d3b744847282923089ed524625bfccfa75ca6fc0d38b",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-foreign_keys.jsonl",
+          "count": 93,
+          "sha256": "99b6faf31cb6b9259da7fc46e74e4a29beb8429559cd54a3c4f19f33b8fd19a6",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-git.jsonl",
+          "count": 310,
+          "sha256": "385869f9c975a03b302dd6e75011296f09dc24abfbc792ccdbf666af4a775b67",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-indexes.jsonl",
+          "count": 1351,
+          "sha256": "15afc40f88b977cf39ccba57296762261b204f67135fa70f1b21ae073b841d94",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-objects.jsonl",
+          "count": 312,
+          "sha256": "660667597f0aba8ce8c0ae5425261d95196b85294359aa8a6eec93cbaea9e9c7",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-role_grants.jsonl",
+          "count": 228,
+          "sha256": "d9f25379ab2c73e4af7c918cae21bb3286580802d4560f91082fc5554440e12b",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-row_estimates.jsonl",
+          "count": 133,
+          "sha256": "22e8422254acf7655a04eeafdf5739458512d3e73ef3689b244094cdf907655f",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-dw-targeted_dependencies.jsonl",
+          "count": 12,
+          "sha256": "c2288ba33df1c4d3ac791442c754cf699bf411a0bd9fd22c44e2f4d8c92cb32a",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        }
+      ],
+      "permission_boundary": "read-only local SQL metadata and immutable Git",
+      "omissions": "No production claims, raw SQL definitions, personal grants, source rows or bulk SQL dependency catalog. Targeted dependencies and FK metadata only. Non-prod source catalog objects restricted to declared SQL type set; source declarations not deployment proof.",
+      "syntax": "T-SQL catalog plus declaration and lexical markers"
+    },
+    "sql-wwi-staging": {
+      "input_allowlist": [
+        "sqlserver/staging/",
+        "sqlserver/control/",
+        "sqlserver/reference/",
+        "sqlserver/security/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/sql-wwi-staging-columns.jsonl",
+          "count": 3432,
+          "sha256": "3d5d87bfcba9191d058c8d7195a7e8dcab4deef96fb118b9243644c7e9087ed9",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-constraints.jsonl",
+          "count": 537,
+          "sha256": "270504e68e1ab6ec2a0b89ccfba09ad659f741cccb7bb326a808814aaa706ac0",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-foreign_keys.jsonl",
+          "count": 4,
+          "sha256": "a433a513bc18ad4d915d6d825180158291b24d05779e96ecfdec702bf18ae767",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-git.jsonl",
+          "count": 264,
+          "sha256": "9f355df9af8e94e0ac492aab8c6ca3150d7b3367d603c5cb5b61739ca1c1720a",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-indexes.jsonl",
+          "count": 461,
+          "sha256": "a14ede0493659889d3579249e696924414886d2a70591b1538fe93d1c1ee4d47",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-objects.jsonl",
+          "count": 260,
+          "sha256": "811813dc267e30f904f1605166dc9ce17af2067a1041dfb21698a552a3dd6b5a",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-role_grants.jsonl",
+          "count": 228,
+          "sha256": "d9f25379ab2c73e4af7c918cae21bb3286580802d4560f91082fc5554440e12b",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-row_estimates.jsonl",
+          "count": 157,
+          "sha256": "ee680d37ae235fc0fbd3094350fb49da128182134afb31fe9bbf53fdbc5a2aa1",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        },
+        {
+          "path": "exports/discovery/sql-wwi-staging-targeted_dependencies.jsonl",
+          "count": 42,
+          "sha256": "ea7c59bc9921e74b22d67b9785a3f66855c1d1f4f7e7df47f646b5ac50179429",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:sqlserver-reader@1",
+          "basis": "SQL Server 16.0.4315.2; e1_metadata_reader scoped metadata visibility"
+        }
+      ],
+      "permission_boundary": "read-only local SQL metadata and immutable Git",
+      "omissions": "No production claims, raw SQL definitions, personal grants, source rows or bulk SQL dependency catalog. Targeted dependencies and FK metadata only. Non-prod source catalog objects restricted to declared SQL type set; source declarations not deployment proof.",
+      "syntax": "T-SQL catalog plus declaration and lexical markers"
+    },
+    "ssis-wwi-stock": {
+      "input_allowlist": [
+        "wwi-ssis/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/ssis-wwi-stock-git.jsonl",
+          "count": 1,
+          "sha256": "9acb321beba6a9325f76d70feff4ac08553f32e2884243704ec041c303e23515",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        }
+      ],
+      "permission_boundary": "immutable Git; export-only",
+      "omissions": "No runtime package activation or history; component/SQL string bodies omitted.",
+      "syntax": "static XML, versioned JSON or T-SQL scheduler declaration"
+    },
+    "ssis-wwi-custom": {
+      "input_allowlist": [
+        "ssis/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/ssis-wwi-custom-git.jsonl",
+          "count": 339,
+          "sha256": "25643fa79bca358fc28c6303ce1d9040853cbfec0db7a59566832b6b292f79d2",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        }
+      ],
+      "permission_boundary": "immutable Git; export-only",
+      "omissions": "Static project manifests and source plan, not deployed SSISDB. No parameter values/embedded SQL bodies, no live history or Oracle source inspection.",
+      "syntax": "static XML, versioned JSON or T-SQL scheduler declaration"
+    },
+    "agent-wwi": {
+      "input_allowlist": [
+        "sqlserver/agent/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/agent-wwi-git.jsonl",
+          "count": 24,
+          "sha256": "08658a4b8e26ba82200d9b37089ccb99650e07997f96aed717d12c6312a79089",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        }
+      ],
+      "permission_boundary": "immutable Git; export-only",
+      "omissions": "Pinned source definitions only; no runtime history, command bodies or credential values.",
+      "syntax": "static XML, versioned JSON or T-SQL scheduler declaration"
+    },
+    "ssas-wwi": {
+      "input_allowlist": [
+        "wwi-ssasmd/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/ssas-wwi-git.jsonl",
+          "count": 16,
+          "sha256": "e433dcb09783f307af5da5abe9f9610f822c72038901a2e90cef234c854cba88",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        }
+      ],
+      "permission_boundary": "immutable Git; export-only",
+      "omissions": "Canonical project members only; machine-specific variants excluded; no cube cells, usage or refresh.",
+      "syntax": "static XML, versioned JSON or T-SQL scheduler declaration"
+    },
+    "pbi-wwi": {
+      "input_allowlist": [
+        "power-bi-dashboards/"
+      ],
+      "files": [
+        {
+          "path": "exports/discovery/pbi-wwi-git.jsonl",
+          "count": 2,
+          "sha256": "8dbffe6fab644f9b0dc0bc0cc9c4a29375042e866041a60a7893d87306b54172",
+          "format": "UTF-8 JSONL object per record",
+          "collector": "agent-authored:static-structure@1",
+          "basis": "pinned Git revision"
+        }
+      ],
+      "permission_boundary": "immutable Git; export-only",
+      "omissions": "Report definitions only; no DataModel, DataMashup, cache, refresh or usage reads. Semantic-model metadata deferred at Gate 1.",
+      "syntax": "static XML, versioned JSON or T-SQL scheduler declaration"
+    },
+    "dbx-assessment": {
+      "files": [],
+      "omissions": "Gate 1 verified devin_dev only; target is not a legacy estate export."
+    },
+    "dba-pack": {
+      "files": [],
+      "omissions": "No production intake before approval and separate DBA request."
+    }
+  }
+}

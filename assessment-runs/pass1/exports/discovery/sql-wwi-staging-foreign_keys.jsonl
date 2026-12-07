@@ -1,0 +1,4 @@
+{"column_name": "BatchId", "constraint_name": "FK_BatchStep_Batch", "is_disabled": false, "name": "BatchStep", "referenced_column": "BatchId", "referenced_name": "Batch", "referenced_schema": "etl", "schema_name": "etl"}
+{"column_name": "BatchId", "constraint_name": "FK_PackageExecution_Batch", "is_disabled": false, "name": "PackageExecution", "referenced_column": "BatchId", "referenced_name": "Batch", "referenced_schema": "etl", "schema_name": "etl"}
+{"column_name": "BatchStepId", "constraint_name": "FK_PackageExecution_BatchStep", "is_disabled": false, "name": "PackageExecution", "referenced_column": "BatchStepId", "referenced_name": "BatchStep", "referenced_schema": "etl", "schema_name": "etl"}
+{"column_name": "PackageExecutionId", "constraint_name": "FK_RowCountAudit_PackageExecution", "is_disabled": false, "name": "RowCountAudit", "referenced_column": "PackageExecutionId", "referenced_name": "PackageExecution", "referenced_schema": "etl", "schema_name": "etl"}

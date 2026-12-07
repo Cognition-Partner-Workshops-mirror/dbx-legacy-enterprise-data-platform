@@ -1,0 +1,421 @@
+{"constraint_name": "DF_Aggregate_Customer_360_Anonymised_Flag", "name": "Customer 360", "schema_name": "Aggregate", "type": "D "}
+{"constraint_name": "PK_Aggregate_Customer_360", "name": "Customer 360", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Customer_Rolling_12_Month", "name": "Customer Rolling 12 Month", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Daily_Inventory_Health", "name": "Daily Inventory Health", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Daily_Sales_Summary", "name": "Daily Sales Summary", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Delivery_Performance_Summary", "name": "Delivery Performance Summary", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Finance_Close_Summary", "name": "Finance Close Summary", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Monthly_Margin_Analysis", "name": "Monthly Margin Analysis", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "DF_Aggregate_Monthly_Sales_Summary_Period_Closed_Flag", "name": "Monthly Sales Summary", "schema_name": "Aggregate", "type": "D "}
+{"constraint_name": "PK_Aggregate_Monthly_Sales_Summary", "name": "Monthly Sales Summary", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Product_Performance", "name": "Product Performance", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Promotion_Effectiveness", "name": "Promotion Effectiveness", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Regional_Sales_Performance", "name": "Regional Sales Performance", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "PK_Aggregate_Supplier_Performance", "name": "Supplier Performance", "schema_name": "Aggregate", "type": "PK"}
+{"constraint_name": "DF_Dimension_Buying_Group_Key", "name": "Buying Group", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Buying_Group", "name": "Buying Group", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Carrier_Key", "name": "Carrier", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Carrier", "name": "Carrier", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Carrier_Service", "name": "Carrier", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_City_City_Key", "name": "City", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_City", "name": "City", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Cost_Center_Key", "name": "Cost Center", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Cost_Center", "name": "Cost Center", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Country_Key", "name": "Country", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Country", "name": "Country", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Country_Code", "name": "Country", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Currency_Key", "name": "Currency", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Currency", "name": "Currency", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Currency_Code", "name": "Currency", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Customer_Customer_Key", "name": "Customer", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Customer", "name": "Customer", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "CK_Dimension_Customer_Buying_Group_Bridge_Factor", "name": "Customer Buying Group Bridge", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "PK_Dimension_Customer_Buying_Group_Bridge", "name": "Customer Buying Group Bridge", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Customer_Buying_Group_Bridge_Period", "name": "Customer Buying Group Bridge", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Customer_Category_Key", "name": "Customer Category", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Customer_Category", "name": "Customer Category", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Customer_Category_Code", "name": "Customer Category", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Customer_Demographic_Key", "name": "Customer Demographic", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Customer_Demographic", "name": "Customer Demographic", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Customer_Demographic_Profile", "name": "Customer Demographic", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "CK_Dimension_Customer_Segment_Region", "name": "Customer Segment", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Customer_Segment_Key", "name": "Customer Segment", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Customer_Segment", "name": "Customer Segment", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "PK_Dimension_Date", "name": "Date", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Employee_Employee_Key", "name": "Employee", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Employee", "name": "Employee", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "CK_Dimension_Employee_Territory_Bridge_Factor", "name": "Employee Territory Bridge", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "CK_Dimension_Employee_Territory_Bridge_Role", "name": "Employee Territory Bridge", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "PK_Dimension_Employee_Territory_Bridge", "name": "Employee Territory Bridge", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Employee_Territory_Bridge_Period", "name": "Employee Territory Bridge", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "PK_Dimension_Fiscal_Calendar", "name": "Fiscal Calendar", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Fiscal_Calendar_Country_Date", "name": "Fiscal Calendar", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "CK_Dimension_Geography_Tax_Regime", "name": "Geography", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Geography_Key", "name": "Geography", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Geography", "name": "Geography", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Geography_Country_Subdivision", "name": "Geography", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "CK_Dimension_GL_Account_Balance_Side", "name": "GL Account", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_GL_Account_Key", "name": "GL Account", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_GL_Account", "name": "GL Account", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_GL_Account_Code", "name": "GL Account", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Loyalty_Tier_Key", "name": "Loyalty Tier", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Loyalty_Tier", "name": "Loyalty Tier", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Loyalty_Tier_Code", "name": "Loyalty Tier", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Order_Status_Junk_Key", "name": "Order Status Junk", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Order_Status_Junk", "name": "Order Status Junk", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Order_Status_Junk_Hash", "name": "Order Status Junk", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Payment_Method_Payment_Method_Key", "name": "Payment Method", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Payment_Method", "name": "Payment Method", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "CK_Dimension_Payment_Terms_Rule", "name": "Payment Terms", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Payment_Terms_Key", "name": "Payment Terms", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Payment_Terms", "name": "Payment Terms", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Payment_Terms_Code", "name": "Payment Terms", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Product_Category_Key", "name": "Product Category", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Product_Category", "name": "Product Category", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Product_Category_Code", "name": "Product Category", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "CK_Dimension_Product_Hierarchy_Level", "name": "Product Hierarchy", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Product_Hierarchy_Key", "name": "Product Hierarchy", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "FK_Dimension_Product_Hierarchy_Parent", "name": "Product Hierarchy", "schema_name": "Dimension", "type": "F "}
+{"constraint_name": "PK_Dimension_Product_Hierarchy", "name": "Product Hierarchy", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Product_Hierarchy_Node", "name": "Product Hierarchy", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Promotion_Key", "name": "Promotion", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Promotion", "name": "Promotion", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Region_Key", "name": "Region", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Region", "name": "Region", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Region_Code", "name": "Region", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Return_Reason_Key", "name": "Return Reason", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Return_Reason", "name": "Return Reason", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Return_Reason_Code", "name": "Return Reason", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Sales_Channel_Key", "name": "Sales Channel", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Sales_Channel", "name": "Sales Channel", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Sales_Channel_Code", "name": "Sales Channel", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_Dimension_Sales_Territory_Key", "name": "Sales Territory", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Sales_Territory", "name": "Sales Territory", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Sales_Territory_Code", "name": "Sales Territory", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "CK_Dimension_Salesperson_Quota_Basis", "name": "Salesperson", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Salesperson_Salesperson_Key", "name": "Salesperson", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Salesperson", "name": "Salesperson", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Stock_Item_Stock_Item_Key", "name": "Stock Item", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Stock_Item", "name": "Stock Item", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Supplier_Supplier_Key", "name": "Supplier", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Supplier", "name": "Supplier", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Supplier_Category_Key", "name": "Supplier Category", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Supplier_Category", "name": "Supplier Category", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Supplier_Category_Code", "name": "Supplier Category", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "CK_Dimension_Tax_Jurisdiction_Level", "name": "Tax Jurisdiction", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "PK_Dimension_Tax_Jurisdiction", "name": "Tax Jurisdiction", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Tax_Jurisdiction_Period", "name": "Tax Jurisdiction", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "PK_Dimension_Time", "name": "Time", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "CK_Dimension_Transaction_Type_Sign", "name": "Transaction Type", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Transaction_Type_Transaction_Type_Key", "name": "Transaction Type", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Transaction_Type", "name": "Transaction Type", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "CK_Dimension_Vendor_Contract_Price_Protection", "name": "Vendor Contract", "schema_name": "Dimension", "type": "C "}
+{"constraint_name": "DF_Dimension_Vendor_Contract_Key", "name": "Vendor Contract", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Vendor_Contract", "name": "Vendor Contract", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "DF_Dimension_Warehouse_Site_Key", "name": "Warehouse Site", "schema_name": "Dimension", "type": "D "}
+{"constraint_name": "PK_Dimension_Warehouse_Site", "name": "Warehouse Site", "schema_name": "Dimension", "type": "PK"}
+{"constraint_name": "UQ_Dimension_Warehouse_Site_Code", "name": "Warehouse Site", "schema_name": "Dimension", "type": "UQ"}
+{"constraint_name": "DF_ArchiveExpiryList_IsDeleted", "name": "ArchiveExpiryList", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_ArchiveExpiryList_ListedAtUtc", "name": "ArchiveExpiryList", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_ArchiveExpiryList", "name": "ArchiveExpiryList", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_ArchiveExpiryList_Path", "name": "ArchiveExpiryList", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "CK_Batch_Status", "name": "Batch", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_Batch_InitiatedBy", "name": "Batch", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_Batch_StartedAtUtc", "name": "Batch", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_Batch_Status", "name": "Batch", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_Batch", "name": "Batch", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_BatchArchive_ArchivedAtUtc", "name": "BatchArchive", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_BatchArchive", "name": "BatchArchive", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_BatchArchive_Batch", "name": "BatchArchive", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_BatchHold_IsCleared", "name": "BatchHold", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_BatchHold_RaisedAtUtc", "name": "BatchHold", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_BatchHold", "name": "BatchHold", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_BatchStep_Status", "name": "BatchStep", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_BatchStep_Attempt", "name": "BatchStep", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_BatchStep_StartedAtUtc", "name": "BatchStep", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_BatchStep_Status", "name": "BatchStep", "schema_name": "etl", "type": "D "}
+{"constraint_name": "FK_BatchStep_Batch", "name": "BatchStep", "schema_name": "etl", "type": "F "}
+{"constraint_name": "PK_BatchStep", "name": "BatchStep", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_BatchStepRerunRequest_Status", "name": "BatchStepRerunRequest", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_BatchStepRerunRequest_AttemptNumber", "name": "BatchStepRerunRequest", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_BatchStepRerunRequest_RequestedAtUtc", "name": "BatchStepRerunRequest", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_BatchStepRerunRequest_RequestStatus", "name": "BatchStepRerunRequest", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_BatchStepRerunRequest", "name": "BatchStepRerunRequest", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_Configuration_DataType", "name": "Configuration", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_Configuration_DataType", "name": "Configuration", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_Configuration_Environment", "name": "Configuration", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_Configuration_Modified", "name": "Configuration", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_Configuration_Sensitive", "name": "Configuration", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_Configuration", "name": "Configuration", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_Configuration_Key", "name": "Configuration", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_ControlPurgeAudit_RunAtUtc", "name": "ControlPurgeAudit", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_ControlPurgeAudit", "name": "ControlPurgeAudit", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_DataQualityResult_Status", "name": "DataQualityResult", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_DataQualityResult_EvaluatedAtUtc", "name": "DataQualityResult", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_DataQualityResult", "name": "DataQualityResult", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_DataQualityRule_Severity", "name": "DataQualityRule", "schema_name": "etl", "type": "C "}
+{"constraint_name": "CK_DataQualityRule_Threshold", "name": "DataQualityRule", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_DataQualityRule_CreatedAtUtc", "name": "DataQualityRule", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_DataQualityRule_DimensionCode", "name": "DataQualityRule", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_DataQualityRule_IsActive", "name": "DataQualityRule", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_DataQualityRule_SeverityCode", "name": "DataQualityRule", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_DataQualityRule_ThresholdValue", "name": "DataQualityRule", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_DataQualityRule", "name": "DataQualityRule", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_DataQualityRule_RuleCode", "name": "DataQualityRule", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "CK_DataQualityRuleException_Window", "name": "DataQualityRuleException", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_DataQualityRuleException_CreatedAtUtc", "name": "DataQualityRuleException", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_DataQualityRuleException", "name": "DataQualityRuleException", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_ErrorLog_Severity", "name": "ErrorLog", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_ErrorLog_LoggedAtUtc", "name": "ErrorLog", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_ErrorLog_Severity", "name": "ErrorLog", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_ErrorLog", "name": "ErrorLog", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_FactRekeyQueue_Status", "name": "FactRekeyQueue", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_FactRekeyQueue_AttemptCount", "name": "FactRekeyQueue", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_FactRekeyQueue_QueuedAtUtc", "name": "FactRekeyQueue", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_FactRekeyQueue_QueueStatus", "name": "FactRekeyQueue", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_FactRekeyQueue", "name": "FactRekeyQueue", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_FileControlTotal_ReceivedAtUtc", "name": "FileControlTotal", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_FileControlTotal", "name": "FileControlTotal", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_FileControlTotal_File", "name": "FileControlTotal", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_FileIngestionLog_ReceivedAtUtc", "name": "FileIngestionLog", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_FileIngestionLog_Status", "name": "FileIngestionLog", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_FileIngestionLog", "name": "FileIngestionLog", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_FxRateAvailability_CheckedAtUtc", "name": "FxRateAvailability", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_FxRateAvailability_IsComplete", "name": "FxRateAvailability", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_FxRateAvailability_RateCount", "name": "FxRateAvailability", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_FxRateAvailability", "name": "FxRateAvailability", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_FxRateAvailability", "name": "FxRateAvailability", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "CK_InboundFileRegister_Status", "name": "InboundFileRegister", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_InboundFileRegister_BadFileCount", "name": "InboundFileRegister", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_InboundFileRegister_IsArchived", "name": "InboundFileRegister", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_InboundFileRegister_IsQuarantined", "name": "InboundFileRegister", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_InboundFileRegister_ProcessingStatus", "name": "InboundFileRegister", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_InboundFileRegister_ReceivedAtUtc", "name": "InboundFileRegister", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_InboundFileRegister", "name": "InboundFileRegister", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "PK_LoadVolumeHistory", "name": "LoadVolumeHistory", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_LoadVolumeHistory", "name": "LoadVolumeHistory", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_MaintenanceLog_RecordedAtUtc", "name": "MaintenanceLog", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_MaintenanceLog", "name": "MaintenanceLog", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_OperatorNotification_Severity", "name": "OperatorNotification", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_OperatorNotification_IsAcknowledged", "name": "OperatorNotification", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_OperatorNotification_RaisedAtUtc", "name": "OperatorNotification", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_OperatorNotification_Severity", "name": "OperatorNotification", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_OperatorNotification", "name": "OperatorNotification", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_PackageDependency_Type", "name": "PackageDependency", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_PackageDependency_Type", "name": "PackageDependency", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_PackageDependency", "name": "PackageDependency", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_PackageDependency", "name": "PackageDependency", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "CK_PackageExecution_Status", "name": "PackageExecution", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_PackageExecution_Attempt", "name": "PackageExecution", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_PackageExecution_Machine", "name": "PackageExecution", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_PackageExecution_Started", "name": "PackageExecution", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_PackageExecution_Status", "name": "PackageExecution", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_PackageExecution_User", "name": "PackageExecution", "schema_name": "etl", "type": "D "}
+{"constraint_name": "FK_PackageExecution_Batch", "name": "PackageExecution", "schema_name": "etl", "type": "F "}
+{"constraint_name": "FK_PackageExecution_BatchStep", "name": "PackageExecution", "schema_name": "etl", "type": "F "}
+{"constraint_name": "PK_PackageExecution", "name": "PackageExecution", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "CK_PreflightResult_Status", "name": "PreflightResult", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_PreflightResult_CheckedAtUtc", "name": "PreflightResult", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_PreflightResult", "name": "PreflightResult", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_PurgeAudit_PurgedAtUtc", "name": "PurgeAudit", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_PurgeAudit_RowsDeleted", "name": "PurgeAudit", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_PurgeAudit", "name": "PurgeAudit", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "PK_ReconciliationExemption", "name": "ReconciliationExemption", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_ReconciliationExemption", "name": "ReconciliationExemption", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_ReconciliationResult_EvaluatedAtUtc", "name": "ReconciliationResult", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_ReconciliationResult", "name": "ReconciliationResult", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_RegionPeriodStatus_UpdatedAtUtc", "name": "RegionPeriodStatus", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_RegionPeriodStatus", "name": "RegionPeriodStatus", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_RegionPeriodStatus_Region", "name": "RegionPeriodStatus", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_RejectedRecord_LoggedAtUtc", "name": "RejectedRecord", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_RejectedRecord_Reprocessed", "name": "RejectedRecord", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_RejectedRecord", "name": "RejectedRecord", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_RejectedRecordStaging_LandedAtUtc", "name": "RejectedRecordStaging", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_RejectedRecordStaging", "name": "RejectedRecordStaging", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_RequiredConfigurationKey_IsMandatory", "name": "RequiredConfigurationKey", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_RequiredConfigurationKey", "name": "RequiredConfigurationKey", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_RequiredConfigurationKey", "name": "RequiredConfigurationKey", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_RowCountAudit_Recorded", "name": "RowCountAudit", "schema_name": "etl", "type": "D "}
+{"constraint_name": "FK_RowCountAudit_PackageExecution", "name": "RowCountAudit", "schema_name": "etl", "type": "F "}
+{"constraint_name": "PK_RowCountAudit", "name": "RowCountAudit", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "DF_RowCountTolerance_TolerancePercent", "name": "RowCountTolerance", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_RowCountTolerance", "name": "RowCountTolerance", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_RowCountTolerance_Object", "name": "RowCountTolerance", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_SourceSystem_IsActive", "name": "SourceSystem", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_SourceSystem_TimeZone", "name": "SourceSystem", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_SourceSystem_ValidFrom", "name": "SourceSystem", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_SourceSystem", "name": "SourceSystem", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_SourceSystem_Code", "name": "SourceSystem", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_StagingTableRegister_IsPurgeEligible", "name": "StagingTableRegister", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_StagingTableRegister", "name": "StagingTableRegister", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_StagingTableRegister", "name": "StagingTableRegister", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "DF_SupplierScoringWeight_EffectiveFrom", "name": "SupplierScoringWeight", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_SupplierScoringWeight", "name": "SupplierScoringWeight", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_SupplierScoringWeight_Region", "name": "SupplierScoringWeight", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "CK_Watermark_Type", "name": "Watermark", "schema_name": "etl", "type": "C "}
+{"constraint_name": "DF_Watermark_IsLocked", "name": "Watermark", "schema_name": "etl", "type": "D "}
+{"constraint_name": "DF_Watermark_Lookback", "name": "Watermark", "schema_name": "etl", "type": "D "}
+{"constraint_name": "PK_Watermark", "name": "Watermark", "schema_name": "etl", "type": "PK"}
+{"constraint_name": "UQ_Watermark_Object", "name": "Watermark", "schema_name": "etl", "type": "UQ"}
+{"constraint_name": "FK_Fact_Credit_Note_Credit_Note_Date_Key_Dimension_Date", "name": "Credit Note", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Credit_Note_Customer_Key_Dimension_Customer", "name": "Credit Note", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Credit_Note", "name": "Credit Note", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Customer_Transaction_Customer_Key_Dimension_Customer", "name": "Customer Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Customer_Transaction_Transaction_Date_Key_Dimension_Date", "name": "Customer Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Customer_Transaction_Transaction_Type_Key_Dimension_Transaction Type", "name": "Customer Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Customer_Transaction", "name": "Customer Transaction", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Daily_Backlog_Snapshot_Date_Key_Dimension_Date", "name": "Daily Backlog", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Daily_Backlog_Stock_Item_Key_Dimension_Stock Item", "name": "Daily Backlog", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Daily_Backlog", "name": "Daily Backlog", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Daily_Inventory_Snapshot_Snapshot_Date_Key_Dimension_Date", "name": "Daily Inventory Snapshot", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Daily_Inventory_Snapshot_Stock_Item_Key_Dimension_Stock Item", "name": "Daily Inventory Snapshot", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Daily_Inventory_Snapshot", "name": "Daily Inventory Snapshot", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Daily_Sales_Snapshot_Bonus_Locked_Flag", "name": "Daily Sales Snapshot", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Daily_Sales_Snapshot_Salesperson_Key_Dimension_Salesperson", "name": "Daily Sales Snapshot", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Daily_Sales_Snapshot_Snapshot_Date_Key_Dimension_Date", "name": "Daily Sales Snapshot", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Daily_Sales_Snapshot", "name": "Daily Sales Snapshot", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Fact_Load_Hold_First_Held_Datetime", "name": "Fact Load Hold", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "DF_Fact_Fact_Load_Hold_Hold_Status_Code", "name": "Fact Load Hold", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "DF_Fact_Fact_Load_Hold_Max_Retry_Count", "name": "Fact Load Hold", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "DF_Fact_Fact_Load_Hold_Retry_Count", "name": "Fact Load Hold", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "PK_Fact_Fact_Load_Hold", "name": "Fact Load Hold", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_GL_Posting_Cost_Center_Key_Dimension_Cost Center", "name": "GL Posting", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_GL_Posting_Posting_Date_Key_Dimension_Date", "name": "GL Posting", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_GL_Posting", "name": "GL Posting", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Loyalty_Points_Customer_Key_Dimension_Customer", "name": "Loyalty Points", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Loyalty_Points_Loyalty_Tier_Key_Dimension_Loyalty Tier", "name": "Loyalty Points", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Loyalty_Points_Movement_Date_Key_Dimension_Date", "name": "Loyalty Points", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Loyalty_Points", "name": "Loyalty Points", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Monthly_Ap_Aging_Snapshot_Frozen_Flag", "name": "Monthly Ap Aging", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Monthly_Ap_Aging_Month_End_Date_Key_Dimension_Date", "name": "Monthly Ap Aging", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Monthly_Ap_Aging_Supplier_Key_Dimension_Supplier", "name": "Monthly Ap Aging", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Monthly_Ap_Aging", "name": "Monthly Ap Aging", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Monthly_Ar_Aging_Snapshot_Frozen_Flag", "name": "Monthly Ar Aging", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Monthly_Ar_Aging_Customer_Key_Dimension_Customer", "name": "Monthly Ar Aging", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Monthly_Ar_Aging_Month_End_Date_Key_Dimension_Date", "name": "Monthly Ar Aging", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Monthly_Ar_Aging", "name": "Monthly Ar Aging", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Monthly_Customer_Balance_Customer_Key_Dimension_Customer", "name": "Monthly Customer Balance", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Monthly_Customer_Balance_Month_End_Date_Key_Dimension_Date", "name": "Monthly Customer Balance", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Monthly_Customer_Balance", "name": "Monthly Customer Balance", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Monthly_Salesperson_Performance_Period_Closed_Flag", "name": "Monthly Salesperson Performance", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Monthly_Salesperson_Performance_Period_End_Date_Key_Dimension_Date", "name": "Monthly Salesperson Performance", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Monthly_Salesperson_Performance_Salesperson_Key_Dimension_Salesperson", "name": "Monthly Salesperson Performance", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Monthly_Salesperson_Performance", "name": "Monthly Salesperson Performance", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Movement_Customer_Key_Dimension_Customer", "name": "Movement", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Movement_Date_Key_Dimension_Date", "name": "Movement", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Movement_Stock_Item_Key_Dimension_Stock Item", "name": "Movement", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Movement_Supplier_Key_Dimension_Supplier", "name": "Movement", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Movement_Transaction_Type_Key_Dimension_Transaction Type", "name": "Movement", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Movement", "name": "Movement", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Order_City_Key_Dimension_City", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Customer_Key_Dimension_Customer", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Order_Date_Key_Dimension_Date", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Picked_Date_Key_Dimension_Date", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Picker_Key_Dimension_Employee", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Salesperson_Key_Dimension_Employee", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Stock_Item_Key_Dimension_Stock Item", "name": "Order", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Order", "name": "Order", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Order_Fulfilment_Open_Milestone_Count", "name": "Order Fulfilment", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Order_Fulfilment_Customer_Key_Dimension_Customer", "name": "Order Fulfilment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Fulfilment_Order_Date_Key_Dimension_Date", "name": "Order Fulfilment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Order_Fulfilment_Stock_Item_Key_Dimension_Stock Item", "name": "Order Fulfilment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Order_Fulfilment", "name": "Order Fulfilment", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Payment_Restatement_Version", "name": "Payment", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Payment_Customer_Key_Dimension_Customer", "name": "Payment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Payment_Payment_Date_Key_Dimension_Date", "name": "Payment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Payment_Payment_Method_Key_Dimension_Payment Method", "name": "Payment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Payment", "name": "Payment", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Procure_To_Pay_Open_Milestone_Count", "name": "Procure To Pay", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Procure_To_Pay_Requisition_Date_Key_Dimension_Date", "name": "Procure To Pay", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Procure_To_Pay_Supplier_Key_Dimension_Supplier", "name": "Procure To Pay", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Procure_To_Pay", "name": "Procure To Pay", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Promotion_Eligibility_Customer_Key_Dimension_Customer", "name": "Promotion Eligibility", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Promotion_Eligibility_Eligibility_Start_Date_Key_Dimension_Date", "name": "Promotion Eligibility", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Promotion_Eligibility_Promotion_Key_Dimension_Promotion", "name": "Promotion Eligibility", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Promotion_Eligibility", "name": "Promotion Eligibility", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Purchase_Date_Key_Dimension_Date", "name": "Purchase", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Purchase_Stock_Item_Key_Dimension_Stock Item", "name": "Purchase", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Purchase_Supplier_Key_Dimension_Supplier", "name": "Purchase", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Purchase", "name": "Purchase", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Purchase_Receipt_Receipt_Date_Key_Dimension_Date", "name": "Purchase Receipt", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Purchase_Receipt_Stock_Item_Key_Dimension_Stock Item", "name": "Purchase Receipt", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Purchase_Receipt_Supplier_Key_Dimension_Supplier", "name": "Purchase Receipt", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Purchase_Receipt", "name": "Purchase Receipt", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Return_Customer_Key_Dimension_Customer", "name": "Return", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Return_Return_Date_Key_Dimension_Date", "name": "Return", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Return_Return_Reason_Key_Dimension_Return Reason", "name": "Return", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Return_Stock_Item_Key_Dimension_Stock Item", "name": "Return", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Return", "name": "Return", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Sale_Bill_To_Customer_Key_Dimension_Customer", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sale_City_Key_Dimension_City", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sale_Customer_Key_Dimension_Customer", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sale_Delivery_Date_Key_Dimension_Date", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sale_Invoice_Date_Key_Dimension_Date", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sale_Salesperson_Key_Dimension_Employee", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sale_Stock_Item_Key_Dimension_Stock Item", "name": "Sale", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Sale", "name": "Sale", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Sales_Margin_Customer_Key_Dimension_Customer", "name": "Sales Margin", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sales_Margin_Invoice_Date_Key_Dimension_Date", "name": "Sales Margin", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Sales_Margin_Stock_Item_Key_Dimension_Stock Item", "name": "Sales Margin", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Sales_Margin", "name": "Sales Margin", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Salesperson_Territory_Coverage_Assignment_Start_Date_Key_Dimension_Date", "name": "Salesperson Territory Coverage", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Salesperson_Territory_Coverage_Sales_Territory_Key_Dimension_Sales Territory", "name": "Salesperson Territory Coverage", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Salesperson_Territory_Coverage_Salesperson_Key_Dimension_Salesperson", "name": "Salesperson Territory Coverage", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Salesperson_Territory_Coverage", "name": "Salesperson Territory Coverage", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "DF_Fact_Shipment_Milestone_Complete_Flag", "name": "Shipment", "schema_name": "Fact", "type": "D "}
+{"constraint_name": "FK_Fact_Shipment_Carrier_Key_Dimension_Carrier", "name": "Shipment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Shipment_Customer_Key_Dimension_Customer", "name": "Shipment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Shipment_Despatch_Date_Key_Dimension_Date", "name": "Shipment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Shipment", "name": "Shipment", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Stock_Holding_Stock_Item_Key_Dimension_Stock Item", "name": "Stock Holding", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Stock_Holding", "name": "Stock Holding", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Supplier_Payment_Payment_Date_Key_Dimension_Date", "name": "Supplier Payment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Supplier_Payment_Payment_Method_Key_Dimension_Payment Method", "name": "Supplier Payment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Supplier_Payment_Supplier_Key_Dimension_Supplier", "name": "Supplier Payment", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Supplier_Payment", "name": "Supplier Payment", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Supplier_Transaction_Supplier_Key_Dimension_Supplier", "name": "Supplier Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Supplier_Transaction_Transaction_Date_Key_Dimension_Date", "name": "Supplier Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Supplier_Transaction_Transaction_Type_Key_Dimension_Transaction Type", "name": "Supplier Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Supplier_Transaction", "name": "Supplier Transaction", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Transaction_Bill_To_Customer_Key_Dimension_Customer", "name": "Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Transaction_Customer_Key_Dimension_Customer", "name": "Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Transaction_Date_Key_Dimension_Date", "name": "Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Transaction_Payment_Method_Key_Dimension_Payment Method", "name": "Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Transaction_Supplier_Key_Dimension_Supplier", "name": "Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Transaction_Transaction_Type_Key_Dimension_Transaction Type", "name": "Transaction", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Transaction", "name": "Transaction", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "FK_Fact_Web_Session_Customer_Key_Dimension_Customer", "name": "Web Session", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "FK_Fact_Web_Session_Session_Start_Date_Key_Dimension_Date", "name": "Web Session", "schema_name": "Fact", "type": "F "}
+{"constraint_name": "PK_Fact_Web_Session", "name": "Web Session", "schema_name": "Fact", "type": "PK"}
+{"constraint_name": "PK_Integration_City_Staging", "name": "City_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Customer_Staging", "name": "Customer_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "CK_Integration_DimensionKeyRegistry_Method", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "C "}
+{"constraint_name": "CK_Integration_DimensionKeyRegistry_Pattern", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "C "}
+{"constraint_name": "DF_DimensionKeyRegistry_BlockSize", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "DF_DimensionKeyRegistry_Inferred", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "DF_DimensionKeyRegistry_NextKey", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "DF_DimensionKeyRegistry_ReservedHigh", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "DF_DimensionKeyRegistry_ReservedLow", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "PK_Integration_DimensionKeyRegistry", "name": "DimensionKeyRegistry", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "DF_DimensionLoadAudit_Started", "name": "DimensionLoadAudit", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "PK_Integration_DimensionLoadAudit", "name": "DimensionLoadAudit", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Employee_Staging", "name": "Employee_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_ETL_Cutoff", "name": "ETL Cutoff", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "CK_Integration_InferredMemberQueue_Status", "name": "InferredMemberQueue", "schema_name": "Integration", "type": "C "}
+{"constraint_name": "DF_InferredMemberQueue_Attempts", "name": "InferredMemberQueue", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "DF_InferredMemberQueue_Requested", "name": "InferredMemberQueue", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "DF_InferredMemberQueue_Status", "name": "InferredMemberQueue", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "PK_Integration_InferredMemberQueue", "name": "InferredMemberQueue", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "UQ_Integration_InferredMemberQueue_Member", "name": "InferredMemberQueue", "schema_name": "Integration", "type": "UQ"}
+{"constraint_name": "DF_Integration_Lineage_Lineage_Key", "name": "Lineage", "schema_name": "Integration", "type": "D "}
+{"constraint_name": "PK_Integration_Lineage", "name": "Lineage", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Movement_Staging", "name": "Movement_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Order_Staging", "name": "Order_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_PaymentMethod_Staging", "name": "PaymentMethod_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Purchase_Staging", "name": "Purchase_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Sale_Staging", "name": "Sale_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_StockHolding_Staging", "name": "StockHolding_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_StockItem_Staging", "name": "StockItem_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Supplier_Staging", "name": "Supplier_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_Transaction_Staging", "name": "Transaction_Staging", "schema_name": "Integration", "type": "PK"}
+{"constraint_name": "PK_Integration_TransactionType_Staging", "name": "TransactionType_Staging", "schema_name": "Integration", "type": "PK"}

@@ -1,0 +1,145 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass1",
+  "generated_at": "2026-12-07T04:41:16Z",
+  "generator": "estate-assess@0.1.0",
+  "provisional": true,
+  "packages": [
+    {
+      "id": "WP-001",
+      "wave": 1,
+      "title": "Gate 2 pilot 1: Sales.Orders",
+      "domain": "sql-wwi-oltp",
+      "assets": [
+        "sql-wwi-oltp:table:sales.orders"
+      ],
+      "inputs": [
+        "exports/discovery/sql-wwi-oltp-git.jsonl",
+        "exports/discovery/sql-wwi-oltp-objects.jsonl"
+      ],
+      "target_paths": [],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Date boundary, boolean mapping, declared key; projected columns only.",
+        "Approve frozen inputs and verify supported checks without row disclosure.",
+        "Return sanitized evidence or record not_run; remove the sandbox."
+      ],
+      "verification_refs": [
+        "inventory/verification-spec.json#/specs/0"
+      ],
+      "effort": {
+        "acu_p50": 0,
+        "acu_p90": 0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Uncalibrated: schema zero is not a forecast. Per-sample ceiling proposal 2 ACU.",
+        "Single-asset pilot by design; conversion wave and prerequisite graph not authorized.",
+        "Do not start until access, transfer/fixture and remaining allowance are confirmed."
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-002",
+      "wave": 1,
+      "title": "Gate 2 pilot 2: Fact.Sale",
+      "domain": "sql-wwi-dw",
+      "assets": [
+        "sql-wwi-dw:table:fact.sale"
+      ],
+      "inputs": [
+        "exports/discovery/sql-wwi-dw-git.jsonl",
+        "exports/discovery/sql-wwi-dw-objects.jsonl"
+      ],
+      "target_paths": [],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Null delivery dates, exact decimal totals and date filtering; include both SSDT key columns because deployed key shape differs.",
+        "Approve frozen inputs and verify supported checks without row disclosure.",
+        "Return sanitized evidence or record not_run; remove the sandbox."
+      ],
+      "verification_refs": [
+        "inventory/verification-spec.json#/specs/1"
+      ],
+      "effort": {
+        "acu_p50": 0,
+        "acu_p90": 0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Uncalibrated: schema zero is not a forecast. Per-sample ceiling proposal 3 ACU.",
+        "Single-asset pilot by design; conversion wave and prerequisite graph not authorized.",
+        "Do not start until access, transfer/fixture and remaining allowance are confirmed."
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-003",
+      "wave": 1,
+      "title": "Gate 2 pilot 3: Integration.GetCustomerUpdates",
+      "domain": "sql-wwi-oltp",
+      "assets": [
+        "sql-wwi-oltp:procedure:integration.getcustomerupdates"
+      ],
+      "inputs": [
+        "exports/discovery/sql-wwi-oltp-git.jsonl",
+        "exports/discovery/sql-wwi-oltp-objects.jsonl"
+      ],
+      "target_paths": [],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Current/archive, tied change times, optional buying group and initial-load exclusion; no end-to-end SSIS run. Use synthetic fixture only unless owner approves a separately reviewed source projection.",
+        "Approve frozen inputs and verify supported checks without row disclosure.",
+        "Return sanitized evidence or record not_run; remove the sandbox."
+      ],
+      "verification_refs": [
+        "inventory/verification-spec.json#/specs/2"
+      ],
+      "effort": {
+        "acu_p50": 0,
+        "acu_p90": 0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Uncalibrated: schema zero is not a forecast. Per-sample ceiling proposal 3 ACU.",
+        "Single-asset pilot by design; conversion wave and prerequisite graph not authorized.",
+        "Do not start until access, transfer/fixture and remaining allowance are confirmed."
+      ],
+      "is_sample": true
+    },
+    {
+      "id": "WP-004",
+      "wave": 1,
+      "title": "Gate 2 pilot 4: Integration.usp_LoadFactStockHolding",
+      "domain": "sql-wwi-dw",
+      "assets": [
+        "sql-wwi-dw:procedure:integration.usp_loadfactstockholding"
+      ],
+      "inputs": [
+        "exports/discovery/sql-wwi-dw-git.jsonl",
+        "exports/discovery/sql-wwi-dw-objects.jsonl"
+      ],
+      "target_paths": [],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Synthetic staging-to-fact slice: unknown lookup, replacement vs fallback, failure rollback and repeat-run behavior; no SQL Server DDL or stored procedure call in the restored estate.",
+        "Approve frozen inputs and verify supported checks without row disclosure.",
+        "Return sanitized evidence or record not_run; remove the sandbox."
+      ],
+      "verification_refs": [
+        "inventory/verification-spec.json#/specs/3"
+      ],
+      "effort": {
+        "acu_p50": 0,
+        "acu_p90": 0,
+        "basis": "tier_defaults"
+      },
+      "risks": [
+        "Uncalibrated: schema zero is not a forecast. Per-sample ceiling proposal 4 ACU.",
+        "Single-asset pilot by design; conversion wave and prerequisite graph not authorized.",
+        "Do not start until access, transfer/fixture and remaining allowance are confirmed."
+      ],
+      "is_sample": true
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "run_id": "e1-wwi-pass1",
   "session_id": "devin-574bc7b8c9954d4698b995f9de1d8536",
-  "status": "waiting_gate1",
-  "wait_started_utc": "2026-12-07T04:31:56Z",
+  "status": "waiting_gate2",
+  "wait_started_utc": "2026-12-07T04:44:43Z",
   "cap_acu": 60,
   "acu_used": null,
   "meter_source": "unknown; no authorized usage API available",
@@ -39,9 +39,126 @@
       "ended_at": "2026-12-07T04:31:56Z",
       "acu_start": null,
       "acu_end": null,
-      "blockers": ["dbx-principal", "dbx-constant", "pbi-model"],
+      "blockers": [
+        "dbx-principal",
+        "dbx-constant",
+        "pbi-model"
+      ],
       "report_ref": "reports/gate1-access.md",
       "matrix_ref": "reports/gate1-access-matrix.csv"
+    },
+    {
+      "id": "gate1:attempt-2",
+      "unit": "assess-access-verify",
+      "status": "done",
+      "started_at": "2026-12-07T04:34:15Z",
+      "ended_at": "2026-12-07T04:35:20Z",
+      "input_refs": [
+        "inventory/_state/units/gate1-attempt-1.json",
+        ".assessment/gate1-approval.md"
+      ],
+      "output_refs": [
+        "inventory/_state/units/gate1-attempt-2.json",
+        "reports/gate1-access.md",
+        "reports/gate1-access-matrix.csv"
+      ],
+      "exceptions": [
+        "Power BI model metadata retained as gap, no Gate 1 blocker"
+      ],
+      "acu_start": null,
+      "acu_end": null,
+      "meter_source": "unknown; no authorized usage API available"
+    },
+    {
+      "id": "discover",
+      "unit": "assess-discover",
+      "status": "done",
+      "started_at": "2026-12-07T04:35:20Z",
+      "ended_at": "2026-12-07T04:38:46Z",
+      "input_refs": [
+        "estate.yaml",
+        ".assessment/gate1-approval.md"
+      ],
+      "output_refs": [
+        "exports/discovery/manifest.json"
+      ],
+      "exceptions": [
+        "Bulk SQL dependencies denied; live history and Power BI model unavailable."
+      ],
+      "acu_start": null,
+      "acu_end": null,
+      "meter_source": "unknown; no authorized usage API available"
+    },
+    {
+      "id": "analyze_breadth",
+      "unit": [
+        "assess-inventory",
+        "assess-lineage",
+        "assess-disposition-waves"
+      ],
+      "status": "done",
+      "started_at": "2026-12-07T04:38:46Z",
+      "ended_at": "2026-12-07T04:42:25Z",
+      "input_refs": [
+        "exports/discovery/manifest.json"
+      ],
+      "output_refs": [
+        "inventory/assets.json",
+        "inventory/lineage.json",
+        "inventory/orchestration-map.json",
+        "inventory/_staging/breadth/summary.json"
+      ],
+      "exceptions": [
+        "Production denominator unknown; parsing partial and explicitly accounted."
+      ],
+      "acu_start": null,
+      "acu_end": null,
+      "meter_source": "unknown; no authorized usage API available"
+    },
+    {
+      "id": "plan:prod-pack-preparation",
+      "unit": "assess-prod-pack",
+      "status": "done",
+      "started_at": "2026-12-07T04:41:28Z",
+      "ended_at": "2026-12-07T04:42:05Z",
+      "input_refs": [
+        "estate.yaml",
+        "exports/discovery/manifest.json"
+      ],
+      "output_refs": [
+        "exports/prod-pack/README.md"
+      ],
+      "exceptions": [
+        "DBA recipes only; no collection, intake, or execution."
+      ],
+      "acu_start": null,
+      "acu_end": null,
+      "meter_source": "unknown; no authorized usage API available"
+    },
+    {
+      "id": "plan:sample-picks-and-gate2",
+      "unit": "assess-sample-verify",
+      "status": "done",
+      "started_at": "2026-12-07T04:42:05Z",
+      "ended_at": "2026-12-07T04:44:43Z",
+      "input_refs": [
+        "inventory/assets.json",
+        "inventory/lineage.json",
+        ".assessment/01_target_profile"
+      ],
+      "output_refs": [
+        "reports/gate2-plan.md",
+        "inventory/target-map.json",
+        "inventory/work-packages.json",
+        "inventory/verification-spec.json",
+        "inventory/open-questions.json"
+      ],
+      "exceptions": [
+        "No sample conversion, transport, key validation, target grants or write tested."
+      ],
+      "acu_start": null,
+      "acu_end": null,
+      "meter_source": "unknown; no authorized usage API available"
     }
   ],
   "planned_units": [
@@ -59,23 +176,51 @@
     "decide:disposition-waves",
     "samples:approved",
     "close:readout",
-    "close:audit"
+    "close:audit",
+    "gate2:approval"
   ],
   "approvals": {
-    "gate1": null,
+    "gate1": {
+      "ref": ".assessment/gate1-approval.md",
+      "approved_at": "2026-12-07T04:47Z",
+      "approved_matrix_prefix_sha256": "d35ea0859339f4d827216d4c5f6e7d9aba208037bd6b67ee5dbfbe4eb6b54fbd"
+    },
     "gate2": null,
     "prod_pack": null
   },
   "output_checksums": {
-    "estate.yaml": "43b3ae7b0bfaa706040e2428caf7b35ca3263414873e13a035df96c85e6a863c",
     ".assessment/00_context": "bd2937bcf292a339f0fd36e29cd601286dbffc2fa222f2c66fb480c046d146b0",
     ".assessment/01_target_profile": "c9dbfd6d7832861c2515ab2b7b468c1fe0adea41849aa466036fe00cfc53df42",
-    "reports/gate1-access-matrix.csv": "c2915674b89fa00ec25201de1e6b45867c8eef2d0bcaa0a02983cafc54214793",
-    "reports/gate1-access.md": "e4b9840964e3784a865324e65a64a2db02e31f16fc74be10aca4609191969e78",
-    "evidence/gate1/databricks-results.md": "1c0d5cc8a44dbe2be976c13cfaa208e24b7890acd427c5ef940ceebe5eed94c7",
+    ".assessment/05_progress": "ea7c703be6cac96fb5286bf5ded4c2c6bdc02061cc40cafd9e7a581fac0a24ad",
+    ".assessment/06_decisions": "fba8fc1f5aa7a643977502b90940ef43db5d8300c47f0d0d6d0885d2f7f1c517",
+    ".assessment/07_runbook": "f70cd88b000ae8bb4e9906787c792f37c7da3f04e94390cbaf07f2723e9b6631",
+    ".assessment/gate1-approval.md": "a2b5c6f16cd81dc53a5f1659fc1424d27286ae6cb6351359ebd8fbe7b57cb462",
+    "estate.yaml": "dd628c86d7ae9cd067e977a3bfda3da3d12224081c9341e38af835b34a5ab769",
+    "evidence/gate1/databricks-results.md": "b078f1e18443d3362178c2f5c7877b60a8e0a9c64c49d833e5b7caac3510e738",
     "evidence/gate1/git-results.md": "42f4d99a0afea9ec90cde0c37452f4ba5bae202a4b3c902e1b91e7f29a6fe108",
-    "evidence/gate1/sql-results.md": "3d3614b03b319855cbf83edce8b9df8b6bbf088cb9ca0301c965483d879784ad",
     "evidence/gate1/probe_git.py": "f4340265d680b35a663b3562adbed6012b6fb012ed78a9442d2aaa68ddb57648",
-    "evidence/gate1/probe_sql.py": "07b54c904f4e89d0d0f84b1022e0416366671f6340c4180e36b69b1e3d5f8d20"
+    "evidence/gate1/probe_sql.py": "07b54c904f4e89d0d0f84b1022e0416366671f6340c4180e36b69b1e3d5f8d20",
+    "evidence/gate1/sql-results.md": "556c3f48ad14c33e706b9d34f49cf998111257f2d4c5c96d377f163a2a1b0247",
+    "exports/discovery/manifest.json": "2239005cf05ad56ce5fe3bf759acd60478991cc7fdf2fe1be1d9284026c4bbf9",
+    "exports/prod-pack/README.md": "3b7e1f52e68cdccbc307a8de058900e7f6f08e8d6413a8dc3507cc7647a8f67c",
+    "exports/prod-pack/manifest-template.json": "7bb965fccfa8d322d78b3a7af66b235b86cc4d41d6cebf8287dfdff6e630593c",
+    "exports/prod-pack/sqlserver-agent.sql": "fe76f8a2e710e0e3663092e73b81ea1ba6abdf44db6372c25068703f539467b2",
+    "exports/prod-pack/sqlserver-catalog.sql": "f6d4c2f5cf0304c61aea66672a138595709882cf378a4cd9ee95cc6e8b86b28c",
+    "inventory/_staging/breadth/sql-fragments.jsonl": "0379c5f0c3897775dccecea7533a71c6f88a174ee3822a3aedb7f1f4ee116b4a",
+    "inventory/_staging/breadth/summary.json": "338fba30f7b8d4a94fa3f3772cd79864a8d391fc576f8b1e86159452e78aa89a",
+    "inventory/_staging/breadth/unresolved.jsonl": "dacb11f4deafb4791d593ba7b949e545ebcd8d095c050655017bf3d2a004ea04",
+    "inventory/_state/units/gate1-attempt-1.json": "633248c58132385ae26afd87c3046ef337df90063fc06bdee4fcc5c65f62cbca",
+    "inventory/_state/units/gate1-attempt-2.json": "d013ce2106c3c28dad4537d3555782025714ba7e6d480178551d9d888eaa7c07",
+    "inventory/assets.json": "53596b64a6ddfda09650cc6a13a53cdb2a20f6a2fc0ad5067fe8d33d8e0f12dd",
+    "inventory/lineage.json": "dd5f9eb8c6de8749ae8eb9d2c2b7d7f424d2c2bdfb6a9b41e5fb16db6cf9fb09",
+    "inventory/open-questions.json": "7a8335121c2ece3a470db61b1388e4c3d2164761d26f9923c002479cdf5a3801",
+    "inventory/orchestration-map.json": "6d10e6fff2555a4242e5e75e487c264c4d6512287332c47c0b2b4950452cad52",
+    "inventory/target-map.json": "73eea34099bf9629c4af1a6c8310b8eeac6e18ea6b28edae2f0769f13cb2d506",
+    "inventory/verification-spec.json": "31d7916359950f5049ab142d97b789b7eaeaaf3d24367983957b98fbc0f52de6",
+    "inventory/work-packages.json": "9d57bc0ac83e655e40ff278f483bdb74ec9e6e6a554b7e859707e1bfacef5ce9",
+    "reports/gate1-access-matrix.csv": "46de96ca787a41ecc14938a80ef504bdeb984fa603afc62175ec3d1000c8e05e",
+    "reports/gate1-access.md": "308d2bdbf19c4ecdb069ce53123375b1779816a4222d9379d45d7509884f322c",
+    "reports/gate2-plan.md": "8d0977bd6d0e293a5749a04f828a2c0b2a01c4d49e51c561ed3ab7475221697f",
+    "reports/open-questions.md": "274922fea279087fdee39b9570e3042630450e826d0daa46f1cbd013178a1b62"
   }
 }
