@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-07T05:22:54Z",
+  "generator": "estate-assess@0.2.0",
+  "provisional": true,
+  "run_id": "e1-wwi-pass2",
+  "schema_version": "0.1",
+  "questions": [
+    {
+      "id": "Q-001",
+      "question": "Which of the pinned logical definitions correspond to actually deployed production objects, and can each service custodian confirm complete comparable listings?",
+      "assumption": "No production classifications; retain the provisional denominator.",
+      "owner": "Technical owner / DBA",
+      "blocking": "disposition",
+      "affects": [],
+      "status": "open",
+      "raised_at": "2026-12-07T05:23:20Z"
+    },
+    {
+      "id": "Q-002",
+      "question": "Can BI supply a detached sanitized semantic definition and report/model IDs, lineage, refresh and usage evidence?",
+      "assumption": "PBIX DataModel remains unopened; model details and refresh/use unknown.",
+      "owner": "BI custodian",
+      "blocking": "none",
+      "affects": [
+        "wwi-pbi:report:wwi-salesorders",
+        "wwi-pbi:report:wwidw-sales",
+        "wwi-pbi:semantic_model:wwi-salesorders.embedded",
+        "wwi-pbi:semantic_model:wwidw-sales.embedded"
+      ],
+      "status": "open",
+      "raised_at": "2026-12-07T05:23:20Z"
+    },
+    {
+      "id": "Q-003",
+      "question": "Which SQL Agent, SSIS and SSAS definitions and schedules were deployed, and what history/capture windows are actually available?",
+      "assumption": "Pinned declarations only; no inferred execution counts.",
+      "owner": "DBA / ETL owner",
+      "blocking": "none",
+      "affects": [
+        "wwi-agent:etl_job:wwi%20-%20control%20history%20purge",
+        "wwi-agent:etl_job:wwi%20-%20customer%20master%20sync",
+        "wwi-agent:etl_job:wwi%20-%20daily%20etl",
+        "wwi-agent:etl_job:wwi%20-%20etl%20health%20check",
+        "wwi-agent:etl_job:wwi%20-%20file%20ingestion",
+        "wwi-agent:etl_job:wwi%20-%20finance%20close",
+        "wwi-agent:etl_job:wwi%20-%20hourly%20incremental",
+        "wwi-agent:etl_job:wwi%20-%20intraday%20inventory%20refresh",
+        "wwi-agent:etl_job:wwi%20-%20month%20end",
+        "wwi-agent:etl_job:wwi%20-%20reject%20reprocessing",
+        "wwi-agent:etl_job:wwi%20-%20weekly%20maintenance",
+        "wwi-agent:etl_job:wwi%20-%20weekly%20reference%20refresh"
+      ],
+      "status": "open",
+      "raised_at": "2026-12-07T05:23:20Z"
+    },
+    {
+      "id": "Q-004",
+      "question": "What observed database name and host-independent alias should DBA evidence for staging use?",
+      "assumption": "Map local WideWorldImportersStaging and estate contract WideWorldImporters_Staging to wwi-staging; production recorded only from manifest.",
+      "owner": "DBA",
+      "blocking": "none",
+      "affects": [],
+      "status": "open",
+      "raised_at": "2026-12-07T05:23:20Z"
+    },
+    {
+      "id": "Q-005",
+      "question": "Which dynamically assembled, external and unsupported references should owners resolve first?",
+      "assumption": "Keep bounded mechanical edges and unresolved placeholders; no external access and no unresolved target assumed.",
+      "owner": "Technical owner / system custodians",
+      "blocking": "none",
+      "affects": [],
+      "status": "open",
+      "raised_at": "2026-12-07T05:23:20Z"
+    },
+    {
+      "id": "Q-006",
+      "question": "Can the service owner provide separately redacted workload aggregates and the retained/captured UTC interval?",
+      "assumption": "Unknown usage cannot support retirement or prioritization by observed use.",
+      "owner": "DBA / service owners",
+      "blocking": "disposition",
+      "affects": [],
+      "status": "open",
+      "raised_at": "2026-12-07T05:23:20Z"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.1",
+  "run_id": "e1-wwi-pass2",
+  "generated_at": "2026-12-07T05:29:18Z",
+  "generator": "estate-assess@0.2.0",
+  "provisional": true,
+  "naming_convention": "Deferred until the post-Gate-2 disposition review. See .assessment/01_target_profile.md for read-only target context.",
+  "mappings": []
+}
