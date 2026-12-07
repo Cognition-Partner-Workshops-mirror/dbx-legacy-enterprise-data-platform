@@ -1,0 +1,31 @@
+{
+  "unit_id": "readout/independent_audit_and_remediation",
+  "status": "done",
+  "started_utc": "2026-12-07T05:42:19Z",
+  "ended_utc": "2026-12-07T05:59:26Z",
+  "candidate": "9a5d5ae656a5903d9257ebf1b1868d3f15c2edb5",
+  "remediation_commit": "d6b359c4f97f6a05282424be184052a0ce61f158",
+  "independent_audit": {
+    "status": "failed",
+    "session_id": "devin-42fe12c5634146e9af526076f6aeed66",
+    "started_utc": "2026-12-07T05:42:19Z",
+    "ended_utc": "2026-12-07T05:51:39Z"
+  },
+  "meter": "Devin session API; owner-supplied snapshots",
+  "metered_acu": 19.28,
+  "remediation_acu_estimate": 3.5,
+  "output_checksums": {
+    "reports/audit-findings.md": "7b3ee4725a61415c69ab0b11512068dcf08d2e1909d7c8c3fd472daeb9060d80",
+    "reports/validator-receipt.md": "93136d53a0018aa0536c100b1e2f02ede02c37bea728e0099461e3b270d9d83b",
+    "reports/sample-execution-history.md": "9287f073c669c2bacb09d677454751429efb75797ac251dec99a823ab08bea5e",
+    "reports/audit-priority-lineage-review.md": "3fcb8dff42aff1c3fbe312db52d5cf2a0a4fc13584b1252bcf73ea3deb0c6303",
+    "inventory/_state/planning-evidence.json": "1bdac17c5f97aabdba58666b8b95aefb6d27f585be26df47a1ce27af0d879121",
+    "inventory/_state/lineage-classifications.json": "2f1c8fa85179920c509551b6b5b7b9e8047c5cb2a591ed90ef02decac4de6795",
+    "reports/audit-remediation.md": "a8841f3e9fd0b2c69571a336d09f2de28e32d7b13b711f1de890d8d7f0d60c32"
+  },
+  "exceptions": [
+    "Independent audit did not pass on its original candidate; no re-audit.",
+    "S-04 exact comparison failed; no real-data comparison.",
+    "Known unresolved findings: F-05, F-09, F-13, F-14, F-15."
+  ]
+}

@@ -64,6 +64,6 @@ There are no per-phase meter deltas for the original assessment. The snapshots l
 | Independent audit of `9a5d5ae` | failed | 05:42:19 / 05:51:39 | 7.43 metered child snapshot |
 | Lineage, disposition ordering and deeper-review remediation | done | 05:54:14 / 05:56:55 | 2.0 estimated after snapshot |
 | Sample follow-up (overlaps lineage) | done; S-04 failed comparison | 05:56:08 / 05:56:22 | 0.5 estimated after snapshot |
-| Audit closure reporting and validation | done | 05:56:55 / CLOSURE_UTC | 1.0 estimated after snapshot |
+| Audit closure reporting and validation | done | 05:56:55 / 05:59:26 | 1.0 estimated after snapshot |
 
 [Verbatim audit](../reports/audit-findings.md) and [finding closure register](../reports/audit-remediation.md). The original audit result is immutable. Remediation was checked by the assessment operator, not a second independent session.

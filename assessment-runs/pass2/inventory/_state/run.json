@@ -90,6 +90,9 @@
     "independent_audit_status": "failed_on_candidate",
     "audit_findings": "reports/audit-findings.md",
     "audit_remediation": "reports/audit-remediation.md",
+    "audit_candidate": "9a5d5ae656a5903d9257ebf1b1868d3f15c2edb5",
+    "audit_remediation_commit": "d6b359c4f97f6a05282424be184052a0ce61f158",
+    "readout_closed_utc": "2026-12-07T05:59:26Z",
     "sample_proposal": "reports/gate2-samples.md",
     "blockers": []
   },
@@ -107,6 +110,7 @@
     "pack_day_five_checkpoint_utc": "2026-12-12T05:31Z"
   },
   "output_checksums": {
+    "inventory/_state/units/audit-closure.json": "bfe19c11f42955c651d57a8dc8bac46f3881b7c7fa53c0eb32ce81d7e8eb52f5",
     "inventory/_state/units/post-gate2.json": "56949d7f523a6a82ddca9003e1830254d783b4f6f498673222e7f57f5b27af84",
     "inventory/_state/units/pack-preparation.json": "3dc6ab87f8e6a6c51153a3d568ac3a1adc645b40aa7afe74c3ba5ecd5f8c1e5e",
     "inventory/_state/units/gate2-plan.json": "b9b38fdb79875d4880ac09e1003267b30193ac75e72e5e3e5da55dc412d44059",
