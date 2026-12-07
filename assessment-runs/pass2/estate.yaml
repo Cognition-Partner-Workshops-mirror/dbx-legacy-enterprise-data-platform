@@ -20,7 +20,7 @@ systems:
     family: sqlserver
     dialect: tsql
     mode: local-nonprod-and-pinned-source
-    definition_paths: [wwi-ssdt/, sqlserver/oltp/, sqlserver/control/]
+    definition_paths: [wwi-ssdt/, sqlserver/oltp/]
     access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
     metadata_anchor: WideWorldImporters.Integration.GetOrderUpdates
     query_anchor: WideWorldImporters.Sales.Orders
@@ -32,7 +32,7 @@ systems:
     family: sqlserver
     dialect: tsql
     mode: local-nonprod-and-pinned-source
-    definition_paths: [wwi-dw-ssdt/, sqlserver/warehouse/, sqlserver/views/, sqlserver/procedures/]
+    definition_paths: [wwi-dw-ssdt/, sqlserver/warehouse/, sqlserver/views/, sqlserver/procedures/, sqlserver/control/]
     access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
     metadata_anchor: WideWorldImportersDW.Report.vw_DailySalesTrend
     query_anchor: WideWorldImportersDW.Fact.Sale
@@ -44,7 +44,7 @@ systems:
     family: sqlserver
     dialect: tsql
     mode: local-nonprod-and-pinned-source
-    definition_paths: [sqlserver/staging/]
+    definition_paths: [sqlserver/staging/, sqlserver/control/, sqlserver/reference/]
     access: loopback-only e1_metadata_reader; password handle E1_READER_PASSWORD
     metadata_anchor: WideWorldImportersStaging.stg.ufn_CleanString
     anchor_basis: pinned staging deployment DDL
