@@ -26,3 +26,9 @@ Gate 1 released at 2026-12-07T05:17Z; [owner approval](gate1-approval.md) covers
 | first_pass/inventory + first_pass/lineage | done | 2026-12-07T05:19:54Z / 2026-12-07T05:23:48Z | [System manifests](../exports/manifest.json) | [Checkpoint](../reports/first-pass-checkpoint.md), [checksums](../inventory/_state/units/first-pass.json) | 7.5 / 15.5 (estimate) | Notify-only: 1,542 assets, 8,082 edge records (2,705 unresolved), 12 declared jobs. No deployed-completeness claim. |
 | plan/scoring + plan/production-pack + plan/samples | running | 2026-12-07T05:23:48Z / — | [First-pass inventory](../inventory/assets.json) and [checkpoint](../reports/first-pass-checkpoint.md) | Pending | 15.5 / — (estimate) | Plan only; no deeper review, pack request or sample execution. |
 | plan/scoring + plan/production-pack + plan/samples | done | 2026-12-07T05:23:48Z / 2026-12-07T05:29:59Z | [First-pass inventory](../inventory/assets.json) and [checkpoint](../reports/first-pass-checkpoint.md) | [Gate 2 proposal](../reports/gate2-plan.md), [checksums](../inventory/_state/units/gate2-plan.json) | 15.5 / 18.5 (estimate) | 1,542 provisional scores, four unrun sample proposals. Awaiting current Gate 2 approval; two-week clock not started. |
+
+Gate 2 released at 2026-12-07T05:31Z; [owner approval](gate2-approval.md) covers `88aaaa76945e48f16af571809b5d8b1af1bfe127`. The two-week clock starts at approval. The production-pack wait is not active work.
+
+| Unit | Status | Start / end (UTC) | Input | Output | ACU start/end and meter | Exceptions |
+| --- | --- | --- | --- | --- | --- | --- |
+| pack_intake/preparation | done | 2026-12-07T05:31:39Z / 2026-12-07T05:32:05Z | [Approved plan](../reports/gate2-plan.md) | [DBA intake checkpoint](../reports/dba-pack-intake.md), [checksums](../inventory/_state/units/pack-preparation.json) | 18.5 / 19.0 (estimate) | Owner will send attachments; no eligibility checks started. |

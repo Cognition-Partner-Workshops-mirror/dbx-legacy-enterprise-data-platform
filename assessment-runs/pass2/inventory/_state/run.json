@@ -23,7 +23,7 @@
     "run_acu": 60,
     "organization_cap_acu": null,
     "meter": "estimate",
-    "used_acu": 18.5
+    "used_acu": 19.0
   },
   "phases": {
     "gate1": "done",
@@ -45,6 +45,7 @@
     "plan/scoring",
     "plan/production-pack",
     "plan/samples",
+    "pack_intake/preparation",
     "pack_intake/eligibility",
     "deeper_review/lineage",
     "dispositions/waves",
@@ -62,12 +63,22 @@
       "evidence": ".assessment/gate1-approval.md",
       "pull_request": "https://github.com/Cognition-Partner-Workshops-mirror/dbx-legacy-enterprise-data-platform/pull/2"
     },
-    "gate2": null
+    "gate2": {
+      "approver": "Mason Batchelor",
+      "role": "technical owner",
+      "approved_at_utc": "2026-12-07T05:31Z",
+      "reviewed_revision": "88aaaa76945e48f16af571809b5d8b1af1bfe127",
+      "event_id": "event-01a24efc484677e2a6b4749e1800ee7b",
+      "evidence": ".assessment/gate2-approval.md",
+      "pull_request": "https://github.com/Cognition-Partner-Workshops-mirror/dbx-legacy-enterprise-data-platform/pull/2"
+    }
   },
   "gate2_handoff": {
-    "approval_pending": true,
+    "approval_pending": false,
     "request": "reports/gate2-plan.md",
     "dba_recipes": "dba-pack/README.md",
+    "dba_intake_checkpoint": "reports/dba-pack-intake.md",
+    "pack_status": "awaiting_owner_attachments",
     "sample_proposal": "reports/gate2-samples.md",
     "blockers": []
   },
@@ -81,9 +92,11 @@
   "clock": {
     "gate2_plan_ended_utc": "2026-12-07T05:29:59Z",
     "assessment_start_utc": "2026-12-07T05:10:50Z",
-    "two_week_start_utc": null
+    "two_week_start_utc": "2026-12-07T05:31Z",
+    "pack_day_five_checkpoint_utc": "2026-12-12T05:31Z"
   },
   "output_checksums": {
+    "inventory/_state/units/pack-preparation.json": "3dc6ab87f8e6a6c51153a3d568ac3a1adc645b40aa7afe74c3ba5ecd5f8c1e5e",
     "inventory/_state/units/gate2-plan.json": "b9b38fdb79875d4880ac09e1003267b30193ac75e72e5e3e5da55dc412d44059",
     "estate.yaml": "2da6bc7d819c4b5181a1ca353fdc250b356a1485af920fc38ce099f899ab1633",
     "reports/gate1-access.md": "440f2e5ee9f8e82453f720aa9186acf097920fafe107ab410b20f12727f24505",
