@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 R = Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ def val(rows):
     return ",\n".join("(" + ",".join(row) + ")" for row in rows)
 
 
-def query(sample, spark):
+def query(sample, spark, deployed=False):
     nv = "STRING" if spark else "NVARCHAR(80)"
     boolean = "BOOLEAN" if spark else "BIT"
     cast_date=lambda d:f"CAST('{d}' AS DATE)"
@@ -42,8 +43,11 @@ def query(sample, spark):
             value=f"REPLACE({value},{cn(c)},' ')"
         value=f"TRIM(REPLACE(REPLACE(REPLACE({value},' ','<~>'),'><',''),'<~>',' '))"
         transform=f"CAST(CASE WHEN UPPER(clean) IN ('','NULL','N/A','NA','?','-','UNKNOWN','.') THEN NULL WHEN upper_flag=1 THEN UPPER(clean) ELSE clean END AS {nv})"
+        if deployed:
+            transform="CAST(stg.ufn_CleanString(v,CAST(upper_flag AS BIT)) AS NVARCHAR(80))"
+        input_value="v," if deployed else ""
         ctes=f""",
- cleaned AS (SELECT case_id,upper_flag,{value} AS clean FROM input),
+ cleaned AS (SELECT case_id,{input_value}upper_flag,{value} AS clean FROM input),
  results AS (SELECT case_id,{transform} AS clean_value FROM cleaned WHERE case_id<>12)"""
         columns=["case_id","clean_value"]
         keys=["case_id"]
@@ -83,7 +87,7 @@ def query(sample, spark):
  results AS (SELECT sales_date,region_code,territory_key,channel_key,
               CAST(net_sales AS DECIMAL(18,2)) AS net_sales,CAST(total_discount AS DECIMAL(18,2)) AS total_discount,
               CAST(ROUND(100.0*margin/NULLIF(net_sales,0),2) AS DECIMAL(18,2)) AS margin_pct,
-              CAST(ROUND(AVG(net_sales) OVER(PARTITION BY territory_key,channel_key ORDER BY sales_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW),2) AS DECIMAL(18,2)) AS rolling_net_sales
+              CAST(AVG(net_sales) OVER(PARTITION BY territory_key,channel_key ORDER BY sales_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS DECIMAL(38,6)) AS rolling_net_sales
               FROM rolled)"""
         keys=["sales_date","region_code","territory_key","channel_key"]
         columns=keys+["net_sales","total_discount","margin_pct","rolling_net_sales"]
@@ -163,8 +167,8 @@ def canon_type(t):
     return {"bit":"boolean","integer":"int"}.get(t,t)
 
 
-def source(sample):
-    q,desc=query(sample,False)
+def source(sample, deployed=False):
+    q,desc=query(sample,False,deployed)
     db={"S-01":"WideWorldImportersStaging","S-02":"WideWorldImporters","S-03":"WideWorldImportersDW","S-04":"WideWorldImportersDW"}[sample]
     describe="SELECT name,system_type_name FROM sys.dm_exec_describe_first_result_set(N'"+desc.replace("'","''")+"',NULL,0) ORDER BY column_ordinal"
     meta = sqlserver(describe,db)
@@ -188,8 +192,15 @@ def timed(task, sample):
 def main():
     start=clock()
     ids=["S-01","S-02","S-03","S-04"]
+    selected = set(sys.argv[1:] or ids)
+    assert selected <= set(ids)
+    receipt_path=R/"reports/sample-evidence.json"
+    previous=json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+    old_samples={row["id"]:row for row in previous.get("samples",[])}
     proof={}
     for sample in ids:
+        if sample not in selected:
+            continue
         for platform,spark in (("sqlserver",False),("databricks",True)):
             query_text, schema_query=query(sample,spark)
             templates = query_text + ";\n\n-- Projection used for schema-only description (do not execute directly):\n"
@@ -200,12 +211,15 @@ def main():
     document=json.loads((R/"inventory/verification-spec.json").read_text())
     plan=json.loads((R/"inventory/work-packages.json").read_text())
     assert len(document["specs"])==4
-    assert all(x["target"].startswith(NAMESPACE+".") for x in document["specs"])
     assert all(any(w["is_sample"] and s["asset"] in w["assets"] for w in plan["packages"]) for s in document["specs"])
     receipt=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs={x:(pool.submit(timed,source,x),pool.submit(timed,target,x)) for x in ids}
+        jobs={x:(pool.submit(timed,source,x),pool.submit(timed,target,x)) for x in ids if x in selected}
         for sample,spec in zip(ids,document["specs"]):
+            spec["target"]=f"Query-local result only, no UC object ({NAMESPACE} approved write boundary)"
+            if sample not in selected:
+                receipt.append(old_samples[sample])
+                continue
             row=dict(id=sample,asset=spec["asset"],result="not_run",basis="synthetic_fixture",run_at=clock(),templates=[proof[sample,x] for x in ("sqlserver","databricks")])
             local,remote=jobs[sample]
             errors={}
@@ -234,11 +248,15 @@ def main():
                     row["checks"]["expected_diagnostic"]=l["diagnostic_count"]==r["diagnostic_count"]==(1 if sample=="S-03" else 0)
                 row["result"]="pass" if all(row["checks"].values()) else "fail"
             spec["result"]=dict(status=row["result"],run_at=row["run_at"],details_ref="reports/sample-evidence.json")
+            if sample=="S-04":
+                spec.pop("tolerances",None)
             receipt.append(row)
             print(sample,row["result"],row.get("errors") or [k for k,v in row["checks"].items() if not v],flush=True)
     doc=dict(run_id=document["run_id"],basis="synthetic_fixture",started_utc=start,ended_utc=clock(),
              warehouse=WAREHOUSE,real_data_parity="not_run",materialized_objects=0,production_queries_tested=0,samples=receipt)
-    (R/"reports/sample-evidence.json").write_text(json.dumps(doc,indent=2,sort_keys=True)+"\n")
+    doc["started_utc"]=previous.get("started_utc",start)
+    doc["retry_utc"]=start
+    receipt_path.write_text(json.dumps(doc,indent=2,sort_keys=True)+"\n")
     document["generated_at"]=doc["ended_utc"]
     (R/"inventory/verification-spec.json").write_text(json.dumps(document,indent=2,sort_keys=True)+"\n")
 

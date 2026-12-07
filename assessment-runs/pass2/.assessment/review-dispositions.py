@@ -42,6 +42,8 @@ for test in sample_receipt["samples"]:
         local=test["sqlserver"]["elapsed_seconds"]
         remote=test["databricks"]["elapsed_seconds"]
         p["risks"].append(f"{test['id']} synthetic check ran in {local}s SQL Server / {remote}s Databricks including SQL description; elapsed time is not conversion ACU calibration.")
+    if test["result"]=="fail":
+        p["risks"].append(f"{test['id']} synthetic comparison failed; resolve the discrepancy before accepting the converted pattern.")
 for p in packages.values():
     assert p["effort"]["acu_p50"] <= p["effort"]["acu_p90"]
     assert all(packages[x]["wave"]<p["wave"] for x in p["depends_on"])
@@ -62,7 +64,10 @@ questions=[
  ("Q-008","What executes at Calendar Close and who owns its schedule, dependencies and verified run history?",
   "The DBA saw the fixture job and a disabled schedule, but the step body and complete run history are unknown.","DBA / orchestration owner",calendar),
  ("Q-009","Can the DBA confirm the fixture comparison delta and provide sanitized matching definitions or catalog attestations?",
-  "Use the line-level inventory: 827 local matches in 829 DBA SQL object rows; two have no local match and one comparable module changed.","DBA",catalog_ids)]
+  "Use the line-level inventory: 827 local matches in 829 DBA SQL object rows; two have no local match and one comparable module changed.","DBA",catalog_ids),
+ ("Q-010","Is SSIS scheduled for retirement or shutdown, and if so on what approved path and dates?",
+  "No owner decision exists. Retain R6 as the provisional default; do not infer a shutdown from the target design.",
+  "Technical owner / SSIS custodian",{x for x,a in assets.items() if a["system"]=="wwi-ssis"})]
 known={x["id"] for x in Q["questions"]}
 for q, question, assumption, owner, affected in questions:
     assert affected <= assets.keys()

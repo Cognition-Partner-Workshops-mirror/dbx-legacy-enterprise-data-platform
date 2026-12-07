@@ -1,6 +1,6 @@
 # Migration plan (provisional)
 
-Run: e1-wwi-pass2 · Legacy revision: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce
+Run: e1-wwi-pass2 · Legacy: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce · Target context: 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6 · Plugin: babdca18ab31bf23269073aa48ae9ce3f78fc1ce
 
 ## Recommendation
 
@@ -19,27 +19,24 @@ The [target map](../inventory/target-map.json) uses proposed paths in the read-o
 
 | Wave | Packages | Readiness |
 | --- | --- | --- |
-| 1 | 39 | Confirm prerequisites before implementation |
+| 1 | 38 | Confirm prerequisites before implementation |
 | 2 | 6 | Confirm prerequisites before implementation |
 | 3 | 2 | Confirm prerequisites before implementation |
 | 4 | 2 | Confirm prerequisites before implementation |
 | 5 | 1 | Confirm prerequisites before implementation |
 | 6 | 1 | Confirm prerequisites before implementation |
 | 7 | 1 | Confirm prerequisites before implementation |
-| 8 | 3 | Confirm prerequisites before implementation |
-| 9 | 3 | Confirm prerequisites before implementation |
-| 10 | 1 | Confirm prerequisites before implementation |
+| 8 | 2 | Confirm prerequisites before implementation |
+| 9 | 2 | Confirm prerequisites before implementation |
+| 10 | 3 | Confirm prerequisites before implementation |
 | 11 | 4 | Confirm prerequisites before implementation |
-| 12 | 5 | Confirm prerequisites before implementation |
-| 13 | 2 | Confirm prerequisites before implementation |
-| 14 | 26 | Confirm prerequisites before implementation |
-| 15 | 19 | Confirm prerequisites before implementation |
-| 16 | 11 | Confirm prerequisites before implementation |
-| 17 | 5 | Confirm prerequisites before implementation |
-| 18 | 4 | Confirm prerequisites before implementation |
-| 19 | 3 | Confirm prerequisites before implementation |
-| 20 | 2 | Confirm prerequisites before implementation |
+| 12 | 4 | Confirm prerequisites before implementation |
+| 13 | 29 | Confirm prerequisites before implementation |
+| 14 | 14 | Confirm prerequisites before implementation |
+| 15 | 6 | Confirm prerequisites before implementation |
+| 16 | 5 | Confirm prerequisites before implementation |
+| 17 | 2 | Confirm prerequisites before implementation |
 
-Use the [full work package list](../inventory/work-packages.json) for asset membership, target names, prerequisite packages, check references and acceptance criteria. Shared cutovers (38) are grouped in the [cycle register](../inventory/_state/planning-evidence.json). Cycles too large for the 20-asset schema limit share one wave and cutover identifier across multiple packages. Their order is not a runnable schedule. Unresolved links and undecided dispositions are holds, not implicit waivers. Less than five assets is intentional for samples, cutover groups and small dependency layers.
+Use the [full work package list](../inventory/work-packages.json) for asset membership, target names, prerequisite packages, check references and acceptance criteria. The graph includes 344 resolved inferred ordering edges, excluded from measured fan and reach per the lineage skill. Shared cutovers (26) are grouped in the [cycle register](../inventory/_state/planning-evidence.json). Cycles too large for the 20-asset schema limit share one wave and cutover identifier across multiple packages. Their order is not a runnable schedule. Unresolved links and undecided dispositions are holds, not implicit waivers. Less than five assets is intentional for samples, cutover groups and small dependency layers.
 
-P50/P90 values are **uncalibrated schema placeholders**, not zero-effort estimates. Synthetic samples do not measure full conversions, production data movement, warehouse sizing, customer testing, or owner coordination. Do not aggregate placeholders. Re-estimate from separately measured conversions after owners approve scope and input coverage.
+P50/P90 values are **uncalibrated schema placeholders**, not zero-effort estimates. The required enum `tier_defaults` is also a placeholder; no tier defaults were applied. Synthetic samples do not measure full conversions, production data movement, warehouse sizing, customer testing, or owner coordination. Do not aggregate placeholders. Re-estimate from separately measured conversions after owners approve scope and input coverage.

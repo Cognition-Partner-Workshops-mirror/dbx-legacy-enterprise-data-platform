@@ -1,6 +1,6 @@
 # wwi-ssas inventory appendix
 
-Run: e1-wwi-pass2 · Legacy revision: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce
+Run: e1-wwi-pass2 · Legacy: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce · Target context: 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6 · Plugin: babdca18ab31bf23269073aa48ae9ce3f78fc1ce
 
 14 published assets; 0 confirmed in DBA fixture scope;
 14 outgoing lineage records, including 0 unresolved.
@@ -19,6 +19,6 @@ Links: [lineage](../../inventory/lineage.json), [open questions](../open-questio
 | wwi-ssas:other:dim.transaction%20finalized | inventory | exports/source/declarations.jsonl#L1854 | Repoint | WP-024 | — | SSAS custodian |
 | wwi-ssas:other:dim.transaction%20type | inventory | exports/source/declarations.jsonl#L1855 | Repoint | WP-024 | — | SSAS custodian |
 | wwi-ssas:other:ds.wideworldimportersdw | inventory | exports/source/declarations.jsonl#L1859 | Repoint | WP-024 | — | SSAS custodian |
-| wwi-ssas:other:dsv.wide%20world%20importers%20dw | inventory | exports/source/declarations.jsonl#L1856 | Repoint | WP-137 | — | SSAS custodian |
+| wwi-ssas:other:dsv.wide%20world%20importers%20dw | inventory | exports/source/declarations.jsonl#L1856 | Repoint | WP-119 | — | SSAS custodian |
 | wwi-ssas:other:partitions.wide%20world%20importers | inventory | exports/source/declarations.jsonl#L1858 | Repoint | WP-024 | — | SSAS custodian |
-| wwi-ssas:semantic_model:cube.wide%20world%20importers | inventory | exports/source/declarations.jsonl#L1857 | Repoint | WP-140 | — | SSAS custodian |
+| wwi-ssas:semantic_model:cube.wide%20world%20importers | inventory | exports/source/declarations.jsonl#L1857 | Repoint | WP-122 | — | SSAS custodian |

@@ -22,8 +22,13 @@
   "budget": {
     "run_acu": 60,
     "organization_cap_acu": null,
-    "meter": "estimate",
-    "used_acu": 37.0
+    "meter": "Devin session API acus_consumed; owner-supplied snapshots",
+    "used_acu": 19.28,
+    "remediation_acu_estimate_after_snapshot": 3.5,
+    "session_meter_snapshots": [
+      {"session_id": "devin-783dc56390b942d7be930b3d367d2d3f", "updated_at": "2026-12-07T05:42:15Z", "acus_consumed": 11.85},
+      {"session_id": "devin-42fe12c5634146e9af526076f6aeed66", "updated_at": "2026-12-07T05:53:07Z", "acus_consumed": 7.43}
+    ]
   },
   "phases": {
     "gate1": "done",
@@ -34,7 +39,7 @@
     "deeper_review": "done",
     "dispositions": "done",
     "samples": "done",
-    "readout_audit": "running"
+    "readout_audit": "done"
   },
   "planned_unit_ids": [
     "setup/intake",
@@ -82,7 +87,9 @@
     "pack_receipt_event": "event-01a24efe54147cf6a69423889505dbd1",
     "pack_received_utc": "2026-12-07T05:33Z",
     "audit_handoff": "reports/audit-brief.md",
-    "independent_audit_status": "pending",
+    "independent_audit_status": "failed_on_candidate",
+    "audit_findings": "reports/audit-findings.md",
+    "audit_remediation": "reports/audit-remediation.md",
     "sample_proposal": "reports/gate2-samples.md",
     "blockers": []
   },

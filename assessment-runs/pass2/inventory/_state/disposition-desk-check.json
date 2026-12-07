@@ -209,7 +209,7 @@
   ],
   "holds": {
     "implementation_review": "Required before cutover; this check did not read all source logic end to end.",
-    "unresolved_reviewed": 164
+    "unresolved_reviewed": 130
   },
   "reviewed_by": "assessment operator; rules and evidence-path desk check, not independent",
   "reviewed_non_rule_or_refactor": [

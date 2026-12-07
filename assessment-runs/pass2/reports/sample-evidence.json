@@ -1,9 +1,10 @@
 {
   "basis": "synthetic_fixture",
-  "ended_utc": "2026-12-07T05:39:30Z",
+  "ended_utc": "2026-12-07T05:56:22Z",
   "materialized_objects": 0,
   "production_queries_tested": 0,
   "real_data_parity": "not_run",
+  "retry_utc": "2026-12-07T05:56:15Z",
   "run_id": "e1-wwi-pass2",
   "samples": [
     {
@@ -305,9 +306,9 @@
         "column_null_and_distinct_counts": true,
         "distinct_keys": true,
         "expected_diagnostic": true,
-        "keyed_hash": true,
+        "keyed_hash": false,
         "null_keys": true,
-        "ordered_numeric_and_date_aggregates": true,
+        "ordered_numeric_and_date_aggregates": false,
         "row_count": true,
         "schema": true,
         "valid_keys": true
@@ -333,10 +334,10 @@
         ],
         "diagnostic_count": 0,
         "distinct_keys": 9,
-        "elapsed_seconds": 1.93,
-        "keyed_hash": "6937fc1b6d64df2abf92e5ade91d5b50edc5cbd3c413b129f8e3fb7800b7d38d",
+        "elapsed_seconds": 6.743,
+        "keyed_hash": "82866ab246da6936f514a9195a978d3b22a1f12d3a34c5736784e964d3958b43",
         "null_keys": 0,
-        "ordered_numeric_and_date_aggregates": "2024-01-01,2024-01-09,1,2,10,1,1,9,0.00,30.00,110.00,0.00,4.00,11.00,22.22,60.00,328.67,7.50,20.00,117.63",
+        "ordered_numeric_and_date_aggregates": "2024-01-01,2024-01-09,1,2,10,1,1,9,0.00,30.00,110.00,0.00,4.00,11.00,22.22,60.00,328.67,7.500000,20.000000,117.633333",
         "row_count": 9,
         "schema": [
           [
@@ -369,17 +370,17 @@
           ],
           [
             "rolling_net_sales",
-            "decimal(18,2)"
+            "decimal(38,6)"
           ]
         ],
         "statement_ids": [
-          "01f1f200-920a-141e-8a4b-14e0849fc68d",
-          "01f1f200-926f-1c9e-b4b7-218e7cd51cfd"
+          "01f1f202-ea51-18af-ae22-a875c06cf4a7",
+          "01f1f202-ec8b-1f6f-ac5c-60fc417cc914"
         ]
       },
       "id": "S-04",
-      "result": "pass",
-      "run_at": "2026-12-07T05:39:30Z",
+      "result": "fail",
+      "run_at": "2026-12-07T05:56:15Z",
       "sqlserver": {
         "column_null_and_distinct_counts": [
           0,
@@ -401,10 +402,10 @@
         ],
         "diagnostic_count": 0,
         "distinct_keys": 9,
-        "elapsed_seconds": 0.149,
-        "keyed_hash": "6937fc1b6d64df2abf92e5ade91d5b50edc5cbd3c413b129f8e3fb7800b7d38d",
+        "elapsed_seconds": 0.163,
+        "keyed_hash": "3ed37b1d73afa9994b7b48c6ac1ecdd18f4f62851d1e7070e344b5527025229b",
         "null_keys": 0,
-        "ordered_numeric_and_date_aggregates": "2024-01-01,2024-01-09,1,2,10,1,1,9,0.00,30.00,110.00,0.00,4.00,11.00,22.22,60.00,328.67,7.50,20.00,117.63",
+        "ordered_numeric_and_date_aggregates": "2024-01-01,2024-01-09,1,2,10,1,1,9,0.00,30.00,110.00,0.00,4.00,11.00,22.22,60.00,328.67,7.500000,20.000000,117.633332",
         "row_count": 9,
         "schema": [
           [
@@ -437,18 +438,18 @@
           ],
           [
             "rolling_net_sales",
-            "decimal(18,2)"
+            "decimal(38,6)"
           ]
         ]
       },
       "templates": [
         {
           "path": "reports/sample-sql/S-04-sqlserver.sql",
-          "sha256": "bd7a99e7724bc0fe32797b5997884151c700f39e171a03555da67dea9f2fc7dc"
+          "sha256": "867085a27055b172625aad23c5c6f6e2f0f791b443158c8b038c04958f8ea944"
         },
         {
           "path": "reports/sample-sql/S-04-databricks.sql",
-          "sha256": "266c9f7b9d438c7452367c784521307e8eca74330fee496c2490143e76dda051"
+          "sha256": "c0e4f33c0485f02f016b0fbb90ccf755967410980dddc6db488d3b1122c9efbb"
         }
       ]
     }

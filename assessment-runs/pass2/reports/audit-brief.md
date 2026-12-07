@@ -1,11 +1,11 @@
 # Independent audit brief — E1 pass 2
 
-Run `e1-wwi-pass2`; original assessment session `devin-783dc56390b942d7be930b3d367d2d3f`. **Status: outstanding.** The lead commissions the reviewer in a fresh session; this brief does not record a result.
+Run `e1-wwi-pass2`; original assessment session `devin-783dc56390b942d7be930b3d367d2d3f`. This is the handoff brief for the independent audit of `9a5d5ae656a5903d9257ebf1b1868d3f15c2edb5`. See the [verbatim findings](audit-findings.md) for its result.
 
 ## Immutable inputs and scope
 
 - Check out the exact pushed **audit-candidate SHA supplied by the lead** on [run PR #2](https://github.com/Cognition-Partner-Workshops-mirror/dbx-legacy-enterprise-data-platform/pull/2). Verify the [pinned plugin validator receipt](validator-receipt.md) against that checkout. Do not use a moving branch tip after audit work starts.
-- Legacy definitions: `137c0c044ae9f19e3e29f16dabe02a7a863d2fce`. Migration target context: `92f6e39d4fcefc6a6b02eaf8464949a89e1382c6`, read-only. Plugin: tag `v0.2.0`, `babdca18ab31bf23269073aa48e9ce3f78fc1ce`; use its `plugin/` folder only.
+- Legacy definitions: `137c0c044ae9f19e3e29f16dabe02a7a863d2fce`. Migration target context: `92f6e39d4fcefc6a6b02eaf8464949a89e1382c6`, read-only. Plugin: tag `v0.2.0`, `babdca18ab31bf23269073aa48ae9ce3f78fc1ce`; use its `plugin/` folder only.
 - SQL Server OLTP/DW/staging, SQL Agent, SSIS, SSAS Multidimensional and Power BI. Exclude Oracle, other assessment runs and target deployment. The pack is a DBA-designated production fixture, not a real deployed estate census. Do not connect to production or query live workloads for the audit.
 
 ## Recalculate and report

@@ -1,6 +1,6 @@
 # wwi-agent inventory appendix
 
-Run: e1-wwi-pass2 · Legacy revision: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce
+Run: e1-wwi-pass2 · Legacy: 137c0c044ae9f19e3e29f16dabe02a7a863d2fce · Target context: 92f6e39d4fcefc6a6b02eaf8464949a89e1382c6 · Plugin: babdca18ab31bf23269073aa48ae9ce3f78fc1ce
 
 82 published assets; 3 confirmed in DBA fixture scope;
 94 outgoing lineage records, including 1 unresolved.
@@ -8,19 +8,19 @@ Links: [lineage](../../inventory/lineage.json), [open questions](../open-questio
 
 | Asset ID | Depth | First evidence | Disposition | Package | Verification | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| wwi-agent:etl_job:wwi%20-%20calendar%20close%20verification | inventory | exports/prod-pack/agent_jobs.csv#L2 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20control%20history%20purge | inventory | exports/source/declarations.jsonl#L1833 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20customer%20master%20sync | inventory | exports/source/declarations.jsonl#L1786 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20daily%20etl | inventory | exports/source/declarations.jsonl#L1767 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20etl%20health%20check | inventory | exports/source/declarations.jsonl#L1839 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20file%20ingestion | inventory | exports/source/declarations.jsonl#L1793 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20finance%20close | inventory | exports/source/declarations.jsonl#L1819 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20hourly%20incremental | inventory | exports/source/declarations.jsonl#L1775 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20intraday%20inventory%20refresh | inventory | exports/source/declarations.jsonl#L1781 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20month%20end | inventory | exports/source/declarations.jsonl#L1813 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20reject%20reprocessing | inventory | exports/source/declarations.jsonl#L1826 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20weekly%20maintenance | inventory | exports/source/declarations.jsonl#L1806 | Undecided | WP-040 | — | DBA / orchestration owner |
-| wwi-agent:etl_job:wwi%20-%20weekly%20reference%20refresh | inventory | exports/source/declarations.jsonl#L1800 | Undecided | WP-040 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20calendar%20close%20verification | inventory | exports/prod-pack/agent_jobs.csv#L2 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20control%20history%20purge | inventory | exports/source/declarations.jsonl#L1833 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20customer%20master%20sync | inventory | exports/source/declarations.jsonl#L1786 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20daily%20etl | inventory | exports/source/declarations.jsonl#L1767 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20etl%20health%20check | inventory | exports/source/declarations.jsonl#L1839 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20file%20ingestion | inventory | exports/source/declarations.jsonl#L1793 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20finance%20close | inventory | exports/source/declarations.jsonl#L1819 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20hourly%20incremental | inventory | exports/source/declarations.jsonl#L1775 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20intraday%20inventory%20refresh | inventory | exports/source/declarations.jsonl#L1781 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20month%20end | inventory | exports/source/declarations.jsonl#L1813 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20reject%20reprocessing | inventory | exports/source/declarations.jsonl#L1826 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20weekly%20maintenance | inventory | exports/source/declarations.jsonl#L1806 | Undecided | WP-039 | — | DBA / orchestration owner |
+| wwi-agent:etl_job:wwi%20-%20weekly%20reference%20refresh | inventory | exports/source/declarations.jsonl#L1800 | Undecided | WP-039 | — | DBA / orchestration owner |
 | wwi-agent:schedule:calendar%20close%20month%20end | inventory | exports/prod-pack/agent_jobs.csv#L2 | Undecided | WP-001 | — | DBA / orchestration owner |
 | wwi-agent:schedule:wwi%20-%20every%2015%20minutes | inventory | exports/source/declarations.jsonl#L1799 | Undecided | WP-001 | — | DBA / orchestration owner |
 | wwi-agent:schedule:wwi%20-%20every%2020%20minutes%200500-2200 | inventory | exports/source/declarations.jsonl#L1785 | Undecided | WP-001 | — | DBA / orchestration owner |

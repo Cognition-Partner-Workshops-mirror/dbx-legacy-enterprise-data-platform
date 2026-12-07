@@ -16,6 +16,7 @@ a,l,o,q,s = (load(n+".json") for n in ("assets","lineage","orchestration-map","o
 assets = {row["id"]:row for row in a["assets"]}
 scores = {row["asset"]:row for row in load("_state/gate2-first-pass-scores.json")["assets"]}
 samples = {row["asset"]:row for row in s["specs"]}
+previous_notes = {row["asset"]:row["notes"] for row in load("target-map.json")["mappings"]}
 review = "reports/priority-lineage-review.md"
 proof = lambda n: {"kind":"file","ref":f"{review}#L{n}","extractor":"manual priority lineage@1"}
 deep_ids = {
@@ -23,15 +24,27 @@ deep_ids = {
     "wwi-oltp:procedure:website.activatewebsitelogon":8,
     "wwi-oltp:table:application.people":9,
 }
+expanded_report = "reports/audit-priority-lineage-review.md"
+expanded = {
+    review_row.split(" | ")[0]: {"kind":"file","ref":f"{expanded_report}#L{n}","extractor":"manual priority lineage@2"}
+    for n, line in enumerate((R/expanded_report).read_text().splitlines(), 1)
+    if (review_row := line.removeprefix("| ")).startswith("wwi-")
+}
 l["edges"] = [e for e in l["edges"] if not (e["from"] in deep_ids and e.get("unresolved_target") == "AS")]
 for target in ("wwi-oltp:table:application.people_archive","wwi-oltp:sequence:sequences.personid"):
     assert target in assets, target
     source = "wwi-oltp:table:application.people"
     if not any(e["from"]==source and e["to"]==target and e["type"]=="depends_on" for e in l["edges"]):
         l["edges"].append({"from":source,"to":target,"type":"depends_on","method":"declared","evidence":[proof(9)],"confidence":"high"})
+source = "wwi-oltp:table:application.countries"
+for target in ("wwi-oltp:table:application.countries_archive","wwi-oltp:sequence:sequences.countryid"):
+    assert target in assets
+    if not any(e["from"]==source and e["to"]==target and e["type"]=="depends_on" for e in l["edges"]):
+        l["edges"].append({"from":source,"to":target,"type":"depends_on","method":"declared",
+                           "evidence":[expanded[source]],"confidence":"high"})
 
 ins,outs,unres = defaultdict(set),defaultdict(set),Counter()
-forward,reverse = defaultdict(set),defaultdict(set)
+forward,reverse,reach_graph = defaultdict(set),defaultdict(set),defaultdict(set)
 for edge in l["edges"]:
     fr,to=edge["from"],edge["to"]
     assert fr in assets
@@ -39,16 +52,26 @@ for edge in l["edges"]:
         unres[fr]+=1
         continue
     assert to in assets
-    if edge["method"]=="inferred":
-        continue
-    ins[to].add(fr)
-    outs[fr].add(to)
+    if edge["method"]!="inferred":
+        ins[to].add(fr)
+        outs[fr].add(to)
     if edge["type"]=="contains" or fr==to:
         continue
     if edge["type"] in {"reads","calls","depends_on"}:
         fr,to=to,fr
     forward[fr].add(to)
     reverse[to].add(fr)
+    if edge["method"]!="inferred":
+        reach_graph[fr].add(to)
+
+def downstream_reach(asset):
+    seen={asset}
+    queue=[asset]
+    for node in queue:
+        unseen=reach_graph[node]-seen
+        seen.update(unseen)
+        queue.extend(unseen)
+    return len(seen)-1
 
 def components():
     visited=set()
@@ -88,9 +111,11 @@ mappings=[]
 for id_,row in assets.items():
     p=a["value_provenance"][id_]
     row["metrics"].update(fan_in=len(ins[id_]),fan_out=len(outs[id_]),unresolved_refs=unres[id_])
-    if id_ in deep_ids:
+    if id_ in deep_ids or id_ in expanded:
         row["assessed_depth"]="deep"
-        row["sources"].append(proof(deep_ids[id_]))
+        ref=expanded[id_] if id_ in expanded else proof(deep_ids[id_])
+        if ref not in row["sources"]:
+            row["sources"].append(ref)
     base=scores.get(id_)
     if base:
         points=base["factor_points"].copy()
@@ -130,8 +155,13 @@ for id_,row in assets.items():
         decision,rule,why="Migrate","R6-default","Provisional pattern only; establish prerequisites and operation on the deployed definition before migration."
     row["owner"] = row["owner"] or {"wwi-agent":"DBA / orchestration owner","wwi-pbi":"BI custodian","wwi-ssas":"SSAS custodian",
                                       "wwi-ssis":"ETL custodian"}.get(system,"technical owner / SQL custodian")
+    rationale=row["rationale"]
+    if previous_notes.get(id_):
+        suffix=" "+previous_notes[id_]
+        while rationale.endswith(suffix):
+            rationale=rationale.removesuffix(suffix)
     row.update(disposition=decision,disposition_rule=rule,decided_by="rule" if rule.startswith("R") else "agent",
-               rationale=row["rationale"]+" "+why,confidence="low" if decision=="Undecided" else "medium")
+               rationale=rationale+" "+why,confidence="low" if decision=="Undecided" else "medium")
     p.update({"/disposition":"INFERRED","/disposition_rule":"INFERRED","/decided_by":"FACT",
               "/owner":"INFERRED","/confidence":"INFERRED","/rationale":"INFERRED"})
     if target in ("uc_table","uc_view","uc_function","sql_query"):
@@ -158,6 +188,8 @@ while ready:
         if not in_deg[j]:
             heapq.heappush(ready,(groups[j][0],j))
 assert len(waves)==len(groups)
+assert all(where[fr]==where[to] or waves[where[fr]]<waves[where[to]]
+           for fr, targets in forward.items() for to in targets)
 mapping_by={x["asset"]:x for x in mappings}
 domain=lambda id_:assets[id_]["system"]
 tagged=[]
@@ -194,7 +226,7 @@ for n,(wave,items,cycle) in enumerate(tagged,1):
                 inputs.add(declarations[int(ref.split("#L")[1])-1]["path"])
             else:
                 inputs.add(ref.split("#")[0])
-    risks=["Uncalibrated effort: zero values are schema placeholders, excluded from estimates.",
+    risks=["Uncalibrated effort: zero P50/P90 and the tier_defaults basis are schema placeholders. No tier defaults or estimates were applied.",
            "Proposal only. Gate 2 does not authorize work outside its sample scope. Owner: "+", ".join(owner_roles)+"."]
     if len(items)<5:
         risks.append("Small package preserves structural prerequisites or the bounded sample scope.")
@@ -217,11 +249,23 @@ assert all(by_pkg[p]["wave"]<x["wave"] for x in packages for p in x["depends_on"
 
 scc=[{"cutover":f"C-{i:03}","members":items,"packages":sorted({pkg_by[x] for x in items})}
      for i,items in enumerate(groups) if len(items)>1]
-audit={"scope":"draft planning only","cycles":scc,"deeper_review":[{"asset":i,"evidence":proof(n)} for i,n in deep_ids.items()],
+audit={"scope":"draft planning only","cycles":scc,"resolved_inferred_edges_ordered":sum(
+           e["method"]=="inferred" and "unresolved_target" not in e and e["type"]!="contains" for e in l["edges"]),
+       "deeper_review":[{"asset":i,"evidence":ref} for i,ref in
+                        {**{i:proof(n) for i,n in deep_ids.items()},**expanded}.items()],
+       "downstream_reach":[{"asset":i,"reach":n} for i,n in
+                           sorted(((i,downstream_reach(i)) for i in assets),key=lambda x:(-x[1],x[0]))],
        "needs_owner_review":True,"review_pending":{"high_very_high":sum(x.get("complexity",{}).get("tier") in ("HIGH","VERY_HIGH") for x in assets.values()),
                                                    "default_sampling":"Partial; no deep review on the full default-migration spot-check requirement."}}
 for job in o["jobs"]:
-    job["notes"] += " Target scheduler remains undecided pending owner confirmation."
+    suffix=" Target scheduler remains undecided pending owner confirmation."
+    while job["notes"].endswith(suffix):
+        job["notes"]=job["notes"].removesuffix(suffix)
+    job["notes"]+=suffix
+for question in q["questions"]:
+    if question["id"]=="Q-005":
+        question["assumption"]=(f"Prioritize {sum(unres.values()):,} remaining unresolved records. "
+                                "Local references, parser tokens and engine utilities are classified separately; no external access.")
 for doc in a,l,o,q:
     doc["generated_at"]=now
 env=dict(schema_version="0.1",run_id=a["run_id"],generated_at=now,generator=a["generator"],provisional=True)

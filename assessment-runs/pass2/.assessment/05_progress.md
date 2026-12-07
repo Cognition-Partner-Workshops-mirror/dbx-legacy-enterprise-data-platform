@@ -46,3 +46,24 @@ DBA attachments received 2026-12-07T05:33Z, event `event-01a24efe54147cf6a694238
 | readout/report | done | 2026-12-07T05:40:15Z / 2026-12-07T05:41:03Z | 35 / 37 (estimate) | Published draft generated from the verified inventory. Independent audit not started. |
 
 Independent audit: pending fresh-session handoff. [Audit brief](../reports/audit-brief.md). No final delivery or independent audit pass is claimed.
+
+## Independent audit and reconciliation
+
+The 37.0 ACU cumulative estimate above is historical and **superseded**, not blended with the meter. The previous budget-skip decision is withdrawn: the corrected budget allowed a five-definition expansion selected by non-inferred downstream reach. Eight definitions in total are now deep; remaining definitions retain first-pass depth by scope, not an exhausted budget.
+
+| Devin v3 session API snapshot (`acus_consumed`) | Session updated_at (UTC) | Metered ACUs |
+| --- | --- | ---: |
+| Assessment `devin-783dc56390b942d7be930b3d367d2d3f` | 2026-12-07T05:42:15Z | 11.85 |
+| Independent audit `devin-42fe12c5634146e9af526076f6aeed66` | 2026-12-07T05:53:07Z | 7.43 |
+| **Measured total (audit counted exactly once)** | Owner-supplied snapshots | **19.28 / 60** |
+
+There are no per-phase meter deltas for the original assessment. The snapshots leave 40.72 ACUs before remediation; the later estimate below is incremental and not a second meter reading.
+
+| Closure phase | Status | UTC start / end (2026-12-07) | ACUs |
+| --- | --- | --- | --- |
+| Independent audit of `9a5d5ae` | failed | 05:42:19 / 05:51:39 | 7.43 metered child snapshot |
+| Lineage, disposition ordering and deeper-review remediation | done | 05:54:14 / 05:56:55 | 2.0 estimated after snapshot |
+| Sample follow-up (overlaps lineage) | done; S-04 failed comparison | 05:56:08 / 05:56:22 | 0.5 estimated after snapshot |
+| Audit closure reporting and validation | done | 05:56:55 / CLOSURE_UTC | 1.0 estimated after snapshot |
+
+[Verbatim audit](../reports/audit-findings.md) and [finding closure register](../reports/audit-remediation.md). The original audit result is immutable. Remediation was checked by the assessment operator, not a second independent session.

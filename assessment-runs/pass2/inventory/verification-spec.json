@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T05:39:30Z",
+  "generated_at": "2026-12-07T05:56:22Z",
   "generator": "estate-assess@0.2.0",
   "provisional": true,
   "run_id": "e1-wwi-pass2",
@@ -30,7 +30,7 @@
         "status": "pass"
       },
       "row_values_allowed": false,
-      "target": "devin_dev.assess_e1_wwi_pass2.s01_clean_string",
+      "target": "Query-local result only, no UC object (devin_dev.assess_e1_wwi_pass2 approved write boundary)",
       "tolerances": {}
     },
     {
@@ -74,7 +74,7 @@
         "status": "pass"
       },
       "row_values_allowed": false,
-      "target": "devin_dev.assess_e1_wwi_pass2.s02_sales_orders",
+      "target": "Query-local result only, no UC object (devin_dev.assess_e1_wwi_pass2 approved write boundary)",
       "tolerances": {}
     },
     {
@@ -104,7 +104,7 @@
         "status": "pass"
       },
       "row_values_allowed": false,
-      "target": "devin_dev.assess_e1_wwi_pass2.s03_fact_sale_dedup",
+      "target": "Query-local result only, no UC object (devin_dev.assess_e1_wwi_pass2 approved write boundary)",
       "tolerances": {}
     },
     {
@@ -144,19 +144,11 @@
       "parity_queries": [],
       "result": {
         "details_ref": "reports/sample-evidence.json",
-        "run_at": "2026-12-07T05:39:30Z",
-        "status": "pass"
+        "run_at": "2026-12-07T05:56:15Z",
+        "status": "fail"
       },
       "row_values_allowed": false,
-      "target": "devin_dev.assess_e1_wwi_pass2.s04_daily_sales_trend",
-      "tolerances": {
-        "margin_pct": {
-          "abs": 0.01
-        },
-        "rolling_net_sales": {
-          "abs": 0.01
-        }
-      }
+      "target": "Query-local result only, no UC object (devin_dev.assess_e1_wwi_pass2 approved write boundary)"
     }
   ]
 }
