@@ -1,2 +1,0 @@
-actual_state_desc,query_capture_mode_desc,stale_query_threshold_days,interval_length_minutes,first_interval_utc,last_interval_utc
-READ_WRITE,AUTO,30,60,2026-12-07T03:00:00Z,2026-12-07T05:00:00Z
