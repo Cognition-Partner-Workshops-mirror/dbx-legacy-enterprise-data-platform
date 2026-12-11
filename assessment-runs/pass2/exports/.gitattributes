@@ -1,2 +1,0 @@
-prod-pack/*.csv -text whitespace=cr-at-eol
-prod-pack/manifest.json -text

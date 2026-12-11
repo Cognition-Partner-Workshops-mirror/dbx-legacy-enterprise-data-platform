@@ -1,2 +1,0 @@
-database_name,actual_state_desc,desired_state_desc,stale_query_threshold_days,earliest_interval_utc,latest_interval_utc,coverage_days
-WideWorldImportersStaging,READ_WRITE,READ_WRITE,30,2026-12-07T03:00:00Z,2026-12-07T07:00:00Z,0

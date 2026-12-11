@@ -1,2 +1,0 @@
-database_name,schema_name,object_name,query_template_hash,executions_90d,avg_duration_ms,max_duration_ms,first_seen_utc,last_seen_utc
-WideWorldImportersStaging,,,0xBA19EFCA0859AFFD,2,94.43,170.38,2026-12-07T03:00:00+00:00,2026-12-07T04:00:00+00:00

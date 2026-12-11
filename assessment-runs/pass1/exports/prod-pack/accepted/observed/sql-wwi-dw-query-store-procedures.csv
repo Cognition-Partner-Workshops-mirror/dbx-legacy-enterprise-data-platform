@@ -1,2 +1,0 @@
-module_schema,module_name,interval_start_utc,interval_end_utc,execution_type_desc,observed_statement_queries,statement_executions,total_statement_duration_ms
-Integration,GetLastETLCutoffTime,2026-12-07T03:45:00Z,2026-12-07T04:00:00Z,Regular,1,5,1.032

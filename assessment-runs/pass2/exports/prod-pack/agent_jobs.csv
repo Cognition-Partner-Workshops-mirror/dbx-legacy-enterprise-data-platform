@@ -1,2 +1,0 @@
-job_name,enabled,schedule_name,schedule_enabled,freq_type,freq_interval,freq_subday_type,freq_subday_interval,freq_relative_interval,freq_recurrence_factor,active_start_date,active_end_date,active_start_time,active_end_time
-WWI - Calendar Close Verification,1,Calendar close month end,0,32,8,1,0,16,1,20261207,99991231,230000,235959
