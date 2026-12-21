@@ -61,11 +61,11 @@ SET NOCOUNT ON;
 DECLARE @OpenBatches INT;
 SELECT @OpenBatches = COUNT(*)
 FROM etl.Batch
-WHERE BatchStatus = N''Running''
+WHERE Status = N''Running''
   AND BatchType = N''DAILY'';
 IF @OpenBatches > 0
     RAISERROR (N''A DAILY batch is still marked Running. Close or fail it before restarting.'', 16, 1);
-IF etl.ufn_GetConfigurationValue(N''$(EnvironmentCode)'', N''Daily.EnableLoad'') <> N''1''
+IF COALESCE(etl.ufn_GetConfigurationValue(N''Daily.EnableLoad'', N''$(EnvironmentCode)''), N''0'') <> N''1''
     RAISERROR (N''Daily.EnableLoad is switched off for this environment.'', 16, 1);
 ',
     @on_success_action  = 3,
@@ -150,10 +150,10 @@ DECLARE @BatchId BIGINT;
 SELECT TOP (1) @BatchId = BatchId
 FROM etl.Batch
 WHERE BatchType = N''DAILY''
-  AND BatchStatus = N''Running''
+  AND Status = N''Running''
 ORDER BY BatchId DESC;
 IF @BatchId IS NOT NULL
-    EXEC etl.usp_EndBatch @BatchId = @BatchId, @BatchStatus = N''Failed'';
+    EXEC etl.usp_EndBatch @BatchId = @BatchId, @ForceStatus = N''Failed'';
 ',
     @on_success_action  = 3,
     @on_fail_action     = 3,
