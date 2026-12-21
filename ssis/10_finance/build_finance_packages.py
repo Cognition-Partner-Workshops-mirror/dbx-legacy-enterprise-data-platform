@@ -309,111 +309,108 @@ def build_fin_load_glpostings():
 # ---------------------------------------------------------------------------
 
 
+RECONCILE_SQL = """
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @PeriodLabel nvarchar(20) = NULLIF(?, N'1900-01'), @Tolerance int = ?;
+DECLARE @Period date = TRY_CONVERT(date, @PeriodLabel + N'-01', 23);
+IF @PeriodLabel IS NOT NULL AND @Period IS NULL
+    THROW 50000, 'AccountingPeriod must be in YYYY-MM format.', 1;
+SELECT @Period = EOMONTH(COALESCE(@Period, BusinessDate))
+FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId;
+
+WITH ledger AS (
+    SELECT g.[Ledger Code] AS LedgerCode, g.[Region Code] AS RegionCode, a.[Account Class Code] AS AccountClass,
+           SUM(CASE WHEN a.[Account Class Code] = N'AP' THEN -g.[Signed Amount Reporting]
+                    ELSE g.[Signed Amount Reporting] END) AS Balance,
+           COUNT(*) OVER (PARTITION BY g.[Region Code], a.[Account Class Code]) AS LedgerCount
+    FROM Fact.[GL Posting] AS g
+    JOIN Dimension.[GL Account] AS a ON a.[GL Account Key] = g.[GL Account Key]
+    WHERE g.[Effective Date Key] <= @Period AND g.[Ledger Code] IS NOT NULL
+      AND a.[Account Class Code] IN (N'AR', N'AP')
+    GROUP BY g.[Ledger Code], g.[Region Code], a.[Account Class Code]
+), subledger AS (
+    SELECT [Region Code] AS RegionCode, N'AR' AS AccountClass, SUM([Balance Reporting]) AS Balance
+    FROM Fact.[Monthly Ar Aging] WHERE [Month End Date Key] = @Period GROUP BY [Region Code]
+    UNION ALL
+    SELECT [Region Code], N'AP', SUM([Balance Reporting])
+    FROM Fact.[Monthly Ap Aging] WHERE [Month End Date Key] = @Period GROUP BY [Region Code]
+)
+SELECT l.LedgerCode, COALESCE(l.RegionCode, s.RegionCode) AS RegionCode,
+       COALESCE(l.AccountClass, s.AccountClass) AS AccountClass, s.Balance AS SourceAmount, l.Balance AS TargetAmount,
+       s.Balance - l.Balance AS Variance,
+       CASE WHEN s.Balance IS NULL OR l.Balance IS NULL OR l.LedgerCount > 1 THEN N'Incomplete'
+            WHEN ABS(s.Balance - l.Balance) <= @Tolerance THEN N'Within tolerance' ELSE N'Variance' END AS Status
+INTO #Reconciliation
+FROM ledger AS l
+FULL JOIN subledger AS s ON l.RegionCode = s.RegionCode AND l.AccountClass = s.AccountClass;
+
+BEGIN TRANSACTION;
+DELETE FROM WideWorldImporters_Staging.etl.ReconciliationResult
+WHERE BatchId = @BatchId AND ReconciliationName = N'Subledger to GL';
+
+INSERT INTO WideWorldImporters_Staging.etl.ReconciliationResult
+    (BatchId, ReconciliationName, ObjectName, LedgerCode, AccountingPeriod, AccountCode, RegionCode,
+     SourceAmount, TargetAmount, VarianceAmount, VarianceStatus, ExplanationCode)
+SELECT @BatchId, N'Subledger to GL', N'Fact.GL Posting', r.LedgerCode, CONVERT(char(7), @Period, 126),
+       r.AccountClass, r.RegionCode, r.SourceAmount, r.TargetAmount, r.Variance,
+       CASE WHEN r.Status = N'Variance' AND c.ConfigurationValue IS NOT NULL THEN N'Explained' ELSE r.Status END,
+       CASE WHEN r.Status = N'Variance' THEN c.ConfigurationValue END
+FROM #Reconciliation AS r
+OUTER APPLY (
+    SELECT TOP (1) cfg.ConfigurationValue
+    FROM WideWorldImporters_Staging.etl.Configuration AS cfg
+    JOIN WideWorldImporters_Staging.etl.Batch AS batch ON batch.BatchId = @BatchId
+    WHERE cfg.ConfigurationKey = CONCAT(N'Finance.KnownVariance.', r.LedgerCode, N'.', r.AccountClass) COLLATE DATABASE_DEFAULT
+      AND cfg.EnvironmentCode IN (batch.EnvironmentCode, N'ALL')
+    ORDER BY CASE WHEN cfg.EnvironmentCode = batch.EnvironmentCode THEN 0 ELSE 1 END
+) AS c;
+DECLARE @Written int = @@ROWCOUNT;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'etl.ReconciliationResult', CONCAT(LedgerCode, N'|', RegionCode, N'|', AccountCode),
+       N'SUBLEDGER_VARIANCE', N'Subledger comparison is incomplete or outside tolerance.', N'Fact'
+FROM WideWorldImporters_Staging.etl.ReconciliationResult
+WHERE BatchId = @BatchId AND ReconciliationName = N'Subledger to GL' AND VarianceStatus IN (N'Incomplete', N'Variance');
+DECLARE @Rejected int = @@ROWCOUNT;
+COMMIT TRANSACTION;
+SELECT @Written, @Written, @Rejected;
+""".strip()
+
+
 def build_fin_reconcile_subledger_to_gl():
     pkg = new_package(
         "FIN_Reconcile_SubledgerToGl",
-        "Ties the AP and AR subledgers back to the GL control accounts by ledger and period and "
-        "writes the variance rows the controllers sign off. A variance inside the ledger tolerance "
-        "is recorded as explained; anything larger is raised to operations.",
+        "Compares the month-end AP and AR aging balances to the corresponding GL account classes "
+        "in reporting currency. A missing source or an ambiguous regional ledger is not treated as zero.",
         source_system="ORAERP",
         connections=(CONN_DW,),
-        extra_variables=[("VarianceRowCount", 0, "int"), ("LargestVariance", 0, "decimal")],
     )
     pkg.add_parameter("AccountingPeriod", "1900-01", dtype="string",
-                      description="Period being reconciled, YYYY-MM.")
+                      description="Calendar month end, YYYY-MM; defaults to the batch business month.")
     pkg.add_parameter("VarianceTolerance", 1, dtype="int",
-                      description="Absolute functional-currency tolerance per control account.")
-
+                      description="Absolute reporting-currency tolerance per ledger and account class.")
     start = pkg.add(log_package_start(pkg))
-    build = pkg.add(ExecuteSql(
-        "Build Reconciliation Set",
+    compare = pkg.add(ExecuteSql(
+        "Compare Subledger and GL Balances",
         CONN_DW,
-        "WITH subledger AS (\n"
-        "    SELECT  p.[Ledger Code]      AS LedgerCode\n"
-        "    ,       p.[Accounting Period] AS AccountingPeriod\n"
-        "    ,       p.[Control Account]  AS AccountCode\n"
-        "    ,       SUM(p.[Functional Amount]) AS SubledgerAmount\n"
-        "    FROM    Fact.Payment AS p\n"
-        "    WHERE   p.[Accounting Period] = ?\n"
-        "    GROUP BY p.[Ledger Code], p.[Accounting Period], p.[Control Account]\n"
-        "), ledger AS (\n"
-        "    SELECT  g.[Ledger Code]      AS LedgerCode\n"
-        "    ,       g.[Accounting Period] AS AccountingPeriod\n"
-        "    ,       g.[Account Code]     AS AccountCode\n"
-        "    ,       SUM(g.[Functional Debit Amount] - g.[Functional Credit Amount]) AS LedgerAmount\n"
-        "    FROM    Fact.[GL Posting] AS g\n"
-        "    WHERE   g.[Accounting Period] = ?\n"
-        "    GROUP BY g.[Ledger Code], g.[Accounting Period], g.[Account Code]\n"
-        ")\n"
-        "INSERT INTO etl.ReconciliationResult\n"
-        "    (BatchId, ReconciliationName, LedgerCode, AccountingPeriod, AccountCode,\n"
-        "     SourceAmount, TargetAmount, VarianceAmount, VarianceStatus, EvaluatedAtUtc)\n"
-        "SELECT  ?\n"
-        ",       N'Subledger to GL'\n"
-        ",       COALESCE(s.LedgerCode, l.LedgerCode)\n"
-        ",       COALESCE(s.AccountingPeriod, l.AccountingPeriod)\n"
-        ",       COALESCE(s.AccountCode, l.AccountCode)\n"
-        ",       ISNULL(s.SubledgerAmount, 0)\n"
-        ",       ISNULL(l.LedgerAmount, 0)\n"
-        ",       ISNULL(s.SubledgerAmount, 0) - ISNULL(l.LedgerAmount, 0)\n"
-        ",       CASE WHEN ABS(ISNULL(s.SubledgerAmount, 0) - ISNULL(l.LedgerAmount, 0)) <= ?\n"
-        "             THEN N'Within tolerance' ELSE N'Variance' END\n"
-        ",       SYSUTCDATETIME()\n"
-        "FROM    subledger AS s\n"
-        "FULL OUTER JOIN ledger AS l\n"
-        "        ON  l.LedgerCode = s.LedgerCode\n"
-        "        AND l.AccountCode = s.AccountCode\n"
-        "        AND l.AccountingPeriod = s.AccountingPeriod;",
-        parameter_bindings=[
-            ("$Package::AccountingPeriod", 0, "NVARCHAR"),
-            ("$Package::AccountingPeriod", 1, "NVARCHAR"),
-            ("$Package::BatchId", 2, "LONG"),
-            ("$Package::VarianceTolerance", 3, "LONG"),
-        ],
-    ))
-    measure = pkg.add(ExecuteSql(
-        "Measure Variances",
-        CONN_DW,
-        "SELECT COUNT(*) AS VarianceRows, ISNULL(MAX(ABS(VarianceAmount)), 0) AS LargestVariance "
-        "FROM etl.ReconciliationResult "
-        "WHERE BatchId = ? AND VarianceStatus = N'Variance';",
+        RECONCILE_SQL,
         result_type="ResultSetType_SingleRow",
-        parameter_bindings=[("$Package::BatchId", 0, "LONG")],
-        result_bindings=[("0", "User::VarianceRowCount"), ("1", "User::LargestVariance")],
-    ))
-    explain = pkg.add(ExecuteSql(
-        "Apply Known Explanations",
-        CONN_DW,
-        "UPDATE r SET VarianceStatus = N'Explained', ExplanationCode = c.ConfigurationValue "
-        "FROM etl.ReconciliationResult AS r "
-        "INNER JOIN etl.Configuration AS c "
-        "        ON c.ConfigurationKey = N'Finance.KnownVariance.' + r.AccountCode "
-        "WHERE r.BatchId = ? AND r.VarianceStatus = N'Variance';",
-        parameter_bindings=[("$Package::BatchId", 0, "LONG")],
-    ))
-    raise_reject = pkg.add(ExecuteSql(
-        "Raise Unexplained Variances",
-        CONN_STAGING,
-        "INSERT INTO etl.RejectedRecord "
-        "    (BatchId, ObjectName, RejectStage, RejectReasonCode, RejectReason, "
-        "     BusinessKey, LoggedAtUtc, IsReprocessed) "
-        "SELECT ?, N'etl.ReconciliationResult', N'Fact', N'SUBLEDGER_VARIANCE', "
-        "       N'Subledger to GL variance outside tolerance', "
-        "       LedgerCode + N'|' + AccountCode, SYSUTCDATETIME(), 0 "
-        "FROM etl.ReconciliationResult "
-        "WHERE BatchId = ? AND VarianceStatus = N'Variance';",
-        parameter_bindings=[("$Package::BatchId", 0, "LONG"), ("$Package::BatchId", 1, "LONG")],
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::AccountingPeriod", 1, "NVARCHAR"),
+            ("$Package::VarianceTolerance", 2, "LONG"),
+        ],
+        result_bindings=[
+            ("0", "User::RowsInserted"),
+            ("1", "User::RowsRead"),
+            ("2", "User::RowsRejected"),
+        ],
     ))
     counts = pkg.add(log_row_count("etl.ReconciliationResult"))
     done = pkg.add(log_package_success())
-
-    pkg.link(start, build)
-    pkg.link(build, measure)
-    pkg.link(measure, explain)
-    pkg.link(explain, raise_reject, expression="@[User::VarianceRowCount] > 0")
-    pkg.link(explain, counts, expression="@[User::VarianceRowCount] == 0")
-    pkg.link(raise_reject, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, compare, counts, done)
     return pkg
 
 

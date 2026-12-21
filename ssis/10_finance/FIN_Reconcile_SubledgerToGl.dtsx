@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{D726EB9C-BFF7-E662-7C84-C7CB8E47F8C2}"
-  DTS:Description="Ties the AP and AR subledgers back to the GL control accounts by ledger and period and writes the variance rows the controllers sign off. A variance inside the ledger tolerance is recorded as explained; anything larger is raised to operations."
+  DTS:Description="Compares the month-end AP and AR aging balances to the corresponding GL account classes in reporting currency. A missing source or an ambiguous regional ledger is not treated as zero."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -69,7 +69,7 @@
       DTS:refId="Package.Variables[$Package::AccountingPeriod]"
       DTS:CreationName=""
       DTS:DataType="8"
-      DTS:Description="Period being reconciled, YYYY-MM."
+      DTS:Description="Calendar month end, YYYY-MM; defaults to the batch business month."
       DTS:DTSID="{DBD3650B-89DB-D091-F1E8-F45C8143CD89}"
       DTS:Namespace="Package"
       DTS:ObjectName="AccountingPeriod"
@@ -81,7 +81,7 @@
       DTS:refId="Package.Variables[$Package::VarianceTolerance]"
       DTS:CreationName=""
       DTS:DataType="3"
-      DTS:Description="Absolute functional-currency tolerance per control account."
+      DTS:Description="Absolute reporting-currency tolerance per ledger and account class."
       DTS:DTSID="{FFA4DEF1-FF2B-23E0-B93D-48285045DF78}"
       DTS:Namespace="Package"
       DTS:ObjectName="VarianceTolerance"
@@ -163,24 +163,6 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::VarianceRowCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{1D418B3D-1ABE-7D41-570C-07D512FB9B86}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="VarianceRowCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::LargestVariance]"
-      DTS:CreationName=""
-      DTS:DTSID="{56386997-2158-FDB5-A7EA-F375221854F4}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="LargestVariance">
-      <DTS:VariableValue DTS:DataType="14" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
@@ -209,100 +191,30 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Build Reconciliation Set"
+      DTS:refId="Package\Compare Subledger and GL Balances"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{9AECDDB5-5DAE-FBE6-5617-0164CED21AD9}"
+      DTS:DTSID="{7F92EB5C-00C6-1B90-77F9-23967061F03D}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Build Reconciliation Set"
+      DTS:ObjectName="Compare Subledger and GL Balances"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="WITH subledger AS (&#10;    SELECT  p.[Ledger Code]      AS LedgerCode&#10;    ,       p.[Accounting Period] AS AccountingPeriod&#10;    ,       p.[Control Account]  AS AccountCode&#10;    ,       SUM(p.[Functional Amount]) AS SubledgerAmount&#10;    FROM    Fact.Payment AS p&#10;    WHERE   p.[Accounting Period] = ?&#10;    GROUP BY p.[Ledger Code], p.[Accounting Period], p.[Control Account]&#10;), ledger AS (&#10;    SELECT  g.[Ledger Code]      AS LedgerCode&#10;    ,       g.[Accounting Period] AS AccountingPeriod&#10;    ,       g.[Account Code]     AS AccountCode&#10;    ,       SUM(g.[Functional Debit Amount] - g.[Functional Credit Amount]) AS LedgerAmount&#10;    FROM    Fact.[GL Posting] AS g&#10;    WHERE   g.[Accounting Period] = ?&#10;    GROUP BY g.[Ledger Code], g.[Accounting Period], g.[Account Code]&#10;)&#10;INSERT INTO etl.ReconciliationResult&#10;    (BatchId, ReconciliationName, LedgerCode, AccountingPeriod, AccountCode,&#10;     SourceAmount, TargetAmount, VarianceAmount, VarianceStatus, EvaluatedAtUtc)&#10;SELECT  ?&#10;,       N'Subledger to GL'&#10;,       COALESCE(s.LedgerCode, l.LedgerCode)&#10;,       COALESCE(s.AccountingPeriod, l.AccountingPeriod)&#10;,       COALESCE(s.AccountCode, l.AccountCode)&#10;,       ISNULL(s.SubledgerAmount, 0)&#10;,       ISNULL(l.LedgerAmount, 0)&#10;,       ISNULL(s.SubledgerAmount, 0) - ISNULL(l.LedgerAmount, 0)&#10;,       CASE WHEN ABS(ISNULL(s.SubledgerAmount, 0) - ISNULL(l.LedgerAmount, 0)) &lt;= ?&#10;             THEN N'Within tolerance' ELSE N'Variance' END&#10;,       SYSUTCDATETIME()&#10;FROM    subledger AS s&#10;FULL OUTER JOIN ledger AS l&#10;        ON  l.LedgerCode = s.LedgerCode&#10;        AND l.AccountCode = s.AccountCode&#10;        AND l.AccountingPeriod = s.AccountingPeriod;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::AccountingPeriod" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::AccountingPeriod" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="$Package::VarianceTolerance" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Measure Variances"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{5E28AE68-2788-43CB-5E2D-A522234614B8}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Measure Variances"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS VarianceRows, ISNULL(MAX(ABS(VarianceAmount)), 0) AS LargestVariance FROM etl.ReconciliationResult WHERE BatchId = ? AND VarianceStatus = N'Variance';"
+        SQLTask:SqlStatementSource="SET NOCOUNT ON;&#10;SET XACT_ABORT ON;&#10;DECLARE @BatchId bigint = ?, @PeriodLabel nvarchar(20) = NULLIF(?, N'1900-01'), @Tolerance int = ?;&#10;DECLARE @Period date = TRY_CONVERT(date, @PeriodLabel + N'-01', 23);&#10;IF @PeriodLabel IS NOT NULL AND @Period IS NULL&#10;    THROW 50000, 'AccountingPeriod must be in YYYY-MM format.', 1;&#10;SELECT @Period = EOMONTH(COALESCE(@Period, BusinessDate))&#10;FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId;&#10;&#10;WITH ledger AS (&#10;    SELECT g.[Ledger Code] AS LedgerCode, g.[Region Code] AS RegionCode, a.[Account Class Code] AS AccountClass,&#10;           SUM(CASE WHEN a.[Account Class Code] = N'AP' THEN -g.[Signed Amount Reporting]&#10;                    ELSE g.[Signed Amount Reporting] END) AS Balance,&#10;           COUNT(*) OVER (PARTITION BY g.[Region Code], a.[Account Class Code]) AS LedgerCount&#10;    FROM Fact.[GL Posting] AS g&#10;    JOIN Dimension.[GL Account] AS a ON a.[GL Account Key] = g.[GL Account Key]&#10;    WHERE g.[Effective Date Key] &lt;= @Period AND g.[Ledger Code] IS NOT NULL&#10;      AND a.[Account Class Code] IN (N'AR', N'AP')&#10;    GROUP BY g.[Ledger Code], g.[Region Code], a.[Account Class Code]&#10;), subledger AS (&#10;    SELECT [Region Code] AS RegionCode, N'AR' AS AccountClass, SUM([Balance Reporting]) AS Balance&#10;    FROM Fact.[Monthly Ar Aging] WHERE [Month End Date Key] = @Period GROUP BY [Region Code]&#10;    UNION ALL&#10;    SELECT [Region Code], N'AP', SUM([Balance Reporting])&#10;    FROM Fact.[Monthly Ap Aging] WHERE [Month End Date Key] = @Period GROUP BY [Region Code]&#10;)&#10;SELECT l.LedgerCode, COALESCE(l.RegionCode, s.RegionCode) AS RegionCode,&#10;       COALESCE(l.AccountClass, s.AccountClass) AS AccountClass, s.Balance AS SourceAmount, l.Balance AS TargetAmount,&#10;       s.Balance - l.Balance AS Variance,&#10;       CASE WHEN s.Balance IS NULL OR l.Balance IS NULL OR l.LedgerCount &gt; 1 THEN N'Incomplete'&#10;            WHEN ABS(s.Balance - l.Balance) &lt;= @Tolerance THEN N'Within tolerance' ELSE N'Variance' END AS Status&#10;INTO #Reconciliation&#10;FROM ledger AS l&#10;FULL JOIN subledger AS s ON l.RegionCode = s.RegionCode AND l.AccountClass = s.AccountClass;&#10;&#10;BEGIN TRANSACTION;&#10;DELETE FROM WideWorldImporters_Staging.etl.ReconciliationResult&#10;WHERE BatchId = @BatchId AND ReconciliationName = N'Subledger to GL';&#10;&#10;INSERT INTO WideWorldImporters_Staging.etl.ReconciliationResult&#10;    (BatchId, ReconciliationName, ObjectName, LedgerCode, AccountingPeriod, AccountCode, RegionCode,&#10;     SourceAmount, TargetAmount, VarianceAmount, VarianceStatus, ExplanationCode)&#10;SELECT @BatchId, N'Subledger to GL', N'Fact.GL Posting', r.LedgerCode, CONVERT(char(7), @Period, 126),&#10;       r.AccountClass, r.RegionCode, r.SourceAmount, r.TargetAmount, r.Variance,&#10;       CASE WHEN r.Status = N'Variance' AND c.ConfigurationValue IS NOT NULL THEN N'Explained' ELSE r.Status END,&#10;       CASE WHEN r.Status = N'Variance' THEN c.ConfigurationValue END&#10;FROM #Reconciliation AS r&#10;OUTER APPLY (&#10;    SELECT TOP (1) cfg.ConfigurationValue&#10;    FROM WideWorldImporters_Staging.etl.Configuration AS cfg&#10;    JOIN WideWorldImporters_Staging.etl.Batch AS batch ON batch.BatchId = @BatchId&#10;    WHERE cfg.ConfigurationKey = CONCAT(N'Finance.KnownVariance.', r.LedgerCode, N'.', r.AccountClass) COLLATE DATABASE_DEFAULT&#10;      AND cfg.EnvironmentCode IN (batch.EnvironmentCode, N'ALL')&#10;    ORDER BY CASE WHEN cfg.EnvironmentCode = batch.EnvironmentCode THEN 0 ELSE 1 END&#10;) AS c;&#10;DECLARE @Written int = @@ROWCOUNT;&#10;&#10;INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord&#10;    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)&#10;SELECT @BatchId, N'etl.ReconciliationResult', CONCAT(LedgerCode, N'|', RegionCode, N'|', AccountCode),&#10;       N'SUBLEDGER_VARIANCE', N'Subledger comparison is incomplete or outside tolerance.', N'Fact'&#10;FROM WideWorldImporters_Staging.etl.ReconciliationResult&#10;WHERE BatchId = @BatchId AND ReconciliationName = N'Subledger to GL' AND VarianceStatus IN (N'Incomplete', N'Variance');&#10;DECLARE @Rejected int = @@ROWCOUNT;&#10;COMMIT TRANSACTION;&#10;SELECT @Written, @Written, @Rejected;"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
         <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::VarianceRowCount" />
-        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::LargestVariance" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Apply Known Explanations"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{B0F6AED2-B6C1-7345-2DBF-A9A7420CE06B}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Apply Known Explanations"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="UPDATE r SET VarianceStatus = N'Explained', ExplanationCode = c.ConfigurationValue FROM etl.ReconciliationResult AS r INNER JOIN etl.Configuration AS c         ON c.ConfigurationKey = N'Finance.KnownVariance.' + r.AccountCode WHERE r.BatchId = ? AND r.VarianceStatus = N'Variance';"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Raise Unexplained Variances"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{78A1F22C-B027-4D73-DC5F-61CC60959F3B}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Raise Unexplained Variances"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="INSERT INTO etl.RejectedRecord     (BatchId, ObjectName, RejectStage, RejectReasonCode, RejectReason,      BusinessKey, LoggedAtUtc, IsReprocessed) SELECT ?, N'etl.ReconciliationResult', N'Fact', N'SUBLEDGER_VARIANCE',        N'Subledger to GL variance outside tolerance',        LedgerCode + N'|' + AccountCode, SYSUTCDATETIME(), 0 FROM etl.ReconciliationResult WHERE BatchId = ? AND VarianceStatus = N'Variance';"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::AccountingPeriod" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::VarianceTolerance" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsInserted" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="2" SQLTask:DtsVariableName="User::RowsRejected" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -368,58 +280,22 @@
       DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Build Reconciliation Set" />
+      DTS:To="Package\Compare Subledger and GL Balances" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Build Reconciliation Set"
+      DTS:From="Package\Compare Subledger and GL Balances"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Measure Variances" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Measure Variances"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Apply Known Explanations" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Apply Known Explanations"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
-      DTS:Expression="@[User::VarianceRowCount] &gt; 0"
-      DTS:To="Package\Raise Unexplained Variances" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Apply Known Explanations"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:EvalOp="2"
-      DTS:Expression="@[User::VarianceRowCount] == 0"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
-      DTS:From="Package\Raise Unexplained Variances"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 6]"
-      DTS:CreationName=""
-      DTS:DTSID="{58F3CD31-28FB-C976-F52A-57F58EEC490F}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 6"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
