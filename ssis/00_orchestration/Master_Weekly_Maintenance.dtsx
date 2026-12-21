@@ -824,7 +824,7 @@
       DTS:From="Package\Purge"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="!@[$Package::SkipIndexRebuild] &amp;&amp; @[$Package::MaintenanceWindowMinutes] &gt;= 120"
       DTS:To="Package\Index Maintenance" />
     <DTS:PrecedenceConstraint
@@ -834,7 +834,7 @@
       DTS:From="Package\Purge"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[$Package::SkipIndexRebuild] || @[$Package::MaintenanceWindowMinutes] &lt; 120"
       DTS:To="Package\Statistics" />
     <DTS:PrecedenceConstraint

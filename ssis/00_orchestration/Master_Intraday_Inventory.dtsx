@@ -941,7 +941,7 @@
       DTS:From="Package\Increment Extract Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::ExtractAttempt] &lt;= @[$Package::MaxExtractAttempts]"
       DTS:To="Package\Inventory Extract Retry" />
     <DTS:PrecedenceConstraint
@@ -1001,7 +1001,7 @@
       DTS:From="Package\Read On Hand Variance"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 9"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[$Package::PickingWindowOpen] &amp;&amp; @[User::OnHandVariance] &lt;= @[$Package::OnHandVarianceTolerance]"
       DTS:To="Package\Replenishment" />
     <DTS:PrecedenceConstraint
@@ -1011,7 +1011,7 @@
       DTS:From="Package\Read On Hand Variance"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 10"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::OnHandVariance] &gt; @[$Package::OnHandVarianceTolerance]"
       DTS:To="Package\On Hand Variance Escalation" />
     <DTS:PrecedenceConstraint

@@ -42,7 +42,7 @@ BEGIN
         EnvironmentCode     NVARCHAR(10)    NOT NULL,
         StartedAtUtc        DATETIME2(3)    NOT NULL CONSTRAINT DF_Batch_StartedAtUtc DEFAULT (SYSUTCDATETIME()),
         CompletedAtUtc      DATETIME2(3)    NULL,
-        Status              NVARCHAR(20)    NOT NULL CONSTRAINT DF_Batch_Status DEFAULT (N'Running'),
+        Status              NVARCHAR(30)    NOT NULL CONSTRAINT DF_Batch_Status DEFAULT (N'Running'),
         RestartFromStep     NVARCHAR(100)   NULL,
         InitiatedBy         NVARCHAR(128)   NOT NULL CONSTRAINT DF_Batch_InitiatedBy DEFAULT (SUSER_SNAME()),
         Notes               NVARCHAR(1000)  NULL,

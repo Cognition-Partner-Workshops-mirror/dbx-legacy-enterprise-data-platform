@@ -855,7 +855,7 @@
       DTS:From="Package\Check Nightly Batch"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::NightlyBatchRunning] == 0 || !@[$Package::SkipWhenNightlyRunning]"
       DTS:To="Package\Start Batch" />
     <DTS:PrecedenceConstraint
@@ -865,7 +865,7 @@
       DTS:From="Package\Check Nightly Batch"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::NightlyBatchRunning] &gt; 0 &amp;&amp; @[$Package::SkipWhenNightlyRunning]"
       DTS:To="Package\Log Stand Down" />
     <DTS:PrecedenceConstraint
@@ -892,7 +892,7 @@
       DTS:From="Package\Increment Extract Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::ExtractAttempt] &lt;= @[$Package::MaxExtractAttempts]"
       DTS:To="Package\Incremental Extract Retry" />
     <DTS:PrecedenceConstraint

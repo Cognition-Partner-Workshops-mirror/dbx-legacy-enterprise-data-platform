@@ -335,7 +335,7 @@ class DataFlow:
     # -- destinations -------------------------------------------------------
 
     def oledb_destination(self, name, connection, table, fast_load=True, keep_identity=False,
-                          batch_size=100000, error_disposition="FailComponent"):
+                          batch_size=100000, error_disposition="FailComponent", columns=None):
         self._components.append(
             dict(
                 kind="oledb_dest",
@@ -346,7 +346,7 @@ class DataFlow:
                 keep_identity=keep_identity,
                 batch_size=batch_size,
                 error_disposition=error_disposition,
-                columns=list(self._columns),
+                columns=list(self._columns) if columns is None else list(columns),
             )
         )
         self._paths.append((self._last_output, (name, "OLE DB Destination Input")))
@@ -517,9 +517,11 @@ class DataFlow:
 
     # component emitters ----------------------------------------------------
 
-    def _prop(self, pad, dtype, name, value, description=""):
-        return '%s<property dataType="%s" description=%s name="%s">%s</property>' % (
+    def _prop(self, pad, dtype, name, value, description="", contains_id=False):
+        cid = ' containsID="true"' if contains_id else ""
+        return '%s<property%s dataType="%s" description=%s name="%s">%s</property>' % (
             pad,
+            cid,
             dtype,
             quoteattr(description),
             name,
@@ -537,6 +539,46 @@ class DataFlow:
 
         def lineage_of(input_name):
             return dict((col_name, rid) for col_name, rid, _col in upstream_cols(input_name))
+
+        def bind_expr(expr, lineage_map):
+            """Bind upstream column names outside double-quoted strings to #{lineageId}."""
+            used = []
+            parts = []
+            i = 0
+            n = len(expr)
+            while i < n:
+                ch = expr[i]
+                if ch == '"':
+                    j = i + 1
+                    while j < n:
+                        if expr[j] == '\\' and j + 1 < n:
+                            j += 2
+                        elif expr[j] == '"':
+                            j += 1
+                            break
+                        else:
+                            j += 1
+                    parts.append(expr[i:j])
+                    i = j
+                elif ch.isalpha() or ch == '_':
+                    j = i + 1
+                    while j < n and (expr[j].isalnum() or expr[j] == '_'):
+                        j += 1
+                    ident = expr[i:j]
+                    prev = expr[i - 1] if i > 0 else ""
+                    nxt = expr[j] if j < n else ""
+                    if ident in lineage_map and prev not in (":", "[") and nxt != "(":
+                        if ident not in used:
+                            used.append(ident)
+                        parts.append("#{%s}" % lineage_map[ident])
+                    else:
+                        parts.append(ident)
+                    i = j
+                else:
+                    parts.append(ch)
+                    i += 1
+            return used, "".join(parts)
+
         if kind in ("oledb_source", "flatfile_source"):
             is_flat = kind == "flatfile_source"
             class_id = "Microsoft.FlatFileSource" if is_flat else "Microsoft.OLEDBSource"
@@ -631,18 +673,36 @@ class DataFlow:
                 % (pad, quoteattr(ref), quoteattr(comp["name"]))
             )
             lineage = lineage_of("Derived Column Input")
-            replacements = [(col_name, expr) for col_name, expr, _col in comp["derivations"] if col_name in lineage]
+            col_meta = dict((cn, col) for cn, _cr, col in upstream_cols("Derived Column Input"))
+            replacements = {}
+            bound_derivations = []
+            read_only = []
+            for col_name, expr, col in comp["derivations"]:
+                used_cols, b_expr = bind_expr(expr, lineage)
+                bound_derivations.append((col_name, expr, b_expr, col))
+                if col_name in lineage:
+                    replacements[col_name] = (expr, b_expr)
+                for uc in used_cols:
+                    if uc not in read_only:
+                        read_only.append(uc)
+            read_only = [uc for uc in read_only if uc not in replacements]
             out.append("%s  <inputs>" % pad)
-            if replacements:
+            if replacements or read_only:
                 out.append('%s    <input refId=%s name="Derived Column Input">' % (pad, quoteattr("%s.Inputs[Derived Column Input]" % ref)))
                 out.append("%s      <inputColumns>" % pad)
-                for col_name, expr in replacements:
-                    out.append('%s        <inputColumn refId=%s cachedName=%s lineageId=%s name=%s usageType="readWrite">'
+                for col_name in read_only:
+                    cmeta = col_meta[col_name].cached_attrs() if col_name in col_meta else ('cachedName=%s' % quoteattr(col_name))
+                    out.append('%s        <inputColumn refId=%s %s lineageId=%s name=%s usageType="readOnly" />'
                                % (pad, quoteattr("%s.Inputs[Derived Column Input].Columns[%s]" % (ref, col_name)),
-                                  quoteattr(col_name), quoteattr(lineage[col_name]), quoteattr(col_name)))
+                                  cmeta, quoteattr(lineage[col_name]), quoteattr(col_name)))
+                for col_name, (expr, b_expr) in replacements.items():
+                    cmeta = col_meta[col_name].cached_attrs() if col_name in col_meta else ('cachedName=%s' % quoteattr(col_name))
+                    out.append('%s        <inputColumn refId=%s %s lineageId=%s name=%s usageType="readWrite">'
+                               % (pad, quoteattr("%s.Inputs[Derived Column Input].Columns[%s]" % (ref, col_name)),
+                                  cmeta, quoteattr(lineage[col_name]), quoteattr(col_name)))
                     out.append("%s          <properties>" % pad)
-                    out.append(self._prop(pad + "            ", "System.String", "Expression", expr,
-                                          "The expression used to compute this column."))
+                    out.append(self._prop(pad + "            ", "System.String", "Expression", b_expr,
+                                          "The expression used to compute this column.", contains_id=True))
                     out.append(self._prop(pad + "            ", "System.String", "FriendlyExpression", expr,
                                           "The expression as displayed in the designer."))
                     out.append("%s          </properties>" % pad)
@@ -656,19 +716,29 @@ class DataFlow:
             out.append('%s    <output refId=%s exclusionGroup="1" name="Derived Column Output" synchronousInputId=%s>'
                        % (pad, quoteattr("%s.Outputs[Derived Column Output]" % ref), quoteattr("%s.Inputs[Derived Column Input]" % ref)))
             out.append("%s      <outputColumns>" % pad)
-            for col_name, expr, col in comp["derivations"]:
+            for col_name, expr, b_expr, col in bound_derivations:
                 if col_name in lineage:
                     continue
                 col_ref = "%s.Outputs[Derived Column Output].Columns[%s]" % (ref, col_name)
-                out.append('%s        <outputColumn refId=%s %s lineageId=%s name=%s>'
+                out.append('%s        <outputColumn refId=%s %s errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId=%s name=%s truncationRowDisposition="FailComponent">'
                            % (pad, quoteattr(col_ref), col.metadata_attrs(), quoteattr(col_ref), quoteattr(col_name)))
                 out.append("%s          <properties>" % pad)
-                out.append(self._prop(pad + "            ", "System.String", "Expression", expr,
-                                      "The expression used to compute this column."))
+                out.append(self._prop(pad + "            ", "System.String", "Expression", b_expr,
+                                      "The expression used to compute this column.", contains_id=True))
                 out.append(self._prop(pad + "            ", "System.String", "FriendlyExpression", expr,
                                       "The expression as displayed in the designer."))
                 out.append("%s          </properties>" % pad)
                 out.append("%s        </outputColumn>" % pad)
+            out.append("%s      </outputColumns>" % pad)
+            out.append("%s      <externalMetadataColumns />" % pad)
+            out.append("%s    </output>" % pad)
+            out.append('%s    <output refId=%s exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId=%s>'
+                       % (pad, quoteattr("%s.Outputs[Derived Column Error Output]" % ref), quoteattr("%s.Inputs[Derived Column Input]" % ref)))
+            out.append("%s      <outputColumns>" % pad)
+            for extra, sflag in (("ErrorCode", 1), ("ErrorColumn", 2)):
+                err_ref = "%s.Outputs[Derived Column Error Output].Columns[%s]" % (ref, extra)
+                out.append('%s        <outputColumn refId=%s dataType="i4" lineageId=%s name="%s" specialFlags="%d" />'
+                           % (pad, quoteattr(err_ref), quoteattr(err_ref), extra, sflag))
             out.append("%s      </outputColumns>" % pad)
             out.append("%s      <externalMetadataColumns />" % pad)
             out.append("%s    </output>" % pad)
@@ -731,26 +801,63 @@ class DataFlow:
 
         elif kind == "split":
             out.append(
-                '%s<component refId=%s componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name=%s>'
+                '%s<component refId=%s componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name=%s usesDispositions="true">'
                 % (pad, quoteattr(ref), quoteattr(comp["name"]))
             )
+            lineage = lineage_of("Conditional Split Input")
+            col_meta = dict((cn, col) for cn, _cr, col in upstream_cols("Conditional Split Input"))
+            bound_cases = []
+            read_only = []
+            for out_name, expr in comp["cases"]:
+                used_cols, b_expr = bind_expr(expr, lineage)
+                bound_cases.append((out_name, expr, b_expr))
+                for uc in used_cols:
+                    if uc not in read_only:
+                        read_only.append(uc)
             out.append("%s  <inputs>" % pad)
-            out.append('%s    <input refId=%s name="Conditional Split Input" />' % (pad, quoteattr("%s.Inputs[Conditional Split Input]" % ref)))
+            if read_only:
+                out.append('%s    <input refId=%s name="Conditional Split Input">' % (pad, quoteattr("%s.Inputs[Conditional Split Input]" % ref)))
+                out.append("%s      <inputColumns>" % pad)
+                for col_name in read_only:
+                    cmeta = col_meta[col_name].cached_attrs() if col_name in col_meta else ('cachedName=%s' % quoteattr(col_name))
+                    out.append('%s        <inputColumn refId=%s %s lineageId=%s name=%s usageType="readOnly" />'
+                               % (pad, quoteattr("%s.Inputs[Conditional Split Input].Columns[%s]" % (ref, col_name)),
+                                  cmeta, quoteattr(lineage[col_name]), quoteattr(col_name)))
+                out.append("%s      </inputColumns>" % pad)
+                out.append("%s    </input>" % pad)
+            else:
+                out.append('%s    <input refId=%s name="Conditional Split Input" />' % (pad, quoteattr("%s.Inputs[Conditional Split Input]" % ref)))
             out.append("%s  </inputs>" % pad)
             out.append("%s  <outputs>" % pad)
-            for order, (out_name, expr) in enumerate(comp["cases"]):
-                out.append('%s    <output refId=%s exclusionGroup="1" name=%s synchronousInputId=%s>'
+            for order, (out_name, expr, b_expr) in enumerate(bound_cases):
+                out.append('%s    <output refId=%s errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" exclusionGroup="1" name=%s synchronousInputId=%s truncationRowDisposition="FailComponent">'
                            % (pad, quoteattr("%s.Outputs[%s]" % (ref, out_name)), quoteattr(out_name),
                               quoteattr("%s.Inputs[Conditional Split Input]" % ref)))
                 out.append("%s      <properties>" % pad)
-                out.append(self._prop(pad + "        ", "System.String", "Expression", expr, "The condition for this output."))
+                out.append(self._prop(pad + "        ", "System.String", "Expression", b_expr, "The condition for this output.", contains_id=True))
                 out.append(self._prop(pad + "        ", "System.String", "FriendlyExpression", expr, "The condition as displayed."))
                 out.append(self._prop(pad + "        ", "System.Int32", "EvaluationOrder", order, "Evaluation order."))
                 out.append("%s      </properties>" % pad)
+                out.append("%s      <externalMetadataColumns />" % pad)
                 out.append("%s    </output>" % pad)
-            out.append('%s    <output refId=%s exclusionGroup="1" isDefaultOut="true" name=%s synchronousInputId=%s />'
+            out.append('%s    <output refId=%s exclusionGroup="1" isDefaultOut="true" name=%s synchronousInputId=%s>'
                        % (pad, quoteattr("%s.Outputs[%s]" % (ref, comp["default"])), quoteattr(comp["default"]),
                           quoteattr("%s.Inputs[Conditional Split Input]" % ref)))
+            out.append("%s      <properties>" % pad)
+            out.append(self._prop(pad + "        ", "System.Boolean", "IsDefaultOut", "true", "Indicates whether the output is the default output."))
+            out.append("%s      </properties>" % pad)
+            out.append("%s      <externalMetadataColumns />" % pad)
+            out.append("%s    </output>" % pad)
+            out.append('%s    <output refId=%s exclusionGroup="1" isErrorOut="true" name="Conditional Split Error Output" synchronousInputId=%s>'
+                       % (pad, quoteattr("%s.Outputs[Conditional Split Error Output]" % ref), quoteattr("%s.Inputs[Conditional Split Input]" % ref)))
+            out.append("%s      <outputColumns>" % pad)
+            for extra, sflag in (("ErrorCode", 1), ("ErrorColumn", 2)):
+                err_ref = "%s.Outputs[Conditional Split Error Output].Columns[%s]" % (ref, extra)
+                out.append('%s        <outputColumn refId=%s dataType="i4" lineageId=%s name="%s" specialFlags="%d" />'
+                           % (pad, quoteattr(err_ref), quoteattr(err_ref), extra, sflag))
+            out.append("%s      </outputColumns>" % pad)
+            out.append("%s      <externalMetadataColumns />" % pad)
+            out.append("%s    </output>" % pad)
             out.append("%s  </outputs>" % pad)
             out.append("%s</component>" % pad)
 
@@ -992,11 +1099,13 @@ class DataFlow:
                        % (pad, quoteattr("%s.Inputs[OLE DB Destination Input]" % ref), comp["error_disposition"]))
             out.append("%s      <inputColumns>" % pad)
             lineage = lineage_of("OLE DB Destination Input")
+            up_meta = dict((cn, c) for cn, _cr, c in upstream_cols("OLE DB Destination Input"))
             loaded = [col for col in comp["columns"] if col.name in lineage]
             for col in loaded:
+                in_meta = up_meta[col.name].cached_attrs() if col.name in up_meta else col.cached_attrs()
                 out.append('%s        <inputColumn refId=%s %s externalMetadataColumnId=%s lineageId=%s name=%s />'
                            % (pad, quoteattr("%s.Inputs[OLE DB Destination Input].Columns[%s]" % (ref, col.name)),
-                              col.cached_attrs(),
+                              in_meta,
                               quoteattr("%s.Inputs[OLE DB Destination Input].ExternalColumns[%s]" % (ref, col.name)),
                               quoteattr(lineage[col.name]),
                               quoteattr(col.name)))
@@ -1010,8 +1119,17 @@ class DataFlow:
             out.append("%s    </input>" % pad)
             out.append("%s  </inputs>" % pad)
             out.append("%s  <outputs>" % pad)
-            out.append('%s    <output refId=%s isErrorOut="true" name="OLE DB Destination Error Output" />'
-                       % (pad, quoteattr("%s.Outputs[OLE DB Destination Error Output]" % ref)))
+            out.append('%s    <output refId=%s exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId=%s>'
+                       % (pad, quoteattr("%s.Outputs[OLE DB Destination Error Output]" % ref),
+                          quoteattr("%s.Inputs[OLE DB Destination Input]" % ref)))
+            out.append("%s      <outputColumns>" % pad)
+            for extra, sflag in (("ErrorCode", 1), ("ErrorColumn", 2)):
+                err_ref = "%s.Outputs[OLE DB Destination Error Output].Columns[%s]" % (ref, extra)
+                out.append('%s        <outputColumn refId=%s dataType="i4" lineageId=%s name="%s" specialFlags="%d" />'
+                           % (pad, quoteattr(err_ref), quoteattr(err_ref), extra, sflag))
+            out.append("%s      </outputColumns>" % pad)
+            out.append("%s      <externalMetadataColumns />" % pad)
+            out.append("%s    </output>" % pad)
             out.append("%s  </outputs>" % pad)
             out.append("%s</component>" % pad)
 
@@ -1048,7 +1166,7 @@ class Task:
             '%s  DTS:ExecutableType="%s"' % (pad, self.executable_type),
             '%s  DTS:LocaleID="-1"' % pad,
             "%s  %s" % (pad, attr("DTS:ObjectName", self.name)),
-            '%s  DTS:ThreadHint="0">' % pad,
+            '%s  DTS:ThreadHint="0"%s>' % (pad, ' DTS:DelayValidation="True"' if getattr(self, "delay_validation", False) else ""),
             "%s  <DTS:Variables />" % pad,
         ]
         body = self.object_data(ref, indent + 2)
@@ -1166,6 +1284,7 @@ class FileSystemTask(Task):
     creation_name = "Microsoft.FileSystemTask"
     executable_type = "Microsoft.FileSystemTask"
     description = "File System Task"
+    delay_validation = True
 
     def __init__(self, name, operation, source_variable, destination_variable):
         Task.__init__(self, name)
@@ -1176,8 +1295,9 @@ class FileSystemTask(Task):
     def object_data(self, ref, indent):
         pad = " " * indent
         return [
-            '%s<FileSystemData taskOperationType="%s" taskSourceVariable="%s" taskDestinationVariable="%s" '
-            'taskOperationIsSourceVariable="True" taskOperationIsDestinationVariable="True" '
+            '%s<FileSystemData TaskOperationType="%s" TaskOverwriteDestFile="True" '
+            'TaskSourcePath="%s" TaskIsSourceVariable="True" '
+            'TaskDestinationPath="%s" TaskIsDestinationVariable="True" '
             'xmlns="www.microsoft.com/sqlserver/dts/tasks/filesystemtask" />'
             % (pad, self.operation, self.source_variable, self.destination_variable)
         ]
@@ -1288,7 +1408,7 @@ def _constraints_xml(constraints, parent_ref, indent):
         if value != "Success":
             out.append('%s    DTS:Value="%s"' % (pad, {"Failure": "1", "Completion": "2"}[value]))
         if expression:
-            out.append('%s    DTS:EvalOp="%s"' % (pad, "3" if value != "Success" else "2"))
+            out.append('%s    DTS:EvalOp="3"' % pad)
             out.append("%s    %s" % (pad, attr("DTS:Expression", expression)))
         out.append("%s    %s />" % (pad, attr("DTS:To", "%s\\%s" % (parent_ref, dst.name))))
     out.append("%s</DTS:PrecedenceConstraints>" % pad)

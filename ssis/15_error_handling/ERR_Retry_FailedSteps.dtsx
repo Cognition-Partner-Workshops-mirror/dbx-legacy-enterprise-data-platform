@@ -227,7 +227,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep WHERE BatchId = ? AND StepStatus = N'Failed' AND ISNULL(IsRetryable, 0) = 1 AND ISNULL(AttemptNumber, 1) &lt; ?;"
+        SQLTask:SqlStatementSource="SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep WHERE BatchId = ? AND Status = N'Failed' AND ISNULL(AttemptNumber, 1) &lt; ?;"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -313,7 +313,7 @@
           <DTS:ObjectData>
           <SQLTask:SqlTaskData
             SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-            SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    StepStatus = N'Pending', AttemptNumber = ISNULL(AttemptNumber, 1) + 1,        EndedAtUtc = NULL WHERE  BatchId = ? AND StepStatus = N'Failed' AND ISNULL(IsRetryable, 0) = 1 AND    ISNULL(AttemptNumber, 1) &lt; ?;"
+            SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    Status = N'Running', AttemptNumber = ISNULL(AttemptNumber, 1) + 1,        CompletedAtUtc = NULL WHERE  BatchId = ? AND Status = N'Failed' AND    ISNULL(AttemptNumber, 1) &lt; ?;"
             SQLTask:ResultType="ResultSetType_None"
             SQLTask:TimeOut="0"
             SQLTask:SqlStmtSourceType="DirectInput"
@@ -337,7 +337,7 @@
           <DTS:ObjectData>
           <SQLTask:SqlTaskData
             SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-            SQLTask:SqlStatementSource="INSERT INTO etl.BatchStepRerunRequest     (BatchId, BatchStepId, PackageName, AttemptNumber, RequestedAtUtc, RequestStatus) SELECT BatchId, BatchStepId, PackageName, AttemptNumber, SYSUTCDATETIME(),        N'Requested' FROM   etl.BatchStep WHERE  BatchId = ? AND StepStatus = N'Pending' AND ISNULL(IsRetryable, 0) = 1;"
+            SQLTask:SqlStatementSource="INSERT INTO etl.BatchStepRerunRequest     (BatchId, BatchStepId, PackageName, AttemptNumber, RequestedAtUtc, RequestStatus) SELECT BatchId, BatchStepId, StepName, AttemptNumber, SYSUTCDATETIME(),        N'Requested' FROM   etl.BatchStep WHERE  BatchId = ? AND Status = N'Running' AND AttemptNumber &gt; 1;"
             SQLTask:ResultType="ResultSetType_None"
             SQLTask:TimeOut="0"
             SQLTask:SqlStmtSourceType="DirectInput"
@@ -360,7 +360,7 @@
           <DTS:ObjectData>
           <SQLTask:SqlTaskData
             SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-            SQLTask:SqlStatementSource="SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep WHERE BatchId = ? AND StepStatus IN (N'Failed', N'Pending') AND ISNULL(IsRetryable, 0) = 1 AND ISNULL(AttemptNumber, 1) &lt; ?;"
+            SQLTask:SqlStatementSource="SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep WHERE BatchId = ? AND Status = N'Failed' AND ISNULL(AttemptNumber, 1) &lt; ?;"
             SQLTask:ResultType="ResultSetType_SingleRow"
             SQLTask:TimeOut="0"
             SQLTask:SqlStmtSourceType="DirectInput"
@@ -469,7 +469,7 @@
           <DTS:ObjectData>
           <SQLTask:SqlTaskData
             SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-            SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    StepStatus = N'Pending', AttemptNumber = ISNULL(AttemptNumber, 1) + 1,        EndedAtUtc = NULL WHERE  BatchId = ? AND StepStatus = N'Failed' AND ISNULL(IsRetryable, 0) = 1 AND    ISNULL(AttemptNumber, 1) &lt; ?;"
+            SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    Status = N'Running', AttemptNumber = ISNULL(AttemptNumber, 1) + 1,        CompletedAtUtc = NULL WHERE  BatchId = ? AND Status = N'Failed' AND    ISNULL(AttemptNumber, 1) &lt; ?;"
             SQLTask:ResultType="ResultSetType_None"
             SQLTask:TimeOut="0"
             SQLTask:SqlStmtSourceType="DirectInput"
@@ -493,7 +493,7 @@
           <DTS:ObjectData>
           <SQLTask:SqlTaskData
             SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-            SQLTask:SqlStatementSource="INSERT INTO etl.BatchStepRerunRequest     (BatchId, BatchStepId, PackageName, AttemptNumber, RequestedAtUtc, RequestStatus) SELECT BatchId, BatchStepId, PackageName, AttemptNumber, SYSUTCDATETIME(),        N'Requested' FROM   etl.BatchStep WHERE  BatchId = ? AND StepStatus = N'Pending' AND ISNULL(IsRetryable, 0) = 1;"
+            SQLTask:SqlStatementSource="INSERT INTO etl.BatchStepRerunRequest     (BatchId, BatchStepId, PackageName, AttemptNumber, RequestedAtUtc, RequestStatus) SELECT BatchId, BatchStepId, StepName, AttemptNumber, SYSUTCDATETIME(),        N'Requested' FROM   etl.BatchStep WHERE  BatchId = ? AND Status = N'Running' AND AttemptNumber &gt; 1;"
             SQLTask:ResultType="ResultSetType_None"
             SQLTask:TimeOut="0"
             SQLTask:SqlStmtSourceType="DirectInput"
@@ -516,7 +516,7 @@
           <DTS:ObjectData>
           <SQLTask:SqlTaskData
             SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-            SQLTask:SqlStatementSource="SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep WHERE BatchId = ? AND StepStatus IN (N'Failed', N'Pending') AND ISNULL(IsRetryable, 0) = 1 AND ISNULL(AttemptNumber, 1) &lt; ?;"
+            SQLTask:SqlStatementSource="SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep WHERE BatchId = ? AND Status = N'Failed' AND ISNULL(AttemptNumber, 1) &lt; ?;"
             SQLTask:ResultType="ResultSetType_SingleRow"
             SQLTask:TimeOut="0"
             SQLTask:SqlStmtSourceType="DirectInput"
@@ -592,7 +592,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET AttemptNumber = ? WHERE BatchId = ? AND StepStatus IN (N'Failed', N'Pending') AND ISNULL(IsRetryable, 0) = 1;"
+        SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET AttemptNumber = ? WHERE BatchId = ? AND Status = N'Failed';"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -616,7 +616,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    StepStatus = N'Failed', IsRetryable = 0,        ErrorMessage = CONCAT(ISNULL(ErrorMessage, N''), N' | retry limit reached') WHERE  BatchId = ? AND ISNULL(AttemptNumber, 1) &gt;= ? AND    StepStatus IN (N'Failed', N'Pending');"
+        SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    Status = N'Failed', CompletedAtUtc = ISNULL(CompletedAtUtc, SYSUTCDATETIME()) WHERE  BatchId = ? AND ISNULL(AttemptNumber, 1) &gt;= ? AND    Status IN (N'Failed', N'Running');"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -640,7 +640,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS StillFailing FROM etl.BatchStep WHERE BatchId = ? AND StepStatus = N'Failed';"
+        SQLTask:SqlStatementSource="SELECT COUNT(*) AS StillFailing FROM etl.BatchStep WHERE BatchId = ? AND Status = N'Failed';"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -729,7 +729,7 @@
       DTS:From="Package\Find Retryable Steps"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::RetryableStepCount] &gt; 0"
       DTS:To="Package\Retry Sweep" />
     <DTS:PrecedenceConstraint
@@ -739,7 +739,7 @@
       DTS:From="Package\Find Retryable Steps"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::RetryableStepCount] == 0"
       DTS:To="Package\Count Still Failing Steps" />
     <DTS:PrecedenceConstraint
@@ -766,7 +766,7 @@
       DTS:From="Package\Record Retry Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 6"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::AttemptNumber] &lt;= @[$Package::MaxRetryAttempts] &amp;&amp; @[User::RetryableStepCount] &gt; 0"
       DTS:To="Package\Retry Sweep Final" />
     <DTS:PrecedenceConstraint
@@ -776,7 +776,7 @@
       DTS:From="Package\Record Retry Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 7"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::AttemptNumber] &gt; @[$Package::MaxRetryAttempts] || @[User::RetryableStepCount] == 0"
       DTS:To="Package\Mark Retries Exhausted" />
     <DTS:PrecedenceConstraint
