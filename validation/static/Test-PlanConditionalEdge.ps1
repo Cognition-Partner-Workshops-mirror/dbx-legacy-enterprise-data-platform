@@ -284,6 +284,31 @@ Test-Case 'the hourly root stands down while a nightly batch is running' {
     }
 }
 
+Test-Case 'SQL-only Daily fixture skips unavailable inputs without blocking SQL Server and staging' {
+    $env:WWI_ENVIRONMENT = 'DEV'
+    $env:SSIS_SERVER = 'localhost'
+    $env:SSIS_FOLDER = 'WWI_DEV'
+    $env:SSIS_ENVIRONMENT = 'WWI_DEV'
+    $env:SQLSERVER_HOST = 'localhost'
+    $env:SQLSERVER_PORT = '1433'
+    $env:SQLSERVER_STAGING_DB = 'WideWorldImporters_Staging'
+    $messages = (& (Join-Path $repoRoot 'deployment/ssis/Invoke-EstateOrchestration.ps1') `
+        -Root Master_Daily_ETL -IntegratedSecurity -SqlOnlyFixture -DryRun 6>&1) -join "`n"
+    foreach ($expected in @(
+        'SKIP   Extract Oracle (Oracle source not provisioned)',
+        'SKIP   File Screen (Inbound feeds not provisioned)',
+        'WWI_Extract_SqlServer/EXT_SQL_Orders.dtsx',
+        'WWI_Staging/STG_Load_Order.dtsx',
+        'SKIP   FACT_Load_DailySalesSnapshot (Package SQL does not match the deployed procedure)',
+        'SKIP   AGG_Refresh_DailySalesSummary (Package SQL does not match the deployed procedure)'
+    )) {
+        if (-not $messages.Contains($expected)) { throw "fixture run did not report: $expected" }
+    }
+    if ($messages -match 'catalog\.create_execution.*(EXT_ORA_|DQ_File_Screen|ERR_Quarantine_BadFiles|FACT_Load_DailySalesSnapshot|AGG_Refresh_DailySalesSummary)') {
+        throw 'fixture tried to execute an unavailable package'
+    }
+}
+
 Write-Host ''
 if ($failures.Count -gt 0) {
     Write-Host ("{0} test(s) failed" -f $failures.Count)

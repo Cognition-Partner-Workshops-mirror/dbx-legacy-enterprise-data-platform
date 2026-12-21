@@ -49,6 +49,8 @@ param(
     [int]      $LoggingLevel = 1,
     [string]   $BusinessDate = ((Get-Date).ToUniversalTime().AddDays(-1).ToString('yyyy-MM-dd')),
     [switch]   $AdoptRunning,
+    [switch]   $IntegratedSecurity,
+    [switch]   $SqlOnlyFixture,
     [switch]   $DryRun
 )
 
@@ -81,8 +83,25 @@ if (-not $rootPlan) { Stop-WwiWithError "the plan holds no root named '$Root'." 
 # nothing here ever reads them.
 Assert-WwiEnvironmentVariable @(
     'SSIS_SERVER', 'SSIS_FOLDER', 'SSIS_ENVIRONMENT',
-    'SQLSERVER_HOST', 'SQLSERVER_PORT', 'SQLSERVER_USER', 'SQLSERVER_PASSWORD',
-    'SQLSERVER_STAGING_DB')
+    'SQLSERVER_HOST', 'SQLSERVER_PORT', 'SQLSERVER_STAGING_DB')
+if (-not $IntegratedSecurity) { Assert-WwiEnvironmentVariable @('SQLSERVER_USER', 'SQLSERVER_PASSWORD') }
+if ($SqlOnlyFixture -and ($Root -ne 'Master_Daily_ETL' -or (Get-WwiEnvironmentCode) -ne 'DEV')) {
+    Stop-WwiWithError 'SQL-only fixture mode is restricted to DEV Master_Daily_ETL.'
+}
+$skipNodes = @{}
+$skipPackages = @{}
+if ($SqlOnlyFixture) {
+    $skipNodes = @{
+        'Extract Oracle' = 'Oracle source not provisioned'
+        'Extract Oracle Retry' = 'Oracle source not provisioned'
+        'File Screen' = 'Inbound feeds not provisioned'
+        'File Quarantine' = 'Inbound feeds not provisioned'
+    }
+    $skipPackages = @{
+        'FACT_Load_DailySalesSnapshot' = 'Package SQL does not match the deployed procedure'
+        'AGG_Refresh_DailySalesSummary' = 'Package SQL does not match the deployed procedure'
+    }
+}
 
 # Roots that execute a file ingestion package read their input from the catalog
 # host's file system, so those runs additionally need the landing zone.
@@ -95,7 +114,7 @@ foreach ($node in $rootPlan.nodes) {
         $fileChildren += $node
     }
 }
-$needsLandingZone = @($fileChildren).Count -gt 0
+$needsLandingZone = -not $SqlOnlyFixture -and @($fileChildren).Count -gt 0
 if ($needsLandingZone) { Assert-WwiEnvironmentVariable @('WWI_LANDING_ROOT') }
 $environmentCode = Get-WwiEnvironmentCode
 Confirm-WwiProduction
@@ -117,7 +136,7 @@ function Invoke-EtlScalar {
         Write-WwiLog ("WHATIF control {0}" -f ($Query -replace '\s+', ' '))
         return 0
     }
-    $rows = Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Query $Query -Parameters $Parameters
+    $rows = Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Integrated:$IntegratedSecurity -Query $Query -Parameters $Parameters
     if (@($rows).Count -eq 0) { return 0 }
     $first = $rows[0]
     $value = $first.PSObject.Properties | Select-Object -First 1 | ForEach-Object { $_.Value }
@@ -209,7 +228,7 @@ function Write-EtlError {
     if ($DryRun) { Write-WwiLog "WHATIF etl.usp_LogError for batch $BatchId"; return }
     if ($BatchId -le 0) { return }
     try {
-        Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Parameters @{
+        Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Integrated:$IntegratedSecurity -Parameters @{
             batch = $BatchId; source = $Source; description = $Message
         } -Query @'
 EXEC etl.usp_LogError @BatchId = @batch, @ErrorSeverity = N'Error',
@@ -278,7 +297,7 @@ function Get-EstateRowCounts {
     #>
     param([Parameter(Mandatory)][long] $BatchId, [Parameter(Mandatory)][string] $Package)
 
-    $rows = Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Parameters @{
+    $rows = Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Integrated:$IntegratedSecurity -Parameters @{
         batch = $BatchId; package = $Package
     } -Query @'
 SELECT rows_read     = SUM(ISNULL(e.RowsRead, 0)),
@@ -495,7 +514,24 @@ function Test-NodeShouldRun {
         cycle where every feed had arrived.
     #>
     param([Parameter(Mandatory)][string] $Name)
-    return (Test-WwiPlanNodeShouldRun -Name $Name -Edges @($incoming[$Name]) -Status $status `
+    $edges = @($incoming[$Name])
+    if ($SqlOnlyFixture) {
+        $edges = @(foreach ($edge in $edges) {
+            if ($edge.value -eq 'Success' -and $skipNodes.ContainsKey($edge.from) -and
+                $Name -in @('Extract SQL Server', 'Extract SQL Server Retry', 'Stage Load')) {
+                foreach ($upstream in $incoming[$edge.from]) {
+                    $replacement = @{ from = $upstream.from; to = $Name; value = $upstream.value }
+                    $expressions = @($upstream, $edge | ForEach-Object {
+                        if ($_.PSObject.Properties.Name -contains 'expression') { '(' + $_.expression + ')' }
+                    })
+                    if ($expressions.Count) { $replacement.expression = $expressions -join ' && ' }
+                    [pscustomobject] $replacement
+                }
+            }
+            else { $edge }
+        })
+    }
+    return (Test-WwiPlanNodeShouldRun -Name $Name -Edges $edges -Status $status `
                                       -Variables $variables -Log { param($m) Write-WwiLog $m })
 }
 
@@ -544,7 +580,7 @@ function Invoke-ControlNode {
                               $Node.name, $Node.result_variable, $variables[$Node.result_variable])
                 return
             }
-            $rows = Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Query "SET NOCOUNT ON;`n$query" -Parameters $arguments
+            $rows = Invoke-WwiSqlQuery -Database $env:SQLSERVER_STAGING_DB -Integrated:$IntegratedSecurity -Query "SET NOCOUNT ON;`n$query" -Parameters $arguments
             if (@($rows).Count -eq 0) {
                 Stop-WwiWithError "control task $($Node.name) returned no row to bind to $($Node.result_variable)."
             }
@@ -582,6 +618,11 @@ $fault = $null
 try {
 foreach ($name in $order) {
     $node = $nodesByName[$name]
+    if ($skipNodes.ContainsKey($name)) {
+        $status[$name] = 'Skipped'
+        Write-WwiLog "SKIP   $name ($($skipNodes[$name]))"
+        continue
+    }
     if (-not (Test-NodeShouldRun -Name $name)) {
         $status[$name] = 'Skipped'
         Write-WwiLog "SKIP   $name (precedence not satisfied)"
@@ -616,6 +657,11 @@ foreach ($name in $order) {
             $stepId = Start-EtlStep -BatchId $batchId -Node $node
             $ok = $true
             foreach ($child in @($node.children)) {
+                if ($skipPackages.ContainsKey($child.package) -or ($SqlOnlyFixture -and $child.project -eq 'WWI_Ingest_Files')) {
+                    $reason = if ($skipPackages.ContainsKey($child.package)) { $skipPackages[$child.package] } else { 'Inbound feeds not provisioned' }
+                    Write-WwiLog "SKIP   $($child.package) ($reason)"
+                    continue
+                }
                 $parameters = @{}
                 # BatchId is supplied by the runner; the remaining assignments
                 # are the master's variables/parameters, which have no meaning

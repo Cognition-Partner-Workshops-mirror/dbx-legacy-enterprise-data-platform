@@ -15,6 +15,8 @@
     sqlcmd variables:
         $(SsisFolder)      - SSIS catalogue folder, e.g. WWI_DEV
         $(SsisProject)     - SSIS catalogue project, e.g. WWI_Orchestration
+        $(DailyRunnerMode) - 'fixture' for the DEV SQL-only orchestration runner
+        $(EstateRoot)      - checkout on the Agent host
         $(StagingDatabase) - staging database name
         $(AgentLogRoot)    - directory for job step output files
         $(EnvironmentCode) - DEV / TEST / PROD
@@ -80,17 +82,27 @@ IF COALESCE(etl.ufn_GetConfigurationValue(N''Daily.EnableLoad'', N''$(Environmen
     gap absorbs the ERP's nightly listener bounce, which historically drops the
     first Oracle extract of the run.
 */
+DECLARE @UseFixtureRunner bit = CASE WHEN N'$(DailyRunnerMode)' = N'fixture' THEN 1 ELSE 0 END;
+IF @UseFixtureRunner = 1 AND N'$(EnvironmentCode)' <> N'DEV'
+    THROW 50001, 'The SQL-only Daily ETL fixture is restricted to DEV.', 1;
+DECLARE @DailyStepName sysname = CASE WHEN @UseFixtureRunner = 1
+    THEN N'02 - Run Daily ETL child packages' ELSE N'02 - Master_Daily_ETL' END;
+DECLARE @DailySubsystem nvarchar(40) = CASE WHEN @UseFixtureRunner = 1 THEN N'CmdExec' ELSE N'SSIS' END;
+DECLARE @DailyCommand nvarchar(max) = CASE WHEN @UseFixtureRunner = 1 THEN
+    N'powershell.exe -NoLogo -NoProfile -NonInteractive -File "$(EstateRoot)\deployment\ssis\Invoke-WwiFixtureDaily.ps1" -Server "$(SsisServer)" -Folder "$(SsisFolder)" -StagingDatabase "$(StagingDatabase)" -LogPath "$(AgentLogRoot)"'
+    ELSE N'/ISSERVER "\"\SSISDB\$(SsisFolder)\$(SsisProject)\Master_Daily_ETL.dtsx\"" /SERVER "$(SsisServer)" /Par "\"$ServerOption::LOGGING_LEVEL(Int16)\"";1 /Par "\"$ServerOption::SYNCHRONIZED(Boolean)\"";True /CALLERINFO SQLAGENT /REPORTING E' END;
+DECLARE @DailyRetries int = CASE WHEN @UseFixtureRunner = 1 THEN 0 ELSE 2 END;
 EXEC msdb.dbo.sp_add_jobstep
     @job_id             = @JobId,
-    @step_name          = N'02 - Master_Daily_ETL',
+    @step_name          = @DailyStepName,
     @step_id            = 2,
-    @subsystem          = N'SSIS',
-    @command            = N'/ISSERVER "\"\SSISDB\$(SsisFolder)\$(SsisProject)\Master_Daily_ETL.dtsx\"" /SERVER "$(SsisServer)" /Par "\"$ServerOption::LOGGING_LEVEL(Int16)\"";1 /Par "\"$ServerOption::SYNCHRONIZED(Boolean)\"";True /CALLERINFO SQLAGENT /REPORTING E',
+    @subsystem          = @DailySubsystem,
+    @command            = @DailyCommand,
     @proxy_name         = N'WWI_SSIS_Proxy',
     @on_success_action  = 3,
     @on_fail_action     = 4,
     @on_fail_step_id    = 5,
-    @retry_attempts     = 2,
+    @retry_attempts     = @DailyRetries,
     @retry_interval     = 15,
     @output_file_name   = N'$(AgentLogRoot)\WWI_Daily_ETL_master.log',
     @flags              = 2;

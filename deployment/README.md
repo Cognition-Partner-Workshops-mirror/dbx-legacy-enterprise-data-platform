@@ -57,12 +57,30 @@ step by hand, which is exactly the kind of thing a migration should remove.
 | `deployment/oracle/deploy-oracle.sh` / `Deploy-Oracle.ps1` | both | SQL\*Plus or sqlcl driver, dependency-ordered |
 | `deployment/sqlserver/deploy-sqlserver.sh` / `Deploy-SqlServer.ps1` | both | sqlcmd driver for all six SQL Server stages |
 | `deployment/ssis/Build-SsisProject.ps1` | PowerShell | devenv build, or a hand-assembled `.ispac` fallback |
+| `deployment/ssis/Invoke-WwiFixtureDaily.ps1` | Windows PowerShell | SQL-only DEV fixture entry point for the Daily SQL Agent job |
 | `deployment/ssis/Deploy-SsisCatalog.ps1` | PowerShell | `ISDeploymentWizard` or `catalog.deploy_project` |
 | `deployment/ssis/Deploy-SsisEnvironment.ps1` | PowerShell | applies the rendered environment SQL |
 | `deployment/ssis/deploy-ssis.sh` | shell | deploy `.ispac` + environment, no build |
 | `deployment/ssis/render_environment_sql.py` | Python | renders `config/environments/*.env.yaml` into environment SQL |
 | `deployment/ssis/environments/*.sql` | generated | committed output of the renderer |
 | `deployment/lib/common.sh` / `Common.ps1` | both | shared logging, env checks, dry-run plumbing |
+
+## SQL-only Daily ETL fixture
+
+For the disposable Windows DEV fixture, set `WWI_DAILY_RUNNER_MODE=fixture`
+and point `WWI_AGENT_ESTATE_ROOT` at the checkout on the Agent host. Daily
+ETL step 2 then uses CmdExec and `WWI_SSIS_Proxy` to invoke the orchestration
+runner instead of executing only the master package. The other job steps and
+the default catalog-mode definition are unchanged. The proxy needs read
+access to the checkout, write access to the Agent log directory, and Windows
+SQL access to SSISDB and the WWI databases. Deploy the SSIS environment with
+`-IntegratedSecurity -IntegratedPackageSecurity` for this fixture.
+
+The SQL-only plan records Oracle extract and unavailable inbound feeds as
+skipped. The SQL Server and staging paths still honor their other precedence
+conditions. The Daily Sales snapshot and summary packages are skipped because
+their SQL calls do not match the deployed procedures. No skipped package is
+created or counted as an SSIS execution.
 
 ## Dry run
 

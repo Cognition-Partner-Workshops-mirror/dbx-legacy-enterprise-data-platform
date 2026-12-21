@@ -258,12 +258,9 @@ function Get-WwiConnectionAuthentication {
     param([string] $Database = 'master', [switch] $Integrated)
 
     $rows = Invoke-WwiSqlQuery -Database $Database -Integrated:$Integrated -Query @'
-SELECT auth_scheme = c.auth_scheme,
-       login_name  = s.login_name,
-       is_sysadmin = IS_SRVROLEMEMBER('sysadmin')
-FROM sys.dm_exec_connections AS c
-INNER JOIN sys.dm_exec_sessions AS s ON s.session_id = c.session_id
-WHERE c.session_id = @@SPID;
+SELECT auth_scheme = CONVERT(nvarchar(40), CONNECTIONPROPERTY('auth_scheme')),
+       login_name  = ORIGINAL_LOGIN(),
+       is_sysadmin = IS_SRVROLEMEMBER('sysadmin');
 '@
     return $rows[0]
 }
