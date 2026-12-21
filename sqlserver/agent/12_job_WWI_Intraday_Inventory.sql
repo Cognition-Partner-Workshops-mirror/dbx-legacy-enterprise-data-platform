@@ -51,7 +51,7 @@ EXEC msdb.dbo.sp_add_jobstep
     @retry_attempts     = 2,
     @retry_interval     = 1,
     @output_file_name   = N'$(AgentLogRoot)\WWI_Intraday_Inventory.log',
-    @flags              = 4;
+    @flags              = 2;
 
 /*
     Step 2 - stale-feed detector. The refresh can "succeed" with nothing to do
