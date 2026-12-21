@@ -359,17 +359,107 @@ def build_prc_load_receiptmatching():
 # ---------------------------------------------------------------------------
 
 
+SCORECARD_SQL = """
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+DECLARE @BatchId bigint = ?, @WindowDays int = ?, @MinimumOrders int = ?;
+DECLARE @AsOf date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+DECLARE @From date = DATEADD(day, 1 - @WindowDays, @AsOf);
+DECLARE @Month date = DATEFROMPARTS(YEAR(@AsOf), MONTH(@AsOf), 1);
+DECLARE @RowsInserted int;
+
+WITH purchases AS (
+    SELECT p.[Supplier Key] AS SupplierKey, i.[Product Category Key] AS CategoryKey,
+           COALESCE(p.[Region Code], s.[Region Code], N'UNKN') AS RegionCode,
+           p.[Vendor Contract Key] AS ContractKey,
+           COALESCE(p.[Purchase Order Number], CONVERT(nvarchar(20), p.[WWI Purchase Order ID])) AS OrderNumber,
+           p.[Purchase Order Line Number] AS LineNumber, p.[Landed Cost Reporting] AS Spend
+    FROM Fact.Purchase AS p
+    JOIN Dimension.Supplier AS s ON s.[Supplier Key] = p.[Supplier Key]
+    LEFT JOIN Dimension.[Stock Item] AS i ON i.[Stock Item Key] = p.[Stock Item Key]
+    WHERE p.[Date Key] BETWEEN @From AND @AsOf
+), spend AS (
+    SELECT SupplierKey, CategoryKey,
+           CASE WHEN COUNT(DISTINCT RegionCode) = 1 THEN MAX(RegionCode) ELSE N'UNKN' END AS RegionCode,
+           CASE WHEN COUNT(DISTINCT ContractKey) = 1 AND COUNT(ContractKey) = COUNT(*)
+                THEN MAX(ContractKey) END AS ContractKey,
+           COUNT(DISTINCT OrderNumber) AS Orders, COUNT(*) AS Lines, SUM(Spend) AS Committed,
+           SUM(CASE WHEN ContractKey > 0 THEN Spend END) AS ContractSpend,
+           SUM(CASE WHEN COALESCE(ContractKey, 0) <= 0 THEN Spend END) AS MaverickSpend
+    FROM purchases
+    GROUP BY SupplierKey, CategoryKey
+), receipts AS (
+    SELECT p.SupplierKey, p.CategoryKey, COUNT(*) AS Receipts,
+           SUM(CONVERT(int, r.[On Time Flag])) AS OnTime,
+           AVG(CONVERT(decimal(12,4), r.[On Time Flag]) * 100) AS OnTimePct,
+           AVG(CONVERT(decimal(12,4), r.[In Full Flag]) * 100) AS AccuracyPct,
+           AVG(CASE WHEN r.[Price Variance Amount] IS NULL THEN NULL
+                    WHEN ABS(r.[Price Variance Amount]) < 0.005 THEN 100.0 ELSE 0.0 END) AS PricePct,
+           100.0 * SUM(r.[Quantity Rejected Base UOM]) / NULLIF(SUM(r.[Quantity Received Base UOM]), 0) AS RejectPct,
+           SUM(r.[Quantity Rejected Base UOM]) AS Rejected,
+           SUM(r.[Price Variance Amount]) AS PriceVariance,
+           SUM(r.[Receipt Value Reporting]) AS Recognised
+    FROM Fact.[Purchase Receipt] AS r
+    CROSS APPLY (
+        SELECT TOP (1) p.SupplierKey, p.CategoryKey FROM purchases AS p
+        WHERE p.SupplierKey = r.[Supplier Key] AND p.OrderNumber = r.[Purchase Order Number]
+          AND p.LineNumber = r.[Purchase Order Line Number]
+        GROUP BY p.SupplierKey, p.CategoryKey
+        HAVING (SELECT COUNT(*) FROM purchases AS x
+                WHERE x.SupplierKey = r.[Supplier Key] AND x.OrderNumber = r.[Purchase Order Number]
+                  AND x.LineNumber = r.[Purchase Order Line Number]) = 1
+    ) AS p
+    WHERE r.[Receipt Date Key] BETWEEN @From AND @AsOf
+    GROUP BY p.SupplierKey, p.CategoryKey
+)
+SELECT s.*, r.Receipts, r.OnTime, r.OnTimePct, r.AccuracyPct, r.RejectPct,
+       r.Rejected, r.PriceVariance, r.Recognised,
+       CASE WHEN s.Orders >= @MinimumOrders THEN
+           r.OnTimePct * COALESCE(w.OnTimeWeight, 0.4)
+           + r.AccuracyPct * COALESCE(w.AccuracyWeight, 0.2)
+           + r.PricePct * COALESCE(w.PriceWeight, 0.2)
+           + (100 - r.RejectPct) * COALESCE(w.QualityWeight, 0.2) END AS Score
+INTO #Scorecard
+FROM spend AS s
+LEFT JOIN receipts AS r ON r.SupplierKey = s.SupplierKey
+    AND (r.CategoryKey = s.CategoryKey OR (r.CategoryKey IS NULL AND s.CategoryKey IS NULL))
+LEFT JOIN WideWorldImporters_Staging.etl.SupplierScoringWeight AS w
+    ON w.RegionCode COLLATE DATABASE_DEFAULT = s.RegionCode AND w.EffectiveFrom <= @AsOf;
+
+BEGIN TRANSACTION;
+DELETE FROM Aggregate.[Supplier Performance] WHERE [Calendar Month] = @Month;
+
+INSERT INTO Aggregate.[Supplier Performance] (
+    [Calendar Month], [Supplier Key], [Product Category Key], [Region Code], [Vendor Contract Key],
+    [Purchase Order Count], [Purchase Line Count], [Receipt Count], [Committed Spend Reporting],
+    [Recognised Spend Reporting], [Contract Covered Spend], [Maverick Spend Reporting],
+    [On Time Receipt Count], [On Time Percent], [In Full Percent], [Quality Reject Rate Percent],
+    [Rejected Quantity], [Price Variance Reporting], [Scorecard Rating Code], [Refresh Batch Id], [Refreshed Datetime]
+)
+SELECT @Month, SupplierKey, CategoryKey, RegionCode, ContractKey, Orders, Lines, COALESCE(Receipts, 0),
+       Committed, Recognised, ContractSpend, MaverickSpend, OnTime, OnTimePct, AccuracyPct, RejectPct,
+       Rejected, PriceVariance,
+       CASE WHEN Score IS NULL THEN N'NR' WHEN Score >= 95 THEN N'A'
+            WHEN Score >= 85 THEN N'B' WHEN Score >= 70 THEN N'C' ELSE N'D' END,
+       @BatchId, SYSUTCDATETIME()
+FROM #Scorecard;
+SET @RowsInserted = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @RowsInserted, COALESCE(SUM(Lines), 0) FROM #Scorecard;
+""".strip()
+
+
 def build_prc_load_supplierscorecard():
     pkg = new_package(
         "PRC_Load_SupplierScorecard",
-        "Rebuilds the supplier scorecard: on-time delivery, quantity accuracy, price adherence, "
-        "quality rejections and invoice accuracy, weighted into a single score band. The weights "
-        "live in etl.Configuration because procurement changes them every couple of years, and "
-        "suppliers with too few orders in the window are scored as 'insufficient data' rather than "
-        "badly.",
+        "Refreshes supplier and category scorecards from observed purchase and receipt facts. "
+        "A supplier without sufficient orders or complete scoring measures is not rated.",
         source_system="ORAERP",
         connections=(CONN_DW,),
-        extra_variables=[("ScoredSupplierCount", 0, "int"), ("InsufficientDataCount", 0, "int")],
     )
     pkg.add_parameter("ScoringWindowDays", 90, dtype="int",
                       description="Rolling window the scorecard is measured over.")
@@ -377,107 +467,23 @@ def build_prc_load_supplierscorecard():
                       description="Below this order count the supplier is not scored.")
 
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.SupplierScorecard"))
-    build = pkg.add(ExecuteSql(
-        "Build Scorecard Measures",
-        CONN_STAGING,
-        "INSERT INTO work.SupplierScorecard\n"
-        "    (SupplierId, RegionCode, OrderCount, OnTimeCount, QuantityAccurateCount,\n"
-        "     PriceAdherentCount, QualityRejectCount, InvoiceExceptionCount, WindowDays)\n"
-        "SELECT  s.SupplierId\n"
-        ",       s.RegionCode\n"
-        ",       COUNT(DISTINCT r.PurchaseOrderNumber)\n"
-        ",       SUM(CASE WHEN r.ReceivedAtUtc <= pol.PromisedDate THEN 1 ELSE 0 END)\n"
-        ",       SUM(CASE WHEN r.ReceivedOuters = pol.OrderedOuters THEN 1 ELSE 0 END)\n"
-        ",       SUM(CASE WHEN ABS(ISNULL(ail.InvoicedUnitPrice, pol.ExpectedUnitPricePerOuter)\n"
-        "                          - pol.ExpectedUnitPricePerOuter) < 0.005 THEN 1 ELSE 0 END)\n"
-        ",       SUM(CASE WHEN r.QualityStatusCode = N'REJECT' THEN 1 ELSE 0 END)\n"
-        ",       SUM(CASE WHEN ail.ApInvoiceNumber IS NULL THEN 1 ELSE 0 END)\n"
-        ",       ?\n"
-        "FROM    stg.Supplier AS s\n"
-        "INNER JOIN stg.PurchaseOrderHeader AS poh ON poh.SupplierId = s.SupplierId\n"
-        "INNER JOIN stg.PurchaseOrderLine AS pol\n"
-        "        ON  pol.PurchaseOrderNumber = poh.PurchaseOrderNumber\n"
-        "LEFT OUTER JOIN stg.Receipt AS r\n"
-        "        ON  r.PurchaseOrderNumber = pol.PurchaseOrderNumber\n"
-        "        AND r.LineNumber = pol.LineNumber\n"
-        "LEFT OUTER JOIN stg.ApInvoiceLine AS ail\n"
-        "        ON  ail.PurchaseOrderNumber = pol.PurchaseOrderNumber\n"
-        "        AND ail.PurchaseOrderLineNumber = pol.LineNumber\n"
-        "WHERE   poh.OrderDate >= DATEADD(DAY, -?, CAST(SYSDATETIME() AS date))\n"
-        "GROUP BY s.SupplierId, s.RegionCode;",
-        parameter_bindings=[
-            ("$Package::ScoringWindowDays", 0, "LONG"),
-            ("$Package::ScoringWindowDays", 1, "LONG"),
-        ],
-    ))
-
-    columns = [
-        int_col("SupplierId"), str_col("RegionCode", 4), int_col("OrderCount"),
-        int_col("OnTimeCount"), int_col("QuantityAccurateCount"), int_col("PriceAdherentCount"),
-        int_col("QualityRejectCount"), int_col("InvoiceExceptionCount"), int_col("WindowDays"),
-    ]
-    flow = DataFlow("Score Suppliers")
-    flow.oledb_source(
-        "work SupplierScorecard", CONN_STAGING,
-        "SELECT SupplierId, RegionCode, OrderCount, OnTimeCount, QuantityAccurateCount, "
-        "PriceAdherentCount, QualityRejectCount, InvoiceExceptionCount, WindowDays "
-        "FROM work.SupplierScorecard;", columns, timeout=900)
-    flow.lookup("Lookup Scoring Weights", CONN_STAGING,
-                "SELECT RegionCode, OnTimeWeight, AccuracyWeight, PriceWeight, QualityWeight "
-                "FROM etl.SupplierScoringWeight;",
-                ["RegionCode"],
-                [money_col("OnTimeWeight"), money_col("AccuracyWeight"),
-                 money_col("PriceWeight"), money_col("QualityWeight")], no_match="IG")
-    flow.derived_column("Derive Component Scores", [
-        ("OnTimePercent",
-         "OrderCount == 0 ? (DT_NUMERIC,18,2)0 : OnTimeCount * 100 / OrderCount",
-         money_col("OnTimePercent")),
-        ("AccuracyPercent",
-         "OrderCount == 0 ? (DT_NUMERIC,18,2)0 : QuantityAccurateCount * 100 / OrderCount",
-         money_col("AccuracyPercent")),
-        ("PricePercent",
-         "OrderCount == 0 ? (DT_NUMERIC,18,2)0 : PriceAdherentCount * 100 / OrderCount",
-         money_col("PricePercent")),
-        ("QualityPercent",
-         "OrderCount == 0 ? (DT_NUMERIC,18,2)0 : "
-         "(OrderCount - QualityRejectCount) * 100 / OrderCount", money_col("QualityPercent")),
-    ])
-    flow.derived_column("Derive Weighted Score", [
-        ("SupplierScore",
-         "(OnTimePercent * ISNULL(OnTimeWeight) ? 0.4 : OnTimeWeight) + "
-         "(AccuracyPercent * (ISNULL(AccuracyWeight) ? 0.2 : AccuracyWeight)) + "
-         "(PricePercent * (ISNULL(PriceWeight) ? 0.2 : PriceWeight)) + "
-         "(QualityPercent * (ISNULL(QualityWeight) ? 0.2 : QualityWeight))",
-         money_col("SupplierScore")),
-        ("ScoreBandCode",
-         'OrderCount < @[$Package::MinimumOrdersForScore] ? (DT_WSTR,8)"NODATA" : '
-         '(OnTimePercent >= 95 ? (DT_WSTR,8)"A" : (OnTimePercent >= 85 ? (DT_WSTR,8)"B" : '
-         '(OnTimePercent >= 70 ? (DT_WSTR,8)"C" : (DT_WSTR,8)"D")))',
-         str_col("ScoreBandCode", 8)),
-    ])
-    flow.row_count("Count Scored Suppliers", "User::RowsInserted")
-    flow.oledb_destination("Aggregate Supplier Performance", CONN_DW,
-                           "[Aggregate].[Supplier Performance]", batch_size=20000)
-    score = pkg.add(DataFlowTask(flow))
-
-    insufficient = pkg.add(ExecuteSql(
-        "Count Unscored Suppliers",
-        CONN_STAGING,
-        "SELECT COUNT(*) AS InsufficientData FROM work.SupplierScorecard WHERE OrderCount < ?;",
+    refresh = pkg.add(ExecuteSql(
+        "Refresh Supplier Scorecard",
+        CONN_DW,
+        SCORECARD_SQL,
         result_type="ResultSetType_SingleRow",
-        parameter_bindings=[("$Package::MinimumOrdersForScore", 0, "LONG")],
-        result_bindings=[("0", "User::InsufficientDataCount")],
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::ScoringWindowDays", 1, "LONG"),
+            ("$Package::MinimumOrdersForScore", 2, "LONG"),
+        ],
+        result_bindings=[("0", "User::RowsInserted"), ("1", "User::RowsRead")],
+        timeout=3600,
     ))
     counts = pkg.add(log_row_count("Aggregate.Supplier Performance"))
     done = pkg.add(log_package_success())
 
-    pkg.link(start, clear)
-    pkg.link(clear, build)
-    pkg.link(build, score)
-    pkg.link(score, insufficient, value="Completion")
-    pkg.link(insufficient, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, refresh, counts, done)
     return pkg
 
 
