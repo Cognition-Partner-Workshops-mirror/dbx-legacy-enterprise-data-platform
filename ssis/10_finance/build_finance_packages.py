@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "tools", "ssisgen"))
 import project  # noqa: E402
 from patterns import (CONN_DW, CONN_STAGING, exec_proc, log_package_start,  # noqa: E402
                       log_package_success, log_row_count, new_package, truncate)
-from ssisgen import (Column, DataFlow, DataFlowTask, ExecuteSql, Expression,  # noqa: E402
+from ssisgen import (Column, DataFlow, DataFlowTask, ExecuteSql,  # noqa: E402
                      date_col, int_col, money_col, str_col)
 
 PROJECT_NAME = "WWI_Finance"
@@ -41,140 +41,142 @@ def rate_col(name):
 # ---------------------------------------------------------------------------
 
 AP_AGING_SQL = """
-SELECT  ai.ApInvoiceKey
-,       ai.SupplierId
-,       ai.SupplierSiteCode
-,       ai.InvoiceNumber
-,       ai.InvoiceDate
-,       ai.DueDate
-,       ai.CurrencyCode
-,       ai.LedgerCode
-,       ai.RegionCode
-,       ai.InvoiceAmount
-,       ai.PaidAmount
-,       ai.InvoiceAmount - ai.PaidAmount        AS OpenAmount
-,       DATEDIFF(DAY, ai.DueDate, ?)            AS DaysPastDue
-        /* Buckets have not changed since the 2004 conversion. The business
-           still calls the last one "90+" even though it is really 91 and over. */
-,       CASE
-            WHEN DATEDIFF(DAY, ai.DueDate, ?) <= 0  THEN 'CURRENT'
-            WHEN DATEDIFF(DAY, ai.DueDate, ?) <= 30 THEN 'B030'
-            WHEN DATEDIFF(DAY, ai.DueDate, ?) <= 60 THEN 'B060'
-            WHEN DATEDIFF(DAY, ai.DueDate, ?) <= 90 THEN 'B090'
-            ELSE 'B090P'
-        END                                     AS AgingBucketCode
-        /* NA books gross of sales tax, EU books net of recoverable VAT and
-           APAC books net of GST input credit. Three different rules, three
-           different columns, all of them load into the same fact. */
-,       CASE ai.RegionCode
-            WHEN 'NA'   THEN ai.InvoiceAmount
-            WHEN 'EU'   THEN ai.InvoiceAmount - ISNULL(ai.RecoverableVatAmount, 0)
-            WHEN 'APAC' THEN ai.InvoiceAmount - ISNULL(ai.GstInputCreditAmount, 0)
-            ELSE ai.InvoiceAmount
-        END                                     AS ReportableAmount
-,       ISNULL(pt.DiscountPercent, 0)           AS EarlyPaymentDiscountPercent
-FROM    stg.ApInvoice AS ai
-LEFT OUTER JOIN stg.PaymentTerms AS pt
-        ON  pt.PaymentTermsCode = ai.PaymentTermsCode
-WHERE   ai.InvoiceAmount - ai.PaidAmount <> 0
-AND     ai.InvoiceStatusCode NOT IN ('CANC', 'VOID', 'DRAFT')
-AND     ai.LoadBatchId = ?
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+DECLARE @BatchId bigint = ?, @AsOf date = CONVERT(date, NULLIF(?, N'1900-01-01'));
+DECLARE @IncludeDisputed bit = ?, @RowsInserted int, @RowsRejected int;
+SELECT @AsOf = COALESCE(@AsOf, BusinessDate)
+FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId;
+DECLARE @MonthEnd date = EOMONTH(@AsOf);
+
+SELECT a.ApInvoiceBusinessKey, a.RegionCode, a.TransactionCurrencyCode, a.OpenAmount,
+       a.IsOnHold, a.DiscountDueDate, a.DueDate, terms.DiscountPercent,
+       dim.[Supplier Key],
+       CASE WHEN a.TransactionCurrencyCode = N'USD' THEN 1 ELSE a.TransactionFxRate END AS FxRate,
+       CASE a.RegionCode WHEN N'EU' THEN COALESCE(a.VatRecoverableAmount, 0)
+                         WHEN N'APAC' THEN COALESCE(a.GstInputCreditAmount, 0) ELSE 0 END AS RecoverableTax,
+       CASE WHEN a.DueDate >= @AsOf THEN 0 WHEN DATEDIFF(day, a.DueDate, @AsOf) <= 30 THEN 1
+            WHEN DATEDIFF(day, a.DueDate, @AsOf) <= 60 THEN 2
+            WHEN DATEDIFF(day, a.DueDate, @AsOf) <= 90 THEN 3 ELSE 4 END AS Bucket
+INTO #OpenItems
+FROM WideWorldImporters_Staging.stg.ApInvoice AS a
+OUTER APPLY (
+    SELECT TOP (1) s.OltpSupplierId, s.SourceSupplierId
+    FROM WideWorldImporters_Staging.stg.Supplier AS s
+    WHERE s.SupplierBusinessKey = a.SupplierBusinessKey AND s.IsSurvivorRow = 1
+    ORDER BY s.BatchId DESC, s.StagingSupplierId DESC
+) AS supplier
+OUTER APPLY (
+    SELECT TOP (1) d.[Supplier Key]
+    FROM Dimension.Supplier AS d
+    WHERE ((supplier.OltpSupplierId IS NOT NULL AND d.[WWI Supplier ID] = supplier.OltpSupplierId)
+           OR (supplier.OltpSupplierId IS NULL AND d.[Source Supplier Reference] =
+               supplier.SourceSupplierId COLLATE DATABASE_DEFAULT))
+      AND @AsOf >= d.[Valid From] AND @AsOf < d.[Valid To]
+    ORDER BY d.[Valid From] DESC, d.[Supplier Key] DESC
+) AS dim
+OUTER APPLY (
+    SELECT TOP (1) t.DiscountPercent
+    FROM WideWorldImporters_Staging.stg.PaymentTerms AS t
+    WHERE t.PaymentTermsCode = a.PaymentTermsCode AND t.SourceSystemCode = a.SourceSystemCode
+      AND (t.RegionCode = a.RegionCode OR t.RegionCode IS NULL)
+    ORDER BY CASE WHEN t.RegionCode = a.RegionCode THEN 0 ELSE 1 END, t.BatchId DESC, t.StagingPaymentTermsId DESC
+) AS terms
+WHERE a.BatchId = @BatchId AND a.InvoiceDate <= @AsOf AND a.OpenAmount <> 0
+  AND a.InvoiceStatusCode NOT IN (N'CANC', N'CANCELLED', N'VOID', N'DRAFT')
+  AND (@IncludeDisputed = 1 OR a.InvoiceStatusCode NOT IN (N'DISPUTED', N'DISPUTE'));
+
+BEGIN TRANSACTION;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'stg.ApInvoice', ApInvoiceBusinessKey, N'AGING_LOOKUP',
+       N'Open invoice has no supplier, region, due date, or positive reporting FX rate.', N'Fact'
+FROM #OpenItems
+WHERE [Supplier Key] IS NULL OR RegionCode IS NULL OR LEN(RegionCode) > 4
+   OR DueDate IS NULL OR COALESCE(FxRate, 0) <= 0;
+SET @RowsRejected = @@ROWCOUNT;
+
+WITH balances AS (
+    SELECT [Supplier Key], Bucket, COUNT(*) AS Invoices,
+           CASE WHEN COUNT(DISTINCT RegionCode) = 1 THEN MAX(RegionCode) ELSE N'UNKN' END AS RegionCode,
+           CASE WHEN COUNT(DISTINCT TransactionCurrencyCode) = 1 THEN SUM(OpenAmount) END AS TransactionBalance,
+           SUM((OpenAmount - RecoverableTax) * FxRate) AS ReportingBalance,
+           SUM(CASE WHEN IsOnHold = 1 THEN (OpenAmount - RecoverableTax) * FxRate ELSE 0 END) AS BlockedBalance,
+           SUM(CASE WHEN DiscountDueDate >= @AsOf THEN OpenAmount * FxRate * DiscountPercent / 100.0 END) AS DiscountCapturable,
+           SUM(RecoverableTax * FxRate) AS RecoverableTaxReporting
+    FROM #OpenItems
+    WHERE [Supplier Key] IS NOT NULL AND LEN(RegionCode) <= 4 AND DueDate IS NOT NULL AND FxRate > 0
+    GROUP BY [Supplier Key], Bucket
+)
+SELECT *, CHOOSE(Bucket + 1, N'CURRENT', N'B030', N'B060', N'B090', N'B090P') AS BucketCode
+INTO #Balances
+FROM balances;
+
+DELETE target
+FROM Fact.[Monthly Ap Aging] AS target
+WHERE target.[Month End Date Key] = @MonthEnd AND target.[Snapshot Frozen Flag] = 0
+  AND EXISTS (SELECT 1 FROM #Balances AS b WHERE b.[Supplier Key] = target.[Supplier Key]);
+
+INSERT INTO Fact.[Monthly Ap Aging]
+    ([Month End Date Key], [Supplier Key], [Region Code], [Aging Bucket Code], [Aging Bucket Sort Order],
+     [Open Invoice Count], [Balance Transaction Currency], [Balance Reporting], [Not Yet Due Reporting],
+     [Blocked For Payment Reporting], [Discount Still Capturable], [Recoverable Tax Reporting],
+     [Lineage Key], [Batch Id], [Load Datetime])
+SELECT @MonthEnd, b.[Supplier Key], b.RegionCode, b.BucketCode, b.Bucket, b.Invoices,
+       b.TransactionBalance, b.ReportingBalance, CASE WHEN b.Bucket = 0 THEN b.ReportingBalance ELSE 0 END,
+       b.BlockedBalance, b.DiscountCapturable, b.RecoverableTaxReporting, 0, @BatchId, SYSUTCDATETIME()
+FROM #Balances AS b
+WHERE NOT EXISTS (
+    SELECT 1 FROM Fact.[Monthly Ap Aging] AS f WITH (UPDLOCK, HOLDLOCK)
+    WHERE f.[Month End Date Key] = @MonthEnd AND f.[Supplier Key] = b.[Supplier Key]
+      AND f.[Aging Bucket Code] = b.BucketCode COLLATE DATABASE_DEFAULT
+);
+SET @RowsInserted = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @RowsInserted, (SELECT COUNT(*) FROM #OpenItems), @RowsRejected;
 """.strip()
 
 
 def build_fin_load_apaging():
     pkg = new_package(
         "FIN_Load_ApAging",
-        "Month-end AP aging refresh. Recomputes the open-item aging buckets for every unpaid "
-        "supplier invoice and posts the aging rows into the payment fact. Regional amount rules "
-        "diverge: NA gross of sales tax, EU net of recoverable VAT, APAC net of GST input credit.",
+        "Refreshes the monthly AP aging snapshot from open invoices in the batch. Regional "
+        "amount rules diverge: NA gross of sales tax, EU net of recoverable VAT, APAC net of "
+        "GST input credit.",
         source_system="ORAERP",
         connections=(CONN_DW,),
-        extra_variables=[("AsOfDate", "1900-01-01", "string"), ("OpenItemCount", 0, "int")],
     )
     pkg.add_parameter("AgingAsOfDate", "1900-01-01", dtype="string",
-                      description="Aging as-of date; the close calendar supplies the period end date.")
+                      description="Aging as-of date; defaults to the batch business date.")
     pkg.add_parameter("IncludeDisputedInvoices", "False", dtype="bool",
                       description="Disputed invoices are excluded from aging unless the controller asks for them.")
 
     start = pkg.add(log_package_start(pkg))
-    as_of = pkg.add(Expression("Resolve As Of Date",
-                               "@[User::AsOfDate] = @[$Package::AgingAsOfDate]"))
-    stage_clear = pkg.add(truncate("work.ApAgingStaging"))
-
-    columns = [
-        int_col("ApInvoiceKey"), str_col("SupplierId", 20), str_col("SupplierSiteCode", 10),
-        str_col("InvoiceNumber", 30), date_col("InvoiceDate"), date_col("DueDate"),
-        str_col("CurrencyCode", 3), str_col("LedgerCode", 10), str_col("RegionCode", 4),
-        money_col("InvoiceAmount"), money_col("PaidAmount"), money_col("OpenAmount"),
-        int_col("DaysPastDue"), str_col("AgingBucketCode", 6), money_col("ReportableAmount"),
-        money_col("EarlyPaymentDiscountPercent"),
-    ]
-    flow = DataFlow("Load AP Aging Buckets")
-    flow.oledb_source("stg ApInvoice Open Items", CONN_STAGING, AP_AGING_SQL, columns, timeout=1800)
-    flow.derived_column("Derive Aging Attributes", [
-        ("IsPastDue", "DaysPastDue > 0 ? (DT_BOOL)1 : (DT_BOOL)0", bool_col("IsPastDue")),
-        ("AgingBucketSort",
-         '(AgingBucketCode == "CURRENT") ? 0 : ((AgingBucketCode == "B030") ? 1 : '
-         '((AgingBucketCode == "B060") ? 2 : ((AgingBucketCode == "B090") ? 3 : 4)))',
-         int_col("AgingBucketSort")),
-        ("DiscountAtRisk",
-         'DaysPastDue > 0 ? (DT_NUMERIC,18,2)0 : OpenAmount * EarlyPaymentDiscountPercent / 100',
-         money_col("DiscountAtRisk")),
-    ])
-    flow.lookup("Lookup Supplier Key", CONN_DW,
-                "SELECT [Supplier Key] AS SupplierKey, [WWI Supplier ID] AS SupplierId "
-                "FROM Dimension.Supplier WHERE [Valid To] > SYSDATETIME();",
-                ["SupplierId"], [int_col("SupplierKey")], no_match="RD")
-    flow.row_count("Count Aging Rows", "User::RowsRead")
-    flow.oledb_destination("work ApAgingStaging", CONN_STAGING, "[work].[ApAgingStaging]",
-                           batch_size=50000)
-    flow.reject_destination("Reject Unmatched Suppliers", CONN_STAGING, "[err].[ApAgingReject]",
-                            "Lookup Supplier Key", "Lookup No Match Output")
-    load = pkg.add(DataFlowTask(flow))
-
-    post = pkg.add(exec_proc(
-        "Post Aging To Fact",
-        "EXEC Integration.usp_PostApAging @BatchId = ?, @AsOfDate = ?, "
-        "@IncludeDisputed = ?, @RowsInserted = ? OUTPUT;",
-        connection=CONN_DW,
+    refresh = pkg.add(ExecuteSql(
+        "Refresh Monthly AP Aging",
+        CONN_DW,
+        AP_AGING_SQL,
+        result_type="ResultSetType_SingleRow",
         parameter_bindings=[
             ("$Package::BatchId", 0, "LONG"),
-            ("User::AsOfDate", 1, "NVARCHAR"),
+            ("$Package::AgingAsOfDate", 1, "NVARCHAR"),
             ("$Package::IncludeDisputedInvoices", 2, "BYTE"),
-            ("User::RowsInserted", 3, "LONG", "Output"),
         ],
+        result_bindings=[
+            ("0", "User::RowsInserted"),
+            ("1", "User::RowsRead"),
+            ("2", "User::RowsRejected"),
+        ],
+        timeout=1800,
     ))
-    # Row-by-row bucket summary. It is slow, it has been slow since 2007, and
-    # the close pack depends on the ordering it produces.
-    summary = pkg.add(ExecuteSql(
-        "Refresh Aging Summary",
-        CONN_DW,
-        "DECLARE @LedgerCode nvarchar(10), @BucketCode nvarchar(6);\n"
-        "DECLARE aging_cur CURSOR LOCAL FAST_FORWARD FOR\n"
-        "    SELECT DISTINCT LedgerCode, AgingBucketCode FROM work.ApAgingStaging ORDER BY LedgerCode, AgingBucketCode;\n"
-        "OPEN aging_cur;\n"
-        "FETCH NEXT FROM aging_cur INTO @LedgerCode, @BucketCode;\n"
-        "WHILE @@FETCH_STATUS = 0\n"
-        "BEGIN\n"
-        "    EXEC Integration.usp_RefreshApAgingSummary @LedgerCode = @LedgerCode, @BucketCode = @BucketCode;\n"
-        "    FETCH NEXT FROM aging_cur INTO @LedgerCode, @BucketCode;\n"
-        "END\n"
-        "CLOSE aging_cur;\n"
-        "DEALLOCATE aging_cur;",
-    ))
-    counts = pkg.add(log_row_count("Fact.Payment"))
+    counts = pkg.add(log_row_count("Fact.Monthly Ap Aging"))
     done = pkg.add(log_package_success())
 
-    pkg.link(start, as_of)
-    pkg.link(as_of, stage_clear)
-    pkg.link(stage_clear, load)
-    pkg.link(load, post)
-    pkg.link(post, summary)
-    pkg.link(summary, counts, value="Completion")
-    pkg.link(counts, done)
+    pkg.chain(start, refresh, counts, done)
     return pkg
-
 
 # ---------------------------------------------------------------------------
 # FIN_Load_GlPostings
