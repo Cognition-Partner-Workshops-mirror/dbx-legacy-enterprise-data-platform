@@ -19,17 +19,12 @@ REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools", "ssisgen"))
 
 import project  # noqa: E402
-from patterns import (CONN_DW, CONN_STAGING, exec_proc, log_package_start,  # noqa: E402
-                      log_package_success, log_row_count, new_package, truncate)
-from ssisgen import (Column, DataFlow, DataFlowTask, ExecuteSql, Expression,  # noqa: E402
-                     date_col, int_col, money_col, str_col)
+from patterns import (CONN_DW, CONN_STAGING, log_package_start,  # noqa: E402
+                      log_package_success, log_row_count, new_package)
+from ssisgen import ExecuteSql  # noqa: E402
 
 PROJECT_NAME = "WWI_Inventory"
 CONNECTIONS = ["WWI_Staging_DB", "WWI_DW_Destination_DB", "WWI_Quarantine_Files"]
-
-
-def bool_col(name):
-    return Column(name, "bool")
 
 
 # ---------------------------------------------------------------------------
@@ -279,48 +274,68 @@ def build_inv_load_cyclecountvariance():
 # ---------------------------------------------------------------------------
 
 REPLENISH_SQL = """
-SELECT  si.StockItemId
-,       si.StockItemName
-,       si.SupplierId
-,       si.LeadTimeDays
-,       si.ReorderLevel
-,       si.TargetStockLevel
-,       si.QuantityPerOuter
-,       si.IsChillerStock
-,       si.RegionCode
-,       pos.WarehouseSiteCode
-,       pos.QuantityOnHand
-,       pos.QuantityOnOrder
-,       pos.QuantityAllocated
-,       ISNULL(dem.AverageDailyDemand, 0)               AS AverageDailyDemand
-        /* Reorder point uses lead-time demand plus a regional safety factor.
-           APAC carries more cover because of shipping variability, EU less
-           because of the consolidated distribution centre. */
-,       CASE si.RegionCode
-            WHEN 'APAC' THEN 1.5
-            WHEN 'EU'   THEN 1.1
-            ELSE 1.25
-        END                                             AS SafetyFactor
-FROM    stg.StockItem AS si
-INNER JOIN work.InventoryPositionDaily AS pos
-        ON  pos.StockItemId = si.StockItemId
-LEFT OUTER JOIN work.StockItemDemand AS dem
-        ON  dem.StockItemId = si.StockItemId
-        AND dem.WarehouseSiteCode = pos.WarehouseSiteCode
-WHERE   si.IsDiscontinued = 0
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @CoverDays int = ?, @SuppressChiller bit = ?;
+DECLARE @AsOf date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+IF @CoverDays < 1 THROW 50000, 'CoverDays must be positive.', 1;
+
+SELECT s.[Stock Item Key] AS StockItemKey, s.[Warehouse Site Key] AS WarehouseSiteKey,
+       s.[Region Code] AS RegionCode,
+       CONVERT(decimal(18,4), q.ProjectedAvailable) AS ProjectedAvailable,
+       CONVERT(decimal(18,4), demand.DailyDemand * i.[Lead Time Days] *
+           CASE s.[Region Code] WHEN N'APAC' THEN 1.5 WHEN N'EU' THEN 1.1 ELSE 1.25 END) AS ReorderPoint,
+       demand.DailyDemand * i.[Lead Time Days] AS LeadTimeDemand,
+       CONVERT(decimal(18,4), CASE WHEN i.[Is Chiller Stock] = 1 THEN FLOOR(raw.Qty / pack.OuterQuantity)
+            ELSE CEILING(raw.Qty / pack.OuterQuantity) END * pack.OuterQuantity) AS SuggestedQuantity
+INTO #Suggestions
+FROM Fact.[Daily Inventory Snapshot] AS s
+JOIN Dimension.[Stock Item] AS i ON i.[Stock Item Key] = s.[Stock Item Key]
+CROSS APPLY (VALUES (COALESCE(s.[Quantity Available], s.[Quantity On Hand] - COALESCE(s.[Quantity Allocated],0))
+                     + COALESCE(s.[Quantity On Order],0))) AS q(ProjectedAvailable)
+OUTER APPLY (
+    SELECT SUM(ABS(history.[Quantity Issued Today])) AS Issues
+    FROM Fact.[Daily Inventory Snapshot] AS history
+    WHERE s.[Rolling 30 Day Issue Qty] IS NULL
+      AND history.[Warehouse Site Key] = s.[Warehouse Site Key]
+      AND history.[Stock Item Key] = s.[Stock Item Key]
+      AND history.[Snapshot Date Key] BETWEEN DATEADD(day, -29, @AsOf) AND @AsOf
+) AS recent
+CROSS APPLY (VALUES (ABS(COALESCE(s.[Rolling 30 Day Issue Qty], recent.Issues, 0)) / 30.0)) AS demand(DailyDemand)
+CROSS APPLY (VALUES (CASE WHEN i.[Is Chiller Stock] = 1 AND i.[Shelf Life Days] < @CoverDays
+                          THEN i.[Shelf Life Days] ELSE @CoverDays END)) AS cover(CoverDays)
+CROSS APPLY (VALUES (demand.DailyDemand * cover.CoverDays - q.ProjectedAvailable)) AS raw(Qty)
+CROSS APPLY (VALUES (CASE WHEN i.[Quantity Per Outer] > 0 THEN i.[Quantity Per Outer] ELSE 1 END)) AS pack(OuterQuantity)
+WHERE s.[Snapshot Date Key] = @AsOf AND ISNULL(i.[Is Discontinued], 0) = 0
+  AND (@SuppressChiller = 0 OR i.[Is Chiller Stock] = 0);
+
+BEGIN TRANSACTION;
+DELETE FROM WideWorldImporters_Staging.work.ReplenishmentSuggestion WHERE BatchId = @BatchId;
+
+INSERT INTO WideWorldImporters_Staging.work.ReplenishmentSuggestion
+    (BatchId, BusinessDate, StockItemKey, WarehouseSiteKey, RegionCode,
+     ProjectedAvailable, ReorderPoint, SuggestedQuantity, IsStockoutRisk)
+SELECT @BatchId, @AsOf, StockItemKey, WarehouseSiteKey, RegionCode,
+       ProjectedAvailable, ReorderPoint, SuggestedQuantity,
+       CASE WHEN ProjectedAvailable <= LeadTimeDemand THEN 1 ELSE 0 END
+FROM #Suggestions
+WHERE ProjectedAvailable <= ReorderPoint AND SuggestedQuantity > 0;
+DECLARE @Written int = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @Written, (SELECT COUNT(*) FROM #Suggestions);
 """.strip()
 
 
 def build_inv_load_replenishment():
     pkg = new_package(
         "INV_Load_Replenishment",
-        "Refreshes the replenishment suggestions. The reorder point is lead-time demand times a "
-        "regional safety factor, suggested quantities are rounded up to the supplier's outer "
-        "quantity, and chiller items are capped at the shelf-life-adjusted cover so the depots do "
-        "not order stock that will expire.",
+        "Calculates batch-scoped replenishment suggestions from the daily inventory snapshot "
+        "using regional safety factors, supplier pack sizes, and chiller shelf life.",
         source_system="WWIOLTP",
         connections=(CONN_DW,),
-        extra_variables=[("SuggestionCount", 0, "int"), ("StockoutRiskCount", 0, "int")],
     )
     pkg.add_parameter("CoverDays", 21, dtype="int",
                       description="Target days of cover the suggestion aims for.")
@@ -328,93 +343,22 @@ def build_inv_load_replenishment():
                       description="Depots occasionally suspend chiller ordering during a heatwave.")
 
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.ReplenishmentSuggestion"))
-
-    columns = [
-        int_col("StockItemId"), str_col("StockItemName", 100), int_col("SupplierId"),
-        int_col("LeadTimeDays"), int_col("ReorderLevel"), int_col("TargetStockLevel"),
-        int_col("QuantityPerOuter"), bool_col("IsChillerStock"), str_col("RegionCode", 4),
-        str_col("WarehouseSiteCode", 10), int_col("QuantityOnHand"), int_col("QuantityOnOrder"),
-        int_col("QuantityAllocated"), money_col("AverageDailyDemand"), money_col("SafetyFactor"),
-    ]
-    flow = DataFlow("Calculate Replenishment")
-    flow.oledb_source("stg StockItem With Position", CONN_STAGING, REPLENISH_SQL, columns, timeout=1800)
-    flow.derived_column("Derive Reorder Point", [
-        ("ReorderPoint",
-         "(DT_I4)(AverageDailyDemand * LeadTimeDays * SafetyFactor)", int_col("ReorderPoint")),
-        ("ProjectedAvailable",
-         "QuantityOnHand + QuantityOnOrder - QuantityAllocated", int_col("ProjectedAvailable")),
-        ("DaysOfCover",
-         "AverageDailyDemand == 0 ? (DT_NUMERIC,18,2)999 : "
-         "(QuantityOnHand - QuantityAllocated) / AverageDailyDemand", money_col("DaysOfCover")),
-    ])
-    flow.derived_column("Derive Suggested Quantity", [
-        ("RawSuggestedQuantity",
-         "(DT_I4)(AverageDailyDemand * @[$Package::CoverDays]) - ProjectedAvailable",
-         int_col("RawSuggestedQuantity")),
-        ("SuggestedQuantity",
-         "((DT_I4)(AverageDailyDemand * @[$Package::CoverDays]) - ProjectedAvailable) <= 0 ? 0 : "
-         "((QuantityPerOuter <= 1) ? "
-         "((DT_I4)(AverageDailyDemand * @[$Package::CoverDays]) - ProjectedAvailable) : "
-         "(((((DT_I4)(AverageDailyDemand * @[$Package::CoverDays]) - ProjectedAvailable) "
-         "/ QuantityPerOuter) + 1) * QuantityPerOuter)",
-         int_col("SuggestedQuantity")),
-        ("IsStockoutRisk",
-         "ProjectedAvailable <= (DT_I4)(AverageDailyDemand * LeadTimeDays) ? (DT_BOOL)1 : (DT_BOOL)0",
-         bool_col("IsStockoutRisk")),
-    ])
-    flow.conditional_split("Split Suggestions", [
-        ("Suggest", "SuggestedQuantity > 0"),
-        ("NoAction", "SuggestedQuantity <= 0"),
-    ])
-    flow.row_count("Count Suggestions", "User::RowsInserted")
-    flow.oledb_destination("work ReplenishmentSuggestion", CONN_STAGING,
-                           "[work].[ReplenishmentSuggestion]", batch_size=50000)
-    calculate = pkg.add(DataFlowTask(flow))
-
-    suppress = pkg.add(ExecuteSql(
-        "Suppress Chiller Suggestions",
-        CONN_STAGING,
-        "DELETE FROM work.ReplenishmentSuggestion WHERE IsChillerStock = 1;",
-    ))
-    publish = pkg.add(ExecuteSql(
-        "Publish Inventory Health",
+    calculate = pkg.add(ExecuteSql(
+        "Calculate Replenishment",
         CONN_DW,
-        "MERGE Aggregate.[Daily Inventory Health] AS target\n"
-        "USING (SELECT WarehouseSiteCode, RegionCode,\n"
-        "              COUNT(*) AS SuggestionCount,\n"
-        "              SUM(CASE WHEN IsStockoutRisk = 1 THEN 1 ELSE 0 END) AS StockoutRiskCount,\n"
-        "              SUM(SuggestedQuantity) AS SuggestedUnits\n"
-        "       FROM   work.ReplenishmentSuggestion\n"
-        "       GROUP BY WarehouseSiteCode, RegionCode) AS source\n"
-        "    ON  target.[Warehouse Site Code] = source.WarehouseSiteCode\n"
-        "WHEN MATCHED THEN UPDATE SET target.[Suggestion Count] = source.SuggestionCount,\n"
-        "                             target.[Stockout Risk Count] = source.StockoutRiskCount,\n"
-        "                             target.[Suggested Units] = source.SuggestedUnits\n"
-        "WHEN NOT MATCHED BY TARGET THEN\n"
-        "    INSERT ([Warehouse Site Code], [Region Code], [Suggestion Count],\n"
-        "            [Stockout Risk Count], [Suggested Units])\n"
-        "    VALUES (source.WarehouseSiteCode, source.RegionCode, source.SuggestionCount,\n"
-        "            source.StockoutRiskCount, source.SuggestedUnits);",
-    ))
-    risk = pkg.add(ExecuteSql(
-        "Count Stockout Risks",
-        CONN_STAGING,
-        "SELECT COUNT(*) AS StockoutRisks FROM work.ReplenishmentSuggestion WHERE IsStockoutRisk = 1;",
+        REPLENISH_SQL,
         result_type="ResultSetType_SingleRow",
-        result_bindings=[("0", "User::StockoutRiskCount")],
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::CoverDays", 1, "LONG"),
+            ("$Package::SuppressChillerSuggestions", 2, "BYTE"),
+        ],
+        result_bindings=[("0", "User::RowsInserted"), ("1", "User::RowsRead")],
+        timeout=1800,
     ))
-    counts = pkg.add(log_row_count("Aggregate.Daily Inventory Health"))
+    counts = pkg.add(log_row_count("work.ReplenishmentSuggestion"))
     done = pkg.add(log_package_success())
-
-    pkg.link(start, clear)
-    pkg.link(clear, calculate)
-    pkg.link(calculate, suppress, expression="@[$Package::SuppressChillerSuggestions]")
-    pkg.link(calculate, risk, expression="!@[$Package::SuppressChillerSuggestions]")
-    pkg.link(suppress, risk)
-    pkg.link(risk, publish)
-    pkg.link(publish, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, calculate, counts, done)
     return pkg
 
 

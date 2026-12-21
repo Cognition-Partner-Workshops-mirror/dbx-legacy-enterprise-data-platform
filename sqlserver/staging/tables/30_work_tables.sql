@@ -293,6 +293,24 @@ BEGIN
 END;
 GO
 
+IF OBJECT_ID(N'work.ReplenishmentSuggestion', N'U') IS NULL
+BEGIN
+    CREATE TABLE work.ReplenishmentSuggestion
+    (
+        BatchId                 BIGINT          NOT NULL,
+        BusinessDate            DATE            NOT NULL,
+        StockItemKey            INT             NOT NULL,
+        WarehouseSiteKey        INT             NOT NULL,
+        RegionCode              NVARCHAR(4)     NOT NULL,
+        ProjectedAvailable      DECIMAL(18,4)   NOT NULL,
+        ReorderPoint            DECIMAL(18,4)   NOT NULL,
+        SuggestedQuantity       DECIMAL(18,4)   NOT NULL,
+        IsStockoutRisk          BIT             NOT NULL,
+        CONSTRAINT PK_workReplenishmentSuggestion PRIMARY KEY (BatchId, StockItemKey, WarehouseSiteKey)
+    );
+END;
+GO
+
 IF OBJECT_ID(N'work.CurrencyConversionScratch', N'U') IS NULL
 BEGIN
     CREATE TABLE work.CurrencyConversionScratch
