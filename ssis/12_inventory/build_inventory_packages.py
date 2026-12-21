@@ -423,123 +423,123 @@ def build_inv_load_replenishment():
 # ---------------------------------------------------------------------------
 
 TRANSFER_SQL = """
-SELECT  t.StockTransferId
-,       t.TransferReference
-,       t.StockItemId
-,       t.FromWarehouseSiteCode
-,       t.ToWarehouseSiteCode
-,       t.DespatchedAtUtc
-,       t.ReceivedAtUtc
-,       t.QuantityDespatched
-,       t.QuantityReceived
-,       t.QuantityDespatched - ISNULL(t.QuantityReceived, 0) AS QuantityInTransit
-,       t.TransferStatusCode
-,       t.CarrierCode
-,       si.UnitCost
-,       fw.RegionCode                                   AS FromRegionCode
-,       tw.RegionCode                                   AS ToRegionCode
-        /* Cross-region transfers are treated as an intercompany sale in the
-           finance mart, so the movement carries the transfer price rather than
-           standard cost. */
-,       CASE WHEN fw.RegionCode <> tw.RegionCode
-             THEN ISNULL(tp.TransferPrice, si.UnitCost * 1.08)
-             ELSE si.UnitCost
-        END                                             AS MovementUnitValue
-FROM    stg.StockMovement AS t
-INNER JOIN stg.StockItem AS si ON si.StockItemId = t.StockItemId
-INNER JOIN stg.WarehouseSite AS fw ON fw.WarehouseSiteCode = t.FromWarehouseSiteCode
-INNER JOIN stg.WarehouseSite AS tw ON tw.WarehouseSiteCode = t.ToWarehouseSiteCode
-LEFT OUTER JOIN stg.TransferPrice AS tp
-        ON  tp.StockItemId = t.StockItemId
-        AND tp.FromRegionCode = fw.RegionCode
-        AND tp.ToRegionCode = tw.RegionCode
-WHERE   t.MovementTypeCode = 'TRANSFER'
-AND     t.LoadBatchId = ?
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @AlertDays int = ?, @FullHistory bit = ?;
+DECLARE @AsOf date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+DECLARE @Until date = DATEADD(day, 1, @AsOf);
+
+SELECT m.StockMovementID, CONVERT(date, m.MovementWhen) AS MovementDate,
+       t.TransferReference, m.RegionCode, COALESCE(m.ToBinCode, m.FromBinCode) AS BinCode,
+       s.[Warehouse Site Key], i.[Stock Item Key], tt.[Transaction Type Key],
+       TRY_CONVERT(int, m.StockMovementID) AS MovementId,
+       leg.Quantity, m.UnitCost * CASE WHEN sender.RegionCode <> receiver.RegionCode THEN 1.08 ELSE 1 END AS TransferCost
+INTO #Legs
+FROM WideWorldImporters.Warehouse.vw_StockMovementExtract AS m
+JOIN WideWorldImporters.Warehouse.StockTransfers AS t ON t.StockTransferID = m.ReferenceID
+JOIN WideWorldImporters.Warehouse.WarehouseSites AS sender ON sender.WarehouseSiteID = t.FromWarehouseSiteID
+JOIN WideWorldImporters.Warehouse.WarehouseSites AS receiver ON receiver.WarehouseSiteID = t.ToWarehouseSiteID
+CROSS APPLY (VALUES (CASE WHEN m.WarehouseSiteID = t.FromWarehouseSiteID THEN -ABS(m.Quantity)
+                         WHEN m.WarehouseSiteID = t.ToWarehouseSiteID THEN ABS(m.Quantity) END)) AS leg(Quantity)
+OUTER APPLY (
+    SELECT TOP (1) s.[Warehouse Site Key] FROM Dimension.[Warehouse Site] AS s
+    WHERE s.[WWI Warehouse Site ID] = m.WarehouseSiteID
+      AND m.MovementWhen >= s.[Valid From] AND m.MovementWhen < s.[Valid To]
+    ORDER BY s.[Valid From] DESC, s.[Warehouse Site Key] DESC
+) AS s
+OUTER APPLY (
+    SELECT TOP (1) i.[Stock Item Key] FROM Dimension.[Stock Item] AS i
+    WHERE i.[WWI Stock Item ID] = m.StockItemID
+      AND m.MovementWhen >= i.[Valid From] AND m.MovementWhen < i.[Valid To]
+    ORDER BY i.[Valid From] DESC, i.[Stock Item Key] DESC
+) AS i
+OUTER APPLY (
+    SELECT TOP (1) tt.[Transaction Type Key] FROM Dimension.[Transaction Type] AS tt
+    WHERE tt.[Transaction Type Code] = N'TRANSFER'
+      AND m.MovementWhen >= tt.[Valid From] AND m.MovementWhen < tt.[Valid To]
+    ORDER BY tt.[Valid From] DESC, tt.[Transaction Type Key] DESC
+) AS tt
+WHERE m.ReferenceType = N'STOCKTRANSFER' AND m.MovementTypeCode = N'TRANSFER'
+  AND m.MovementWhen < @Until AND (@FullHistory = 1 OR m.MovementWhen >= @AsOf);
+
+BEGIN TRANSACTION;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Warehouse.StockMovementDetails', CONVERT(nvarchar(20), StockMovementID),
+       N'TRANSFER_LOOKUP', N'Transfer leg has no site, item, date, or supported movement identifier.', N'Fact'
+FROM #Legs AS l
+WHERE l.[Warehouse Site Key] IS NULL OR l.[Stock Item Key] IS NULL OR l.Quantity IS NULL
+   OR l.MovementId IS NULL OR NOT EXISTS (SELECT 1 FROM Dimension.Date AS d WHERE d.[Date] = l.MovementDate);
+DECLARE @Rejected int = @@ROWCOUNT;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Warehouse.StockTransfers', t.TransferReference, N'TRANSFER_AGED_IN_TRANSIT',
+       N'Transfer dispatched but not received within the alert window.', N'Fact'
+FROM WideWorldImporters.Warehouse.StockTransfers AS t
+WHERE DATEDIFF(day, t.DespatchedWhen, @AsOf) > @AlertDays
+  AND (t.ReceivedWhen IS NULL OR t.ReceivedWhen >= @Until) AND t.TransferStatus <> N'CANCELLED'
+  AND EXISTS (SELECT 1 FROM WideWorldImporters.Warehouse.StockTransferLines AS l
+              WHERE l.StockTransferID = t.StockTransferID AND l.QuantityDespatched > 0);
+
+INSERT INTO Fact.Movement (
+    [Date Key], [Stock Item Key], [Warehouse Site Key], [Transaction Type Key], [WWI Stock Item Transaction ID],
+    [Quantity], [Lineage Key], [Region Code], [Bin Location], [Movement Reason Code], [Movement Direction],
+    [Quantity Base UOM], [Standard Cost], [Movement Value Reporting], [Natural Key Hash], [Batch Id], [Load Datetime]
+)
+SELECT l.MovementDate, l.[Stock Item Key], l.[Warehouse Site Key], COALESCE(l.[Transaction Type Key], 0), l.MovementId,
+       CONVERT(int, l.Quantity), 0, l.RegionCode, l.BinCode, N'TRANS',
+       CASE WHEN l.Quantity < 0 THEN N'O' ELSE N'I' END,
+       l.Quantity, l.TransferCost, l.Quantity * l.TransferCost, k.NaturalKey, @BatchId, SYSUTCDATETIME()
+FROM #Legs AS l
+JOIN Dimension.Date AS d ON d.[Date] = l.MovementDate
+CROSS APPLY (VALUES (HASHBYTES('SHA2_256', CONCAT(N'WWI_WMS|', l.StockMovementID)))) AS k(NaturalKey)
+WHERE l.[Warehouse Site Key] IS NOT NULL AND l.[Stock Item Key] IS NOT NULL AND l.Quantity IS NOT NULL
+  AND l.MovementId IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM Fact.Movement AS f WITH (UPDLOCK, HOLDLOCK)
+      WHERE f.[Date Key] = l.MovementDate AND f.[Natural Key Hash] = k.NaturalKey
+  );
+DECLARE @Inserted int = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @Inserted, (SELECT COUNT(*) FROM #Legs), @Rejected;
 """.strip()
 
 
 def build_inv_load_stocktransfer():
     pkg = new_package(
         "INV_Load_StockTransfer",
-        "Loads inter-site stock transfer movements. A transfer produces two movement rows - an "
-        "issue at the sending site and a receipt at the receiving site - and cross-region "
-        "transfers are valued at the intercompany transfer price rather than standard cost. "
-        "Transfers still in transit are carried forward so the in-transit balance ties out.",
+        "Loads posted stock-transfer issues and receipts, values cross-region legs at the "
+        "standard transfer markup, and flags aged in-transit transfers.",
         source_system="WWIOLTP",
         connections=(CONN_DW,),
-        extra_variables=[("InTransitCount", 0, "int"), ("CrossRegionCount", 0, "int")],
     )
     pkg.add_parameter("InTransitAgeAlertDays", 10, dtype="int",
                       description="Transfers older than this without a receipt are escalated.")
-
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.StockTransferMovement"))
-
-    columns = [
-        int_col("StockTransferId"), str_col("TransferReference", 30), int_col("StockItemId"),
-        str_col("FromWarehouseSiteCode", 10), str_col("ToWarehouseSiteCode", 10),
-        date_col("DespatchedAtUtc"), date_col("ReceivedAtUtc"), int_col("QuantityDespatched"),
-        int_col("QuantityReceived"), int_col("QuantityInTransit"), str_col("TransferStatusCode", 10),
-        str_col("CarrierCode", 10), money_col("UnitCost"), str_col("FromRegionCode", 4),
-        str_col("ToRegionCode", 4), money_col("MovementUnitValue"),
-    ]
-    flow = DataFlow("Load Transfer Movements")
-    flow.oledb_source("stg StockMovement Transfers", CONN_STAGING, TRANSFER_SQL, columns, timeout=1800)
-    flow.derived_column("Derive Movement Attributes", [
-        ("IsCrossRegion", "FromRegionCode != ToRegionCode ? (DT_BOOL)1 : (DT_BOOL)0",
-         bool_col("IsCrossRegion")),
-        ("IssueValue", "QuantityDespatched * MovementUnitValue * -1", money_col("IssueValue")),
-        ("ReceiptValue", "QuantityReceived * MovementUnitValue", money_col("ReceiptValue")),
-        ("TransitDays",
-         "ISNULL(ReceivedAtUtc) ? DATEDIFF(\"Dy\", DespatchedAtUtc, GETDATE()) : "
-         "DATEDIFF(\"Dy\", DespatchedAtUtc, ReceivedAtUtc)",
-         int_col("TransitDays")),
-    ])
-    flow.conditional_split("Split Transfer Legs", [
-        ("Despatched", "QuantityDespatched > 0"),
-        ("ReceiptOnly", "QuantityDespatched == 0"),
-    ])
-    flow.row_count("Count Transfer Rows", "User::RowsRead")
-    flow.oledb_destination("work StockTransferMovement", CONN_STAGING,
-                           "[work].[StockTransferMovement]", batch_size=50000)
-    flow.branch_destination("work StockTransferReceiptOnly", CONN_STAGING,
-                            "[work].[StockTransferReceiptOnly]", "Split Transfer Legs", "ReceiptOnly")
-    load = pkg.add(DataFlowTask(flow))
-
-    post = pkg.add(exec_proc(
-        "Post Transfer Movements",
-        "EXEC Integration.usp_PostTransferMovements @BatchId = ?, @RowsInserted = ? OUTPUT;",
-        connection=CONN_DW,
-        parameter_bindings=[
-            ("$Package::BatchId", 0, "LONG"),
-            ("User::RowsInserted", 1, "LONG", "Output"),
-        ],
-    ))
-    intransit = pkg.add(ExecuteSql(
-        "Escalate Aged In Transit",
-        CONN_STAGING,
-        "INSERT INTO etl.RejectedRecord "
-        "    (BatchId, ObjectName, RejectStage, RejectReasonCode, RejectReason, "
-        "     BusinessKey, LoggedAtUtc, IsReprocessed) "
-        "SELECT ?, N'stg.StockMovement', N'Fact', N'TRANSFER_AGED_IN_TRANSIT', "
-        "       N'Transfer despatched but not received within the alert window', "
-        "       TransferReference, SYSUTCDATETIME(), 0 "
-        "FROM   work.StockTransferMovement "
-        "WHERE  QuantityInTransit > 0 AND TransitDays > ?;",
+    post = pkg.add(ExecuteSql(
+        "Load Posted Stock Transfers",
+        CONN_DW,
+        TRANSFER_SQL,
+        result_type="ResultSetType_SingleRow",
         parameter_bindings=[
             ("$Package::BatchId", 0, "LONG"),
             ("$Package::InTransitAgeAlertDays", 1, "LONG"),
+            ("$Package::ReloadFullHistory", 2, "BYTE"),
         ],
+        result_bindings=[
+            ("0", "User::RowsInserted"),
+            ("1", "User::RowsRead"),
+            ("2", "User::RowsRejected"),
+        ],
+        timeout=1800,
     ))
     counts = pkg.add(log_row_count("Fact.Movement"))
     done = pkg.add(log_package_success())
-
-    pkg.link(start, clear)
-    pkg.link(clear, load)
-    pkg.link(load, post)
-    pkg.link(post, intransit, value="Completion")
-    pkg.link(intransit, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, post, counts, done)
     return pkg
 
 

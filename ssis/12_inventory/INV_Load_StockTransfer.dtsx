@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{1BCCBA29-0BBF-CB56-3F97-DCF4E04EC874}"
-  DTS:Description="Loads inter-site stock transfer movements. A transfer produces two movement rows - an issue at the sending site and a receipt at the receiving site - and cross-region transfers are valued at the intercompany transfer price rather than standard cost. Transfers still in transit are carried forward so the in-transit balance ties out."
+  DTS:Description="Loads posted stock-transfer issues and receipts, values cross-region legs at the standard transfer markup, and flags aged in-transit transfers."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -151,24 +151,6 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::InTransitCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{7A515002-373D-469D-5C7D-FD5C16555669}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="InTransitCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::CrossRegionCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{298DA478-C85C-D035-299E-C753C8F2E3AA}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="CrossRegionCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
@@ -197,413 +179,30 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Truncate work_StockTransferMovement"
+      DTS:refId="Package\Load Posted Stock Transfers"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{415F052C-2008-623D-26DD-B44EB3A6D41D}"
+      DTS:DTSID="{56878A90-723C-C94D-94A3-F62BA0148870}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Truncate work_StockTransferMovement"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="TRUNCATE TABLE work.StockTransferMovement;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load Transfer Movements"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{00853C60-CB34-CF87-C590-B90FA9B1E6BF}"
-      DTS:ExecutableType="Microsoft.Pipeline"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Load Transfer Movements"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Load Transfer Movements\stg StockMovement Transfers" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="stg StockMovement Transfers" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">1800</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  t.StockTransferId
-,       t.TransferReference
-,       t.StockItemId
-,       t.FromWarehouseSiteCode
-,       t.ToWarehouseSiteCode
-,       t.DespatchedAtUtc
-,       t.ReceivedAtUtc
-,       t.QuantityDespatched
-,       t.QuantityReceived
-,       t.QuantityDespatched - ISNULL(t.QuantityReceived, 0) AS QuantityInTransit
-,       t.TransferStatusCode
-,       t.CarrierCode
-,       si.UnitCost
-,       fw.RegionCode                                   AS FromRegionCode
-,       tw.RegionCode                                   AS ToRegionCode
-        /* Cross-region transfers are treated as an intercompany sale in the
-           finance mart, so the movement carries the transfer price rather than
-           standard cost. */
-,       CASE WHEN fw.RegionCode &lt;&gt; tw.RegionCode
-             THEN ISNULL(tp.TransferPrice, si.UnitCost * 1.08)
-             ELSE si.UnitCost
-        END                                             AS MovementUnitValue
-FROM    stg.StockMovement AS t
-INNER JOIN stg.StockItem AS si ON si.StockItemId = t.StockItemId
-INNER JOIN stg.WarehouseSite AS fw ON fw.WarehouseSiteCode = t.FromWarehouseSiteCode
-INNER JOIN stg.WarehouseSite AS tw ON tw.WarehouseSiteCode = t.ToWarehouseSiteCode
-LEFT OUTER JOIN stg.TransferPrice AS tp
-        ON  tp.StockItemId = t.StockItemId
-        AND tp.FromRegionCode = fw.RegionCode
-        AND tp.ToRegionCode = tw.RegionCode
-WHERE   t.MovementTypeCode = 'TRANSFER'
-AND     t.LoadBatchId = ?</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Transfer Movements\stg StockMovement Transfers.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockTransferId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[StockTransferId]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockTransferId]" name="StockTransferId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferReference]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[TransferReference]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferReference]" name="TransferReference" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockItemId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[StockItemId]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockItemId]" name="StockItemId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromWarehouseSiteCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[FromWarehouseSiteCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromWarehouseSiteCode]" name="FromWarehouseSiteCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToWarehouseSiteCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[ToWarehouseSiteCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToWarehouseSiteCode]" name="ToWarehouseSiteCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[DespatchedAtUtc]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[DespatchedAtUtc]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[DespatchedAtUtc]" name="DespatchedAtUtc" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ReceivedAtUtc]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[ReceivedAtUtc]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ReceivedAtUtc]" name="ReceivedAtUtc" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityDespatched]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[QuantityDespatched]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityDespatched]" name="QuantityDespatched" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityReceived]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[QuantityReceived]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityReceived]" name="QuantityReceived" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityInTransit]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[QuantityInTransit]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityInTransit]" name="QuantityInTransit" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferStatusCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[TransferStatusCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferStatusCode]" name="TransferStatusCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[CarrierCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[CarrierCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[CarrierCode]" name="CarrierCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[UnitCost]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[UnitCost]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[UnitCost]" name="UnitCost" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromRegionCode]" dataType="wstr" length="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[FromRegionCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromRegionCode]" name="FromRegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToRegionCode]" dataType="wstr" length="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[ToRegionCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToRegionCode]" name="ToRegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[MovementUnitValue]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[MovementUnitValue]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[MovementUnitValue]" name="MovementUnitValue" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[StockTransferId]" dataType="i4" name="StockTransferId" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[TransferReference]" dataType="wstr" length="30" name="TransferReference" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[StockItemId]" dataType="i4" name="StockItemId" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[FromWarehouseSiteCode]" dataType="wstr" length="10" name="FromWarehouseSiteCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[ToWarehouseSiteCode]" dataType="wstr" length="10" name="ToWarehouseSiteCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[DespatchedAtUtc]" dataType="dbTimeStamp" name="DespatchedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[ReceivedAtUtc]" dataType="dbTimeStamp" name="ReceivedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[QuantityDespatched]" dataType="i4" name="QuantityDespatched" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[QuantityReceived]" dataType="i4" name="QuantityReceived" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[QuantityInTransit]" dataType="i4" name="QuantityInTransit" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[TransferStatusCode]" dataType="wstr" length="10" name="TransferStatusCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[CarrierCode]" dataType="wstr" length="10" name="CarrierCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[UnitCost]" dataType="numeric" precision="18" scale="2" name="UnitCost" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[FromRegionCode]" dataType="wstr" length="4" name="FromRegionCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[ToRegionCode]" dataType="wstr" length="4" name="ToRegionCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].ExternalColumns[MovementUnitValue]" dataType="numeric" precision="18" scale="2" name="MovementUnitValue" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[StockTransferId]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[StockTransferId]" name="StockTransferId" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[TransferReference]" dataType="wstr" length="30" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[TransferReference]" name="TransferReference" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[StockItemId]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[StockItemId]" name="StockItemId" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[FromWarehouseSiteCode]" dataType="wstr" length="10" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[FromWarehouseSiteCode]" name="FromWarehouseSiteCode" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ToWarehouseSiteCode]" dataType="wstr" length="10" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ToWarehouseSiteCode]" name="ToWarehouseSiteCode" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[DespatchedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[DespatchedAtUtc]" name="DespatchedAtUtc" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ReceivedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ReceivedAtUtc]" name="ReceivedAtUtc" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[QuantityDespatched]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[QuantityDespatched]" name="QuantityDespatched" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[QuantityReceived]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[QuantityReceived]" name="QuantityReceived" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[QuantityInTransit]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[QuantityInTransit]" name="QuantityInTransit" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[TransferStatusCode]" dataType="wstr" length="10" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[TransferStatusCode]" name="TransferStatusCode" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[CarrierCode]" dataType="wstr" length="10" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[CarrierCode]" name="CarrierCode" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[UnitCost]" dataType="numeric" precision="18" scale="2" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[UnitCost]" name="UnitCost" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[FromRegionCode]" dataType="wstr" length="4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[FromRegionCode]" name="FromRegionCode" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ToRegionCode]" dataType="wstr" length="4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ToRegionCode]" name="ToRegionCode" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[MovementUnitValue]" dataType="numeric" precision="18" scale="2" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[MovementUnitValue]" name="MovementUnitValue" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Transfer Movements\Derive Movement Attributes" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Movement Attributes" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Load Transfer Movements\Derive Movement Attributes.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Load Transfer Movements\Derive Movement Attributes.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IsCrossRegion]" dataType="bool" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IsCrossRegion]" name="IsCrossRegion">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">FromRegionCode != ToRegionCode ? (DT_BOOL)1 : (DT_BOOL)0</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">FromRegionCode != ToRegionCode ? (DT_BOOL)1 : (DT_BOOL)0</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IssueValue]" dataType="numeric" precision="18" scale="2" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IssueValue]" name="IssueValue">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">QuantityDespatched * MovementUnitValue * -1</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">QuantityDespatched * MovementUnitValue * -1</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[ReceiptValue]" dataType="numeric" precision="18" scale="2" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[ReceiptValue]" name="ReceiptValue">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">QuantityReceived * MovementUnitValue</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">QuantityReceived * MovementUnitValue</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[TransitDays]" dataType="i4" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[TransitDays]" name="TransitDays">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(ReceivedAtUtc) ? DATEDIFF("Dy", DespatchedAtUtc, GETDATE()) : DATEDIFF("Dy", DespatchedAtUtc, ReceivedAtUtc)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(ReceivedAtUtc) ? DATEDIFF("Dy", DespatchedAtUtc, GETDATE()) : DATEDIFF("Dy", DespatchedAtUtc, ReceivedAtUtc)</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Transfer Movements\Split Transfer Legs" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name="Split Transfer Legs">
-            <inputs>
-              <input refId="Package\Load Transfer Movements\Split Transfer Legs.Inputs[Conditional Split Input]" name="Conditional Split Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transfer Movements\Split Transfer Legs.Outputs[Despatched]" exclusionGroup="1" name="Despatched" synchronousInputId="Package\Load Transfer Movements\Split Transfer Legs.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">QuantityDespatched &gt; 0</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">QuantityDespatched &gt; 0</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">0</property>
-                </properties>
-              </output>
-              <output refId="Package\Load Transfer Movements\Split Transfer Legs.Outputs[ReceiptOnly]" exclusionGroup="1" name="ReceiptOnly" synchronousInputId="Package\Load Transfer Movements\Split Transfer Legs.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">QuantityDespatched == 0</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">QuantityDespatched == 0</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">1</property>
-                </properties>
-              </output>
-              <output refId="Package\Load Transfer Movements\Split Transfer Legs.Outputs[Default]" exclusionGroup="1" isDefaultOut="true" name="Default" synchronousInputId="Package\Load Transfer Movements\Split Transfer Legs.Inputs[Conditional Split Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Transfer Movements\Count Transfer Rows" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Transfer Rows">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Load Transfer Movements\Count Transfer Rows.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transfer Movements\Count Transfer Rows.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Load Transfer Movements\Count Transfer Rows.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Transfer Movements\work StockTransferMovement" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="work StockTransferMovement" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[work].[StockTransferMovement]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">50000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Transfer Movements\work StockTransferMovement.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[StockTransferId]" cachedDataType="i4" cachedName="StockTransferId" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[StockTransferId]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockTransferId]" name="StockTransferId" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[TransferReference]" cachedDataType="wstr" cachedLength="30" cachedName="TransferReference" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[TransferReference]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferReference]" name="TransferReference" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[StockItemId]" cachedDataType="i4" cachedName="StockItemId" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[StockItemId]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockItemId]" name="StockItemId" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[FromWarehouseSiteCode]" cachedDataType="wstr" cachedLength="10" cachedName="FromWarehouseSiteCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[FromWarehouseSiteCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromWarehouseSiteCode]" name="FromWarehouseSiteCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[ToWarehouseSiteCode]" cachedDataType="wstr" cachedLength="10" cachedName="ToWarehouseSiteCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ToWarehouseSiteCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToWarehouseSiteCode]" name="ToWarehouseSiteCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[DespatchedAtUtc]" cachedDataType="dbTimeStamp" cachedName="DespatchedAtUtc" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[DespatchedAtUtc]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[DespatchedAtUtc]" name="DespatchedAtUtc" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[ReceivedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ReceivedAtUtc" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ReceivedAtUtc]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ReceivedAtUtc]" name="ReceivedAtUtc" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[QuantityDespatched]" cachedDataType="i4" cachedName="QuantityDespatched" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[QuantityDespatched]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityDespatched]" name="QuantityDespatched" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[QuantityReceived]" cachedDataType="i4" cachedName="QuantityReceived" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[QuantityReceived]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityReceived]" name="QuantityReceived" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[QuantityInTransit]" cachedDataType="i4" cachedName="QuantityInTransit" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[QuantityInTransit]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityInTransit]" name="QuantityInTransit" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[TransferStatusCode]" cachedDataType="wstr" cachedLength="10" cachedName="TransferStatusCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[TransferStatusCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferStatusCode]" name="TransferStatusCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[CarrierCode]" cachedDataType="wstr" cachedLength="10" cachedName="CarrierCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[CarrierCode]" name="CarrierCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[UnitCost]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="UnitCost" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[UnitCost]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[UnitCost]" name="UnitCost" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[FromRegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="FromRegionCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[FromRegionCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromRegionCode]" name="FromRegionCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[ToRegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="ToRegionCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ToRegionCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToRegionCode]" name="ToRegionCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[MovementUnitValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="MovementUnitValue" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[MovementUnitValue]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[MovementUnitValue]" name="MovementUnitValue" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[IsCrossRegion]" cachedDataType="bool" cachedName="IsCrossRegion" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[IsCrossRegion]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IsCrossRegion]" name="IsCrossRegion" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[IssueValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="IssueValue" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[IssueValue]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IssueValue]" name="IssueValue" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[ReceiptValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="ReceiptValue" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ReceiptValue]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[ReceiptValue]" name="ReceiptValue" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].Columns[TransitDays]" cachedDataType="i4" cachedName="TransitDays" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[TransitDays]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[TransitDays]" name="TransitDays" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[StockTransferId]" dataType="i4" name="StockTransferId" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[TransferReference]" dataType="wstr" length="30" name="TransferReference" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[StockItemId]" dataType="i4" name="StockItemId" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[FromWarehouseSiteCode]" dataType="wstr" length="10" name="FromWarehouseSiteCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ToWarehouseSiteCode]" dataType="wstr" length="10" name="ToWarehouseSiteCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[DespatchedAtUtc]" dataType="dbTimeStamp" name="DespatchedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ReceivedAtUtc]" dataType="dbTimeStamp" name="ReceivedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[QuantityDespatched]" dataType="i4" name="QuantityDespatched" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[QuantityReceived]" dataType="i4" name="QuantityReceived" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[QuantityInTransit]" dataType="i4" name="QuantityInTransit" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[TransferStatusCode]" dataType="wstr" length="10" name="TransferStatusCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" dataType="wstr" length="10" name="CarrierCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[UnitCost]" dataType="numeric" precision="18" scale="2" name="UnitCost" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[FromRegionCode]" dataType="wstr" length="4" name="FromRegionCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ToRegionCode]" dataType="wstr" length="4" name="ToRegionCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[MovementUnitValue]" dataType="numeric" precision="18" scale="2" name="MovementUnitValue" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[IsCrossRegion]" dataType="bool" name="IsCrossRegion" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[IssueValue]" dataType="numeric" precision="18" scale="2" name="IssueValue" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[ReceiptValue]" dataType="numeric" precision="18" scale="2" name="ReceiptValue" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input].ExternalColumns[TransitDays]" dataType="i4" name="TransitDays" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transfer Movements\work StockTransferMovement.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Transfer Movements\work StockTransferReceiptOnly" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="work StockTransferReceiptOnly" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[work].[StockTransferReceiptOnly]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[StockTransferId]" cachedDataType="i4" cachedName="StockTransferId" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[StockTransferId]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockTransferId]" name="StockTransferId" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[TransferReference]" cachedDataType="wstr" cachedLength="30" cachedName="TransferReference" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[TransferReference]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferReference]" name="TransferReference" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[StockItemId]" cachedDataType="i4" cachedName="StockItemId" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[StockItemId]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[StockItemId]" name="StockItemId" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[FromWarehouseSiteCode]" cachedDataType="wstr" cachedLength="10" cachedName="FromWarehouseSiteCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[FromWarehouseSiteCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromWarehouseSiteCode]" name="FromWarehouseSiteCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[ToWarehouseSiteCode]" cachedDataType="wstr" cachedLength="10" cachedName="ToWarehouseSiteCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ToWarehouseSiteCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToWarehouseSiteCode]" name="ToWarehouseSiteCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[DespatchedAtUtc]" cachedDataType="dbTimeStamp" cachedName="DespatchedAtUtc" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[DespatchedAtUtc]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[DespatchedAtUtc]" name="DespatchedAtUtc" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[ReceivedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ReceivedAtUtc" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ReceivedAtUtc]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ReceivedAtUtc]" name="ReceivedAtUtc" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[QuantityDespatched]" cachedDataType="i4" cachedName="QuantityDespatched" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[QuantityDespatched]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityDespatched]" name="QuantityDespatched" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[QuantityReceived]" cachedDataType="i4" cachedName="QuantityReceived" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[QuantityReceived]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityReceived]" name="QuantityReceived" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[QuantityInTransit]" cachedDataType="i4" cachedName="QuantityInTransit" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[QuantityInTransit]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[QuantityInTransit]" name="QuantityInTransit" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[TransferStatusCode]" cachedDataType="wstr" cachedLength="10" cachedName="TransferStatusCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[TransferStatusCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[TransferStatusCode]" name="TransferStatusCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[CarrierCode]" cachedDataType="wstr" cachedLength="10" cachedName="CarrierCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[CarrierCode]" name="CarrierCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[UnitCost]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="UnitCost" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[UnitCost]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[UnitCost]" name="UnitCost" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[FromRegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="FromRegionCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[FromRegionCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[FromRegionCode]" name="FromRegionCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[ToRegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="ToRegionCode" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ToRegionCode]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[ToRegionCode]" name="ToRegionCode" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[MovementUnitValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="MovementUnitValue" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[MovementUnitValue]" lineageId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output].Columns[MovementUnitValue]" name="MovementUnitValue" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[IsCrossRegion]" cachedDataType="bool" cachedName="IsCrossRegion" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[IsCrossRegion]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IsCrossRegion]" name="IsCrossRegion" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[IssueValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="IssueValue" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[IssueValue]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[IssueValue]" name="IssueValue" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[ReceiptValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="ReceiptValue" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ReceiptValue]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[ReceiptValue]" name="ReceiptValue" />
-                  <inputColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].Columns[TransitDays]" cachedDataType="i4" cachedName="TransitDays" externalMetadataColumnId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[TransitDays]" lineageId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output].Columns[TransitDays]" name="TransitDays" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[StockTransferId]" dataType="i4" name="StockTransferId" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[TransferReference]" dataType="wstr" length="30" name="TransferReference" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[StockItemId]" dataType="i4" name="StockItemId" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[FromWarehouseSiteCode]" dataType="wstr" length="10" name="FromWarehouseSiteCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ToWarehouseSiteCode]" dataType="wstr" length="10" name="ToWarehouseSiteCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[DespatchedAtUtc]" dataType="dbTimeStamp" name="DespatchedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ReceivedAtUtc]" dataType="dbTimeStamp" name="ReceivedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[QuantityDespatched]" dataType="i4" name="QuantityDespatched" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[QuantityReceived]" dataType="i4" name="QuantityReceived" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[QuantityInTransit]" dataType="i4" name="QuantityInTransit" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[TransferStatusCode]" dataType="wstr" length="10" name="TransferStatusCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" dataType="wstr" length="10" name="CarrierCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[UnitCost]" dataType="numeric" precision="18" scale="2" name="UnitCost" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[FromRegionCode]" dataType="wstr" length="4" name="FromRegionCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ToRegionCode]" dataType="wstr" length="4" name="ToRegionCode" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[MovementUnitValue]" dataType="numeric" precision="18" scale="2" name="MovementUnitValue" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[IsCrossRegion]" dataType="bool" name="IsCrossRegion" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[IssueValue]" dataType="numeric" precision="18" scale="2" name="IssueValue" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[ReceiptValue]" dataType="numeric" precision="18" scale="2" name="ReceiptValue" />
-                  <externalMetadataColumn refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input].ExternalColumns[TransitDays]" dataType="i4" name="TransitDays" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Load Transfer Movements.Paths[OLE DB Source Output]" endId="Package\Load Transfer Movements\Derive Movement Attributes.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Load Transfer Movements\stg StockMovement Transfers.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Load Transfer Movements.Paths[Derived Column Output]" endId="Package\Load Transfer Movements\Split Transfer Legs.Inputs[Conditional Split Input]" name="Derived Column Output" startId="Package\Load Transfer Movements\Derive Movement Attributes.Outputs[Derived Column Output]" />
-          <path refId="Package\Load Transfer Movements.Paths[Despatched]" endId="Package\Load Transfer Movements\Count Transfer Rows.Inputs[Row Count Input]" name="Despatched" startId="Package\Load Transfer Movements\Split Transfer Legs.Outputs[Despatched]" />
-          <path refId="Package\Load Transfer Movements.Paths[Row Count Output]" endId="Package\Load Transfer Movements\work StockTransferMovement.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Load Transfer Movements\Count Transfer Rows.Outputs[Row Count Output]" />
-          <path refId="Package\Load Transfer Movements.Paths[ReceiptOnly]" endId="Package\Load Transfer Movements\work StockTransferReceiptOnly.Inputs[OLE DB Destination Input]" name="ReceiptOnly" startId="Package\Load Transfer Movements\Split Transfer Legs.Outputs[ReceiptOnly]" />
-        </paths>
-      </pipeline>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Post Transfer Movements"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{D633D82E-BB75-4207-9DA8-4C06A96453F4}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Post Transfer Movements"
+      DTS:ObjectName="Load Posted Stock Transfers"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="EXEC Integration.usp_PostTransferMovements @BatchId = ?, @RowsInserted = ? OUTPUT;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="True"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::RowsInserted" SQLTask:ParameterDirection="Output" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Escalate Aged In Transit"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{1FC060B9-CC95-C22A-30E6-35974B4DF17E}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Escalate Aged In Transit"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="INSERT INTO etl.RejectedRecord     (BatchId, ObjectName, RejectStage, RejectReasonCode, RejectReason,      BusinessKey, LoggedAtUtc, IsReprocessed) SELECT ?, N'stg.StockMovement', N'Fact', N'TRANSFER_AGED_IN_TRANSIT',        N'Transfer despatched but not received within the alert window',        TransferReference, SYSUTCDATETIME(), 0 FROM   work.StockTransferMovement WHERE  QuantityInTransit &gt; 0 AND TransitDays &gt; ?;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
+        SQLTask:SqlStatementSource="SET NOCOUNT ON;&#10;SET XACT_ABORT ON;&#10;DECLARE @BatchId bigint = ?, @AlertDays int = ?, @FullHistory bit = ?;&#10;DECLARE @AsOf date = (&#10;    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId&#10;);&#10;DECLARE @Until date = DATEADD(day, 1, @AsOf);&#10;&#10;SELECT m.StockMovementID, CONVERT(date, m.MovementWhen) AS MovementDate,&#10;       t.TransferReference, m.RegionCode, COALESCE(m.ToBinCode, m.FromBinCode) AS BinCode,&#10;       s.[Warehouse Site Key], i.[Stock Item Key], tt.[Transaction Type Key],&#10;       TRY_CONVERT(int, m.StockMovementID) AS MovementId,&#10;       leg.Quantity, m.UnitCost * CASE WHEN sender.RegionCode &lt;&gt; receiver.RegionCode THEN 1.08 ELSE 1 END AS TransferCost&#10;INTO #Legs&#10;FROM WideWorldImporters.Warehouse.vw_StockMovementExtract AS m&#10;JOIN WideWorldImporters.Warehouse.StockTransfers AS t ON t.StockTransferID = m.ReferenceID&#10;JOIN WideWorldImporters.Warehouse.WarehouseSites AS sender ON sender.WarehouseSiteID = t.FromWarehouseSiteID&#10;JOIN WideWorldImporters.Warehouse.WarehouseSites AS receiver ON receiver.WarehouseSiteID = t.ToWarehouseSiteID&#10;CROSS APPLY (VALUES (CASE WHEN m.WarehouseSiteID = t.FromWarehouseSiteID THEN -ABS(m.Quantity)&#10;                         WHEN m.WarehouseSiteID = t.ToWarehouseSiteID THEN ABS(m.Quantity) END)) AS leg(Quantity)&#10;OUTER APPLY (&#10;    SELECT TOP (1) s.[Warehouse Site Key] FROM Dimension.[Warehouse Site] AS s&#10;    WHERE s.[WWI Warehouse Site ID] = m.WarehouseSiteID&#10;      AND m.MovementWhen &gt;= s.[Valid From] AND m.MovementWhen &lt; s.[Valid To]&#10;    ORDER BY s.[Valid From] DESC, s.[Warehouse Site Key] DESC&#10;) AS s&#10;OUTER APPLY (&#10;    SELECT TOP (1) i.[Stock Item Key] FROM Dimension.[Stock Item] AS i&#10;    WHERE i.[WWI Stock Item ID] = m.StockItemID&#10;      AND m.MovementWhen &gt;= i.[Valid From] AND m.MovementWhen &lt; i.[Valid To]&#10;    ORDER BY i.[Valid From] DESC, i.[Stock Item Key] DESC&#10;) AS i&#10;OUTER APPLY (&#10;    SELECT TOP (1) tt.[Transaction Type Key] FROM Dimension.[Transaction Type] AS tt&#10;    WHERE tt.[Transaction Type Code] = N'TRANSFER'&#10;      AND m.MovementWhen &gt;= tt.[Valid From] AND m.MovementWhen &lt; tt.[Valid To]&#10;    ORDER BY tt.[Valid From] DESC, tt.[Transaction Type Key] DESC&#10;) AS tt&#10;WHERE m.ReferenceType = N'STOCKTRANSFER' AND m.MovementTypeCode = N'TRANSFER'&#10;  AND m.MovementWhen &lt; @Until AND (@FullHistory = 1 OR m.MovementWhen &gt;= @AsOf);&#10;&#10;BEGIN TRANSACTION;&#10;&#10;INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord&#10;    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)&#10;SELECT @BatchId, N'Warehouse.StockMovementDetails', CONVERT(nvarchar(20), StockMovementID),&#10;       N'TRANSFER_LOOKUP', N'Transfer leg has no site, item, date, or supported movement identifier.', N'Fact'&#10;FROM #Legs AS l&#10;WHERE l.[Warehouse Site Key] IS NULL OR l.[Stock Item Key] IS NULL OR l.Quantity IS NULL&#10;   OR l.MovementId IS NULL OR NOT EXISTS (SELECT 1 FROM Dimension.Date AS d WHERE d.[Date] = l.MovementDate);&#10;DECLARE @Rejected int = @@ROWCOUNT;&#10;&#10;INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord&#10;    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)&#10;SELECT @BatchId, N'Warehouse.StockTransfers', t.TransferReference, N'TRANSFER_AGED_IN_TRANSIT',&#10;       N'Transfer dispatched but not received within the alert window.', N'Fact'&#10;FROM WideWorldImporters.Warehouse.StockTransfers AS t&#10;WHERE DATEDIFF(day, t.DespatchedWhen, @AsOf) &gt; @AlertDays&#10;  AND (t.ReceivedWhen IS NULL OR t.ReceivedWhen &gt;= @Until) AND t.TransferStatus &lt;&gt; N'CANCELLED'&#10;  AND EXISTS (SELECT 1 FROM WideWorldImporters.Warehouse.StockTransferLines AS l&#10;              WHERE l.StockTransferID = t.StockTransferID AND l.QuantityDespatched &gt; 0);&#10;&#10;INSERT INTO Fact.Movement (&#10;    [Date Key], [Stock Item Key], [Warehouse Site Key], [Transaction Type Key], [WWI Stock Item Transaction ID],&#10;    [Quantity], [Lineage Key], [Region Code], [Bin Location], [Movement Reason Code], [Movement Direction],&#10;    [Quantity Base UOM], [Standard Cost], [Movement Value Reporting], [Natural Key Hash], [Batch Id], [Load Datetime]&#10;)&#10;SELECT l.MovementDate, l.[Stock Item Key], l.[Warehouse Site Key], COALESCE(l.[Transaction Type Key], 0), l.MovementId,&#10;       CONVERT(int, l.Quantity), 0, l.RegionCode, l.BinCode, N'TRANS',&#10;       CASE WHEN l.Quantity &lt; 0 THEN N'O' ELSE N'I' END,&#10;       l.Quantity, l.TransferCost, l.Quantity * l.TransferCost, k.NaturalKey, @BatchId, SYSUTCDATETIME()&#10;FROM #Legs AS l&#10;JOIN Dimension.Date AS d ON d.[Date] = l.MovementDate&#10;CROSS APPLY (VALUES (HASHBYTES('SHA2_256', CONCAT(N'WWI_WMS|', l.StockMovementID)))) AS k(NaturalKey)&#10;WHERE l.[Warehouse Site Key] IS NOT NULL AND l.[Stock Item Key] IS NOT NULL AND l.Quantity IS NOT NULL&#10;  AND l.MovementId IS NOT NULL AND NOT EXISTS (&#10;      SELECT 1 FROM Fact.Movement AS f WITH (UPDLOCK, HOLDLOCK)&#10;      WHERE f.[Date Key] = l.MovementDate AND f.[Natural Key Hash] = k.NaturalKey&#10;  );&#10;DECLARE @Inserted int = @@ROWCOUNT;&#10;COMMIT TRANSACTION;&#10;&#10;SELECT @Inserted, (SELECT COUNT(*) FROM #Legs), @Rejected;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
         <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
         <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::InTransitAgeAlertDays" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::ReloadFullHistory" SQLTask:ParameterDirection="Input" SQLTask:DataType="17" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsInserted" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="2" SQLTask:DtsVariableName="User::RowsRejected" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -669,47 +268,22 @@ AND     t.LoadBatchId = ?</property>
       DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Truncate work_StockTransferMovement" />
+      DTS:To="Package\Load Posted Stock Transfers" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Truncate work_StockTransferMovement"
+      DTS:From="Package\Load Posted Stock Transfers"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Load Transfer Movements" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Load Transfer Movements"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Post Transfer Movements" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Post Transfer Movements"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:Value="2"
-      DTS:To="Package\Escalate Aged In Transit" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Escalate Aged In Transit"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
