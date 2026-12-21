@@ -74,17 +74,17 @@ BEGIN
             s.[Invoice Date Key],
             s.[Stock Item Key],
             ISNULL(item.[Product Category Key], 0),
-            s.[Sales Territory Key],
+            ISNULL(s.[Sales Territory Key], -1),
             s.[Sales Channel Key],
-            s.[Region Code],
+            ISNULL(s.[Region Code], N'UNK'),
             /* Fiscal attributes follow the region, so the same day appears in
                three different fiscal periods depending on the row. */
-            CASE s.[Region Code]
+            CASE ISNULL(s.[Region Code], N'UNK')
                 WHEN N'EU'   THEN d.[Eu Fiscal Year]
                 WHEN N'APAC' THEN d.[Apac Fiscal Year]
                 ELSE d.[Fiscal Year]
             END,
-            CASE s.[Region Code]
+            CASE ISNULL(s.[Region Code], N'UNK')
                 WHEN N'EU'   THEN d.[Eu Fiscal Period]
                 WHEN N'APAC' THEN d.[Apac Fiscal Period]
                 ELSE d.[Fiscal Month Number]
@@ -124,7 +124,7 @@ BEGIN
         WHERE s.[Invoice Date Key] BETWEEN @FromDate AND @ToDate
         GROUP BY
             s.[Invoice Date Key], s.[Stock Item Key], item.[Product Category Key],
-            s.[Sales Territory Key], s.[Sales Channel Key], s.[Region Code],
+            ISNULL(s.[Sales Territory Key], -1), s.[Sales Channel Key], ISNULL(s.[Region Code], N'UNK'),
             d.[Fiscal Year], d.[Fiscal Month Number], d.[Eu Fiscal Year],
             d.[Eu Fiscal Period], d.[Apac Fiscal Year], d.[Apac Fiscal Period],
             ret.ReturnsAmount;
