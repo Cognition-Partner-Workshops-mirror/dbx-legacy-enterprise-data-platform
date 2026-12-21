@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{160A2012-33F7-1438-3318-A3A65B90115E}"
-  DTS:Description="Full reload of the current customer segment assignment from Sales.vw_CustomerSegmentCurrent. Consent and retention differ by region: EU assignments older than the retention window are landed without the scoring attributes that drove them."
+  DTS:Description="Full extract of Sales.CustomerSegments into raw.SqlOrder (tagged WWI_OLTP_SEG)."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -139,31 +139,8 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::SuppressedSegmentCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{B8466EFC-6A5B-EE22-F737-C0644B6518CD}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="SuppressedSegmentCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
-    <DTS:Executable
-      DTS:refId="Package\Init Batch Variables"
-      DTS:CreationName="Microsoft.ExpressionTask"
-      DTS:Description="Expression Task"
-      DTS:DTSID="{647AE7A9-EE4E-0DAF-FBD6-04CEA9DB74E4}"
-      DTS:ExecutableType="Microsoft.ExpressionTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Init Batch Variables"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <ExpressionTask Expression="@[User::SuppressedSegmentCount] = 0" />
-      </DTS:ObjectData>
-    </DTS:Executable>
     <DTS:Executable
       DTS:refId="Package\Log Package Start"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
@@ -190,293 +167,29 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Delete Segment Rows"
+      DTS:refId="Package\Load Customer Segments"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{B36DEA44-A9BD-CA7C-4E26-4656DFA56CFE}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Delete Segment Rows"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DELETE FROM raw.SqlOrder WHERE RecordKind = N'SEGMENT';"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load Customer Segments"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
       DTS:DTSID="{2743E64B-138C-9FDC-C925-4035EE4C0F7E}"
-      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
       DTS:ObjectName="Load Customer Segments"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="OLTP vw_CustomerSegmentCurrent" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">900</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  a.CustomerSegmentAssignmentID,
-        a.CustomerID,
-        s.SegmentCode,
-        s.SegmentName,
-        a.RegionCode,
-        CASE WHEN a.RegionCode = N'EU' AND a.AssignedDate &lt; DATEADD(month, -24, SYSDATETIME())
-             THEN NULL ELSE a.SegmentScore END      AS SegmentScore,
-        CASE WHEN a.RegionCode = N'EU' AND a.AssignedDate &lt; DATEADD(month, -24, SYSDATETIME())
-             THEN NULL ELSE a.ScoringModelCode END  AS ScoringModelCode,
-        a.ConsentStatusCode,
-        a.AssignedDate,
-        a.ValidFrom,
-        a.ValidTo
-FROM    Sales.vw_CustomerSegmentCurrent AS a WITH (NOLOCK)
-        INNER JOIN Sales.CustomerSegments AS s WITH (NOLOCK)
-            ON s.CustomerSegmentID = a.CustomerSegmentID
-WHERE   a.ValidTo &gt; SYSDATETIME();</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[CustomerSegmentAssignmentID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[CustomerSegmentAssignmentID]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[CustomerSegmentAssignmentID]" name="CustomerSegmentAssignmentID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[CustomerID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[SegmentCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentCode]" name="SegmentCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentName]" dataType="wstr" length="80" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[SegmentName]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentName]" name="SegmentName" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentScore]" dataType="numeric" precision="9" scale="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[SegmentScore]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentScore]" name="SegmentScore" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ScoringModelCode]" dataType="wstr" length="12" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ScoringModelCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ScoringModelCode]" name="ScoringModelCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ConsentStatusCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ConsentStatusCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ConsentStatusCode]" name="ConsentStatusCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[AssignedDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[AssignedDate]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[AssignedDate]" name="AssignedDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[CustomerSegmentAssignmentID]" dataType="i4" name="CustomerSegmentAssignmentID" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[SegmentCode]" dataType="wstr" length="10" name="SegmentCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[SegmentName]" dataType="wstr" length="80" name="SegmentName" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[SegmentScore]" dataType="numeric" precision="9" scale="4" name="SegmentScore" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ScoringModelCode]" dataType="wstr" length="12" name="ScoringModelCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ConsentStatusCode]" dataType="wstr" length="8" name="ConsentStatusCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[AssignedDate]" dataType="dbTimeStamp" name="AssignedDate" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp" name="ValidFrom" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp" name="ValidTo" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[CustomerSegmentAssignmentID]" dataType="i4" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[CustomerSegmentAssignmentID]" name="CustomerSegmentAssignmentID" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[CustomerID]" dataType="i4" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentCode]" dataType="wstr" length="10" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentCode]" name="SegmentCode" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentName]" dataType="wstr" length="80" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentName]" name="SegmentName" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="8" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentScore]" dataType="numeric" precision="9" scale="4" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentScore]" name="SegmentScore" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ScoringModelCode]" dataType="wstr" length="12" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ScoringModelCode]" name="ScoringModelCode" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ConsentStatusCode]" dataType="wstr" length="8" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ConsentStatusCode]" name="ConsentStatusCode" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[AssignedDate]" dataType="dbTimeStamp" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[AssignedDate]" name="AssignedDate" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Customer Segments\Derive Consent Handling" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Consent Handling" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Load Customer Segments\Derive Consent Handling.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Load Customer Segments\Derive Consent Handling.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[RecordKind]" dataType="wstr" length="12" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[RecordKind]" name="RecordKind">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"SEGMENT"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"SEGMENT"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[MarketableFlag]" dataType="wstr" length="1" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[MarketableFlag]" name="MarketableFlag">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">RegionCode == "EU" ? (ConsentStatusCode == "OPTIN" ? "Y" : "N") : (ConsentStatusCode == "OPTOUT" ? "N" : "Y")</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">RegionCode == "EU" ? (ConsentStatusCode == "OPTIN" ? "Y" : "N") : (ConsentStatusCode == "OPTOUT" ? "N" : "Y")</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"WWI_OLTP"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"WWI_OLTP"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Customer Segments\Count Segment Rows" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Segment Rows">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Load Customer Segments\Count Segment Rows.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Customer Segments\Count Segment Rows.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Load Customer Segments\Count Segment Rows.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Customer Segments\raw SqlOrder Segments" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlOrder Segments" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlOrder</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">25000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Customer Segments\raw SqlOrder Segments.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="RedirectRow" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[CustomerSegmentAssignmentID]" cachedDataType="i4" cachedName="CustomerSegmentAssignmentID" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[CustomerSegmentAssignmentID]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[CustomerSegmentAssignmentID]" name="CustomerSegmentAssignmentID" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[SegmentCode]" cachedDataType="wstr" cachedLength="10" cachedName="SegmentCode" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SegmentCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentCode]" name="SegmentCode" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[SegmentName]" cachedDataType="wstr" cachedLength="80" cachedName="SegmentName" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SegmentName]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentName]" name="SegmentName" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[SegmentScore]" cachedDataType="numeric" cachedPrecision="9" cachedScale="4" cachedName="SegmentScore" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SegmentScore]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[SegmentScore]" name="SegmentScore" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[ScoringModelCode]" cachedDataType="wstr" cachedLength="12" cachedName="ScoringModelCode" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ScoringModelCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ScoringModelCode]" name="ScoringModelCode" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[ConsentStatusCode]" cachedDataType="wstr" cachedLength="8" cachedName="ConsentStatusCode" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ConsentStatusCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ConsentStatusCode]" name="ConsentStatusCode" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[AssignedDate]" cachedDataType="dbTimeStamp" cachedName="AssignedDate" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[AssignedDate]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[AssignedDate]" name="AssignedDate" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp" cachedName="ValidFrom" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp" cachedName="ValidTo" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[RecordKind]" cachedDataType="wstr" cachedLength="12" cachedName="RecordKind" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[RecordKind]" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[RecordKind]" name="RecordKind" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[MarketableFlag]" cachedDataType="wstr" cachedLength="1" cachedName="MarketableFlag" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[MarketableFlag]" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[MarketableFlag]" name="MarketableFlag" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[CustomerSegmentAssignmentID]" dataType="i4" name="CustomerSegmentAssignmentID" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SegmentCode]" dataType="wstr" length="10" name="SegmentCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SegmentName]" dataType="wstr" length="80" name="SegmentName" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SegmentScore]" dataType="numeric" precision="9" scale="4" name="SegmentScore" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ScoringModelCode]" dataType="wstr" length="12" name="ScoringModelCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ConsentStatusCode]" dataType="wstr" length="8" name="ConsentStatusCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[AssignedDate]" dataType="dbTimeStamp" name="AssignedDate" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp" name="ValidFrom" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp" name="ValidTo" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[RecordKind]" dataType="wstr" length="12" name="RecordKind" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[MarketableFlag]" dataType="wstr" length="1" name="MarketableFlag" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Customer Segments\raw SqlOrder Segments.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Customer Segments\err RejectedCustomer" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="err RejectedCustomer" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">err.RejectedCustomer</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Customer Segments\err RejectedCustomer.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[CustomerSegmentAssignmentID]" cachedDataType="i4" cachedName="CustomerSegmentAssignmentID" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[CustomerSegmentAssignmentID]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[CustomerSegmentAssignmentID]" name="CustomerSegmentAssignmentID" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[SegmentCode]" cachedDataType="wstr" cachedLength="10" cachedName="SegmentCode" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[SegmentCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentCode]" name="SegmentCode" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[SegmentName]" cachedDataType="wstr" cachedLength="80" cachedName="SegmentName" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[SegmentName]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentName]" name="SegmentName" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[SegmentScore]" cachedDataType="numeric" cachedPrecision="9" cachedScale="4" cachedName="SegmentScore" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[SegmentScore]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[SegmentScore]" name="SegmentScore" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[ScoringModelCode]" cachedDataType="wstr" cachedLength="12" cachedName="ScoringModelCode" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ScoringModelCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ScoringModelCode]" name="ScoringModelCode" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[ConsentStatusCode]" cachedDataType="wstr" cachedLength="8" cachedName="ConsentStatusCode" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ConsentStatusCode]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ConsentStatusCode]" name="ConsentStatusCode" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[AssignedDate]" cachedDataType="dbTimeStamp" cachedName="AssignedDate" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[AssignedDate]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[AssignedDate]" name="AssignedDate" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp" cachedName="ValidFrom" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
-                  <inputColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp" cachedName="ValidTo" externalMetadataColumnId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[CustomerSegmentAssignmentID]" dataType="i4" name="CustomerSegmentAssignmentID" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[SegmentCode]" dataType="wstr" length="10" name="SegmentCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[SegmentName]" dataType="wstr" length="80" name="SegmentName" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[SegmentScore]" dataType="numeric" precision="9" scale="4" name="SegmentScore" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ScoringModelCode]" dataType="wstr" length="12" name="ScoringModelCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ConsentStatusCode]" dataType="wstr" length="8" name="ConsentStatusCode" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[AssignedDate]" dataType="dbTimeStamp" name="AssignedDate" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp" name="ValidFrom" />
-                  <externalMetadataColumn refId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp" name="ValidTo" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Customer Segments\err RejectedCustomer.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Load Customer Segments.Paths[OLE DB Source Output]" endId="Package\Load Customer Segments\Derive Consent Handling.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Load Customer Segments.Paths[Derived Column Output]" endId="Package\Load Customer Segments\Count Segment Rows.Inputs[Row Count Input]" name="Derived Column Output" startId="Package\Load Customer Segments\Derive Consent Handling.Outputs[Derived Column Output]" />
-          <path refId="Package\Load Customer Segments.Paths[Row Count Output]" endId="Package\Load Customer Segments\raw SqlOrder Segments.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Load Customer Segments\Count Segment Rows.Outputs[Row Count Output]" />
-          <path refId="Package\Load Customer Segments.Paths[OLE DB Source Error Output]" endId="Package\Load Customer Segments\err RejectedCustomer.Inputs[OLE DB Destination Input]" name="OLE DB Source Error Output" startId="Package\Load Customer Segments\OLTP vw_CustomerSegmentCurrent.Outputs[OLE DB Source Error Output]" />
-        </paths>
-      </pipeline>
+      <SQLTask:SqlTaskData
+        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;&#10;DELETE FROM raw.SqlOrder WHERE SourceSystemCode = N'WWI_OLTP_SEG';&#10;&#10;INSERT INTO raw.SqlOrder (&#10;    OrderID, SalesChannelCode, Comments, LastEditedBy, LastEditedWhen,&#10;    BatchId, PackageExecutionId, LoadedAtUtc, SourceSystemCode, SourceRowNumber&#10;)&#10;SELECT&#10;    CAST(s.CustomerSegmentID AS nvarchar(64)),&#10;    s.SegmentCode,&#10;    s.SegmentName,&#10;    CAST(s.LastEditedBy AS nvarchar(64)),&#10;    CONVERT(nvarchar(30), s.LastEditedWhen, 126),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME(),&#10;    N'WWI_OLTP_SEG',&#10;    ROW_NUMBER() OVER (ORDER BY s.CustomerSegmentID)&#10;FROM WideWorldImporters.Sales.CustomerSegments AS s WITH (NOLOCK);&#10;&#10;DECLARE @cnt int = @@ROWCOUNT;&#10;SELECT @cnt AS RowsRead, @cnt AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
+        SQLTask:SqlStmtSourceType="DirectInput"
+        SQLTask:IsStoredProc="False"
+        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
+      </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
@@ -538,41 +251,25 @@ WHERE   a.ValidTo &gt; SYSDATETIME();</property>
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
       DTS:DTSID="{6D77F5A9-0525-BBBD-494A-136BE9C5FA87}"
-      DTS:From="Package\Init Batch Variables"
+      DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Log Package Start" />
+      DTS:To="Package\Load Customer Segments" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Log Package Start"
+      DTS:From="Package\Load Customer Segments"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Delete Segment Rows" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Delete Segment Rows"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Load Customer Segments" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Load Customer Segments"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>

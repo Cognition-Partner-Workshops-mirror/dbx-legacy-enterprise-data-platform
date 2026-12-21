@@ -913,7 +913,7 @@
       DTS:From="Package\Count Unmapped Codes"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 8"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::UnmappedCodeCount] == 0"
       DTS:To="Package\Late Arriving Rekey" />
     <DTS:PrecedenceConstraint
@@ -923,7 +923,7 @@
       DTS:From="Package\Count Unmapped Codes"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 9"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::UnmappedCodeCount] &gt; 0"
       DTS:To="Package\Unmapped Code Escalation" />
     <DTS:PrecedenceConstraint
@@ -941,7 +941,7 @@
       DTS:From="Package\Unmapped Code Escalation"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 11"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="!@[$Package::FailOnCodeMapGap]"
       DTS:To="Package\End Batch With Warnings" />
   </DTS:PrecedenceConstraints>

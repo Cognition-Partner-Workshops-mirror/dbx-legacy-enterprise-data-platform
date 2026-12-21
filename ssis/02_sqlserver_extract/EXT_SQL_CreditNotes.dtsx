@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{EDDD9BAD-EAF4-4F0E-205A-45D2502B50B3}"
-  DTS:Description="Numeric-key incremental credit note line extract over Returns.vw_CreditNoteExtract. The tax reversal is region-specific: NA reverses state sales tax at the original rate, EU reverses VAT and needs the credit note reference on the VAT return, APAC reverses GST in the period of issue."
+  DTS:Description="Timestamp-watermark extract of Returns.vw_CreditNoteExtract into raw.SqlCreditNote."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -142,20 +142,6 @@
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
-      DTS:refId="Package\Init Batch Variables"
-      DTS:CreationName="Microsoft.ExpressionTask"
-      DTS:Description="Expression Task"
-      DTS:DTSID="{647AE7A9-EE4E-0DAF-FBD6-04CEA9DB74E4}"
-      DTS:ExecutableType="Microsoft.ExpressionTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Init Batch Variables"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <ExpressionTask Expression="@[User::RowsRejected] = 0" />
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
       DTS:refId="Package\Log Package Start"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
@@ -193,7 +179,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC etl.usp_GetWatermark @SourceSystemCode = ?, @ObjectName = N'Returns.CreditNoteLines', @ReloadFullHistory = ?, @WatermarkFrom = ? OUTPUT, @WatermarkTo = ? OUTPUT;"
+        SQLTask:SqlStatementSource="EXEC etl.usp_GetWatermark @SourceSystemCode = ?, @ObjectName = N'Returns.CreditNotes', @ReloadFullHistory = ?, @WatermarkFrom = ? OUTPUT, @WatermarkTo = ? OUTPUT;"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -207,313 +193,55 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Extract Credit Note Lines"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{5964A403-B415-C2C3-35E5-9A88DFEB2E02}"
-      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:refId="Package\Read Source Max ChangedWhen"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{BE1EB8E0-190D-44D9-C890-A3D70F538682}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Extract Credit Note Lines"
+      DTS:ObjectName="Read Source Max ChangedWhen"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="OLTP vw_CreditNoteExtract" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">1800</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  cl.CreditNoteLineID,
-        cn.CreditNoteID,
-        cn.CreditNoteNumber,
-        cn.CustomerID,
-        cn.InvoiceID,
-        cl.StockItemID,
-        cl.CreditedQuantity,
-        cl.CreditedExcludingTax,
-        cl.CreditedTaxAmount,
-        cl.CreditedIncludingTax,
-        cn.RegionCode,
-        CASE cn.RegionCode
-            WHEN N'NA'   THEN N'SALESTAX'
-            WHEN N'EU'   THEN N'VAT'
-            WHEN N'APAC' THEN N'GST'
-            ELSE N'NONE'
-        END                                 AS TaxTreatmentCode,
-        CASE cn.RegionCode
-            WHEN N'NA'   THEN N'ORIGRATE'
-            WHEN N'EU'   THEN N'CREDITREF'
-            WHEN N'APAC' THEN N'ISSUEPRD'
-            ELSE N'NONE'
-        END                                 AS TaxReversalBasisCode,
-        cn.CreditNoteDate,
-        cl.LastEditedWhen
-FROM    Returns.vw_CreditNoteExtract AS cl WITH (NOLOCK)
-        INNER JOIN Returns.CreditNotes AS cn WITH (NOLOCK)
-            ON cn.CreditNoteID = cl.CreditNoteID
-WHERE   cl.CreditNoteLineID &gt; ?
-  AND   cn.IsVoided = 0
-ORDER BY cl.CreditNoteLineID;</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteLineID]" dataType="i8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteLineID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteLineID]" name="CreditNoteLineID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteID]" name="CreditNoteID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteNumber]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteNumber]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteNumber]" name="CreditNoteNumber" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[StockItemID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[StockItemID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[StockItemID]" name="StockItemID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedQuantity]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedQuantity]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedQuantity]" name="CreditedQuantity" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedExcludingTax]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedExcludingTax]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedExcludingTax]" name="CreditedExcludingTax" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedTaxAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedTaxAmount]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedTaxAmount]" name="CreditedTaxAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedIncludingTax]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedIncludingTax]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedIncludingTax]" name="CreditedIncludingTax" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[TaxTreatmentCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[TaxReversalBasisCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[TaxReversalBasisCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[TaxReversalBasisCode]" name="TaxReversalBasisCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteDate]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteDate]" name="CreditNoteDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteLineID]" dataType="i8" name="CreditNoteLineID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteID]" dataType="i4" name="CreditNoteID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteNumber]" dataType="wstr" length="20" name="CreditNoteNumber" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[StockItemID]" dataType="i4" name="StockItemID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedQuantity]" dataType="i4" name="CreditedQuantity" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedExcludingTax]" dataType="numeric" precision="18" scale="2" name="CreditedExcludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedTaxAmount]" dataType="numeric" precision="18" scale="2" name="CreditedTaxAmount" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditedIncludingTax]" dataType="numeric" precision="18" scale="2" name="CreditedIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[TaxTreatmentCode]" dataType="wstr" length="8" name="TaxTreatmentCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[TaxReversalBasisCode]" dataType="wstr" length="10" name="TaxReversalBasisCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteDate]" dataType="dbTimeStamp" name="CreditNoteDate" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteLineID]" dataType="i8" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteLineID]" name="CreditNoteLineID" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteID]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteID]" name="CreditNoteID" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteNumber]" dataType="wstr" length="20" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteNumber]" name="CreditNoteNumber" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[StockItemID]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[StockItemID]" name="StockItemID" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedQuantity]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedQuantity]" name="CreditedQuantity" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedExcludingTax]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedExcludingTax]" name="CreditedExcludingTax" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedTaxAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedTaxAmount]" name="CreditedTaxAmount" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedIncludingTax]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedIncludingTax]" name="CreditedIncludingTax" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="8" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[TaxTreatmentCode]" dataType="wstr" length="8" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[TaxReversalBasisCode]" dataType="wstr" length="10" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[TaxReversalBasisCode]" name="TaxReversalBasisCode" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteDate]" dataType="dbTimeStamp" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteDate]" name="CreditNoteDate" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Extract Credit Note Lines\Derive Credit Attributes" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Credit Attributes" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Extract Credit Note Lines\Derive Credit Attributes.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[SignedCreditAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[SignedCreditAmount]" name="SignedCreditAmount">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">-CreditedIncludingTax</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">-CreditedIncludingTax</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[VatReturnRequiredFlag]" dataType="wstr" length="1" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[VatReturnRequiredFlag]" name="VatReturnRequiredFlag">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">TaxTreatmentCode == "VAT" ? "Y" : "N"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">TaxTreatmentCode == "VAT" ? "Y" : "N"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"WWI_OLTP"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"WWI_OLTP"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Extract Credit Note Lines\Count Credit Note Lines" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Credit Note Lines">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Extract Credit Note Lines\Count Credit Note Lines.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Credit Note Lines\Count Credit Note Lines.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Extract Credit Note Lines\Count Credit Note Lines.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Credit Note Lines\raw SqlCreditNote" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlCreditNote" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlCreditNote</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">25000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="RedirectRow" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditNoteLineID]" cachedDataType="i8" cachedName="CreditNoteLineID" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteLineID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteLineID]" name="CreditNoteLineID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditNoteID]" cachedDataType="i4" cachedName="CreditNoteID" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteID]" name="CreditNoteID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditNoteNumber]" cachedDataType="wstr" cachedLength="20" cachedName="CreditNoteNumber" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteNumber]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteNumber]" name="CreditNoteNumber" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[InvoiceID]" cachedDataType="i4" cachedName="InvoiceID" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[StockItemID]" cachedDataType="i4" cachedName="StockItemID" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[StockItemID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[StockItemID]" name="StockItemID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditedQuantity]" cachedDataType="i4" cachedName="CreditedQuantity" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedQuantity]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedQuantity]" name="CreditedQuantity" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditedExcludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="CreditedExcludingTax" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedExcludingTax]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedExcludingTax]" name="CreditedExcludingTax" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditedTaxAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="CreditedTaxAmount" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedTaxAmount]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedTaxAmount]" name="CreditedTaxAmount" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditedIncludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="CreditedIncludingTax" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedIncludingTax]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditedIncludingTax]" name="CreditedIncludingTax" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[TaxTreatmentCode]" cachedDataType="wstr" cachedLength="8" cachedName="TaxTreatmentCode" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[TaxReversalBasisCode]" cachedDataType="wstr" cachedLength="10" cachedName="TaxReversalBasisCode" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[TaxReversalBasisCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[TaxReversalBasisCode]" name="TaxReversalBasisCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[CreditNoteDate]" cachedDataType="dbTimeStamp" cachedName="CreditNoteDate" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteDate]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[CreditNoteDate]" name="CreditNoteDate" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[SignedCreditAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="SignedCreditAmount" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[SignedCreditAmount]" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[SignedCreditAmount]" name="SignedCreditAmount" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[VatReturnRequiredFlag]" cachedDataType="wstr" cachedLength="1" cachedName="VatReturnRequiredFlag" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[VatReturnRequiredFlag]" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[VatReturnRequiredFlag]" name="VatReturnRequiredFlag" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteLineID]" dataType="i8" name="CreditNoteLineID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteID]" dataType="i4" name="CreditNoteID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteNumber]" dataType="wstr" length="20" name="CreditNoteNumber" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[StockItemID]" dataType="i4" name="StockItemID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedQuantity]" dataType="i4" name="CreditedQuantity" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedExcludingTax]" dataType="numeric" precision="18" scale="2" name="CreditedExcludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedTaxAmount]" dataType="numeric" precision="18" scale="2" name="CreditedTaxAmount" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditedIncludingTax]" dataType="numeric" precision="18" scale="2" name="CreditedIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" dataType="wstr" length="8" name="TaxTreatmentCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[TaxReversalBasisCode]" dataType="wstr" length="10" name="TaxReversalBasisCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteDate]" dataType="dbTimeStamp" name="CreditNoteDate" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[SignedCreditAmount]" dataType="numeric" precision="18" scale="2" name="SignedCreditAmount" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[VatReturnRequiredFlag]" dataType="wstr" length="1" name="VatReturnRequiredFlag" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Credit Note Lines\raw SqlCreditNote.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="err RejectedConstraintViolation" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">err.RejectedConstraintViolation</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditNoteLineID]" cachedDataType="i8" cachedName="CreditNoteLineID" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteLineID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteLineID]" name="CreditNoteLineID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditNoteID]" cachedDataType="i4" cachedName="CreditNoteID" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteID]" name="CreditNoteID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditNoteNumber]" cachedDataType="wstr" cachedLength="20" cachedName="CreditNoteNumber" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteNumber]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteNumber]" name="CreditNoteNumber" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[InvoiceID]" cachedDataType="i4" cachedName="InvoiceID" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[StockItemID]" cachedDataType="i4" cachedName="StockItemID" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[StockItemID]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[StockItemID]" name="StockItemID" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditedQuantity]" cachedDataType="i4" cachedName="CreditedQuantity" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedQuantity]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedQuantity]" name="CreditedQuantity" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditedExcludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="CreditedExcludingTax" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedExcludingTax]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedExcludingTax]" name="CreditedExcludingTax" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditedTaxAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="CreditedTaxAmount" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedTaxAmount]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedTaxAmount]" name="CreditedTaxAmount" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditedIncludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="CreditedIncludingTax" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedIncludingTax]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditedIncludingTax]" name="CreditedIncludingTax" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[TaxTreatmentCode]" cachedDataType="wstr" cachedLength="8" cachedName="TaxTreatmentCode" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[TaxReversalBasisCode]" cachedDataType="wstr" cachedLength="10" cachedName="TaxReversalBasisCode" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[TaxReversalBasisCode]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[TaxReversalBasisCode]" name="TaxReversalBasisCode" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CreditNoteDate]" cachedDataType="dbTimeStamp" cachedName="CreditNoteDate" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteDate]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteDate]" name="CreditNoteDate" />
-                  <inputColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteLineID]" dataType="i8" name="CreditNoteLineID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteID]" dataType="i4" name="CreditNoteID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteNumber]" dataType="wstr" length="20" name="CreditNoteNumber" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[StockItemID]" dataType="i4" name="StockItemID" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedQuantity]" dataType="i4" name="CreditedQuantity" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedExcludingTax]" dataType="numeric" precision="18" scale="2" name="CreditedExcludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedTaxAmount]" dataType="numeric" precision="18" scale="2" name="CreditedTaxAmount" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditedIncludingTax]" dataType="numeric" precision="18" scale="2" name="CreditedIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" dataType="wstr" length="8" name="TaxTreatmentCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[TaxReversalBasisCode]" dataType="wstr" length="10" name="TaxReversalBasisCode" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteDate]" dataType="dbTimeStamp" name="CreditNoteDate" />
-                  <externalMetadataColumn refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Extract Credit Note Lines.Paths[OLE DB Source Output]" endId="Package\Extract Credit Note Lines\Derive Credit Attributes.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Extract Credit Note Lines.Paths[Derived Column Output]" endId="Package\Extract Credit Note Lines\Count Credit Note Lines.Inputs[Row Count Input]" name="Derived Column Output" startId="Package\Extract Credit Note Lines\Derive Credit Attributes.Outputs[Derived Column Output]" />
-          <path refId="Package\Extract Credit Note Lines.Paths[Row Count Output]" endId="Package\Extract Credit Note Lines\raw SqlCreditNote.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Extract Credit Note Lines\Count Credit Note Lines.Outputs[Row Count Output]" />
-          <path refId="Package\Extract Credit Note Lines.Paths[OLE DB Source Error Output]" endId="Package\Extract Credit Note Lines\err RejectedConstraintViolation.Inputs[OLE DB Destination Input]" name="OLE DB Source Error Output" startId="Package\Extract Credit Note Lines\OLTP vw_CreditNoteExtract.Outputs[OLE DB Source Error Output]" />
-        </paths>
-      </pipeline>
+      <SQLTask:SqlTaskData
+        SQLTask:Connection="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}"
+        SQLTask:SqlStatementSource="SELECT CONVERT(nvarchar(30), ISNULL(MAX(ChangedWhen), CAST('1900-01-01' AS datetime2)), 126) AS MaxTs FROM Returns.vw_CreditNoteExtract WITH (NOLOCK);"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="300"
+        SQLTask:SqlStmtSourceType="DirectInput"
+        SQLTask:IsStoredProc="False"
+        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::WatermarkTo" />
+      </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Extract Returns_CreditNotes"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{B9DEEA57-9820-42D6-E411-5716473845F0}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Extract Returns_CreditNotes"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+      <SQLTask:SqlTaskData
+        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;DECLARE @FromTs datetime2 = ISNULL(TRY_CAST(? AS datetime2), CAST('1900-01-01' AS datetime2));&#10;DECLARE @ToTs datetime2 = ISNULL(TRY_CAST(? AS datetime2), SYSUTCDATETIME());&#10;DECLARE @Reload bit = ?;&#10;&#10;IF @Reload = 1&#10;    SET @FromTs = CAST('1900-01-01' AS datetime2);&#10;&#10;DELETE FROM raw.SqlCreditNote WHERE SourceSystemCode = N'WWI_OLTP';&#10;&#10;INSERT INTO raw.SqlCreditNote (&#10;    CreditNoteID, CreditNoteNumber, CustomerID, OriginalInvoiceID,&#10;    ReturnAuthorizationID, CreditReasonCode, CreditNoteDate, NetAmount,&#10;    TaxAmount, GrossAmount, CurrencyCode, CreditStatusCode, LastEditedWhen,&#10;    BatchId, PackageExecutionId, LoadedAtUtc, SourceSystemCode, SourceRowNumber&#10;)&#10;SELECT&#10;    CAST(cn.CreditNoteID AS nvarchar(64)),&#10;    cn.CreditNoteNumber,&#10;    CAST(cn.CustomerID AS nvarchar(64)),&#10;    CAST(cn.OriginalInvoiceID AS nvarchar(64)),&#10;    CAST(cn.ReturnAuthorizationID AS nvarchar(64)),&#10;    cn.CreditReasonCode,&#10;    CONVERT(nvarchar(30), cn.IssuedDate, 23),&#10;    CAST(cn.NetAmount AS nvarchar(64)),&#10;    CAST(cn.TaxAmount AS nvarchar(64)),&#10;    CAST(cn.TotalAmount AS nvarchar(64)),&#10;    RTRIM(cn.CurrencyCode),&#10;    cn.CreditNoteStatus,&#10;    CONVERT(nvarchar(30), cn.ChangedWhen, 126),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME(),&#10;    N'WWI_OLTP',&#10;    ROW_NUMBER() OVER (ORDER BY cn.CreditNoteID)&#10;FROM WideWorldImporters.Returns.vw_CreditNoteExtract AS cn WITH (NOLOCK)&#10;WHERE cn.ChangedWhen &gt;= @FromTs AND cn.ChangedWhen &lt;= @ToTs;&#10;&#10;DECLARE @cnt int = @@ROWCOUNT;&#10;SELECT @cnt AS RowsRead, @cnt AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
+        SQLTask:SqlStmtSourceType="DirectInput"
+        SQLTask:IsStoredProc="False"
+        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="User::WatermarkFrom" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="User::WatermarkTo" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="4" SQLTask:DtsVariableName="$Package::ReloadFullHistory" SQLTask:ParameterDirection="Input" SQLTask:DataType="17" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
+      </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
@@ -529,7 +257,7 @@ ORDER BY cl.CreditNoteLineID;</property>
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC etl.usp_SetWatermark @SourceSystemCode = ?, @ObjectName = N'Returns.CreditNoteLines', @WatermarkTo = ?, @PackageExecutionId = ?;"
+        SQLTask:SqlStatementSource="EXEC etl.usp_SetWatermark @SourceSystemCode = ?, @ObjectName = N'Returns.CreditNotes', @WatermarkTo = ?, @PackageExecutionId = ?;"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -600,31 +328,31 @@ ORDER BY cl.CreditNoteLineID;</property>
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
       DTS:DTSID="{6D77F5A9-0525-BBBD-494A-136BE9C5FA87}"
-      DTS:From="Package\Init Batch Variables"
+      DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Log Package Start" />
+      DTS:To="Package\Get Watermark" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Log Package Start"
+      DTS:From="Package\Get Watermark"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Get Watermark" />
+      DTS:To="Package\Read Source Max ChangedWhen" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Get Watermark"
+      DTS:From="Package\Read Source Max ChangedWhen"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Extract Credit Note Lines" />
+      DTS:To="Package\Extract Returns_CreditNotes" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
       DTS:CreationName=""
       DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Extract Credit Note Lines"
+      DTS:From="Package\Extract Returns_CreditNotes"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
       DTS:To="Package\Set Watermark" />

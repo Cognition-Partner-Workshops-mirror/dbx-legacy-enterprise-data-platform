@@ -16,7 +16,7 @@ GO
 CREATE PROCEDURE etl.usp_EndBatch
 (
     @BatchId        BIGINT,
-    @ForceStatus    NVARCHAR(20) = NULL
+    @ForceStatus    NVARCHAR(30) = NULL
 )
 AS
 BEGIN
@@ -29,7 +29,7 @@ BEGIN
     DECLARE @FailedPackages INT,
             @RunningPackages INT,
             @WarningCount INT,
-            @DerivedStatus NVARCHAR(20);
+            @DerivedStatus NVARCHAR(30);
 
     SELECT @FailedPackages  = SUM(CASE WHEN pe.Status = N'Failed' THEN 1 ELSE 0 END),
            @RunningPackages = SUM(CASE WHEN pe.Status = N'Running' THEN 1 ELSE 0 END)

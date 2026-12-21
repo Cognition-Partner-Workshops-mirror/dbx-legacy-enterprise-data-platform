@@ -396,7 +396,7 @@
       DTS:From="Package\Count Open Variances"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::OpenVarianceCount] == 0"
       DTS:To="Package\Lock Ledgers" />
     <DTS:PrecedenceConstraint
@@ -406,7 +406,7 @@
       DTS:From="Package\Count Open Variances"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::OpenVarianceCount] &gt; 0"
       DTS:To="Package\Refuse Close" />
     <DTS:PrecedenceConstraint

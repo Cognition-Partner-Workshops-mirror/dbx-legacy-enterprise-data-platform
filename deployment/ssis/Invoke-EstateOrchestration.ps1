@@ -89,17 +89,12 @@ if ($SqlOnlyFixture -and ($Root -ne 'Master_Daily_ETL' -or (Get-WwiEnvironmentCo
     Stop-WwiWithError 'SQL-only fixture mode is restricted to DEV Master_Daily_ETL.'
 }
 $skipNodes = @{}
-$skipPackages = @{}
 if ($SqlOnlyFixture) {
     $skipNodes = @{
         'Extract Oracle' = 'Oracle source not provisioned'
         'Extract Oracle Retry' = 'Oracle source not provisioned'
         'File Screen' = 'Inbound feeds not provisioned'
         'File Quarantine' = 'Inbound feeds not provisioned'
-    }
-    $skipPackages = @{
-        'FACT_Load_DailySalesSnapshot' = 'Package SQL does not match the deployed procedure'
-        'AGG_Refresh_DailySalesSummary' = 'Package SQL does not match the deployed procedure'
     }
 }
 
@@ -657,9 +652,8 @@ foreach ($name in $order) {
             $stepId = Start-EtlStep -BatchId $batchId -Node $node
             $ok = $true
             foreach ($child in @($node.children)) {
-                if ($skipPackages.ContainsKey($child.package) -or ($SqlOnlyFixture -and $child.project -eq 'WWI_Ingest_Files')) {
-                    $reason = if ($skipPackages.ContainsKey($child.package)) { $skipPackages[$child.package] } else { 'Inbound feeds not provisioned' }
-                    Write-WwiLog "SKIP   $($child.package) ($reason)"
+                if ($SqlOnlyFixture -and $child.project -eq 'WWI_Ingest_Files') {
+                    Write-WwiLog "SKIP   $($child.package) (Inbound feeds not provisioned)"
                     continue
                 }
                 $parameters = @{}

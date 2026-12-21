@@ -230,7 +230,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="INSERT INTO etl.BatchArchive (BatchId, BatchType, BatchStatus, StartedAtUtc, EndedAtUtc,                               StepCount, FailedStepCount, ArchivedAtUtc) SELECT b.BatchId, b.BatchType, b.BatchStatus, b.StartedAtUtc, b.EndedAtUtc,        (SELECT COUNT(*) FROM etl.BatchStep AS s WHERE s.BatchId = b.BatchId),        (SELECT COUNT(*) FROM etl.BatchStep AS s WHERE s.BatchId = b.BatchId         AND s.StepStatus = N'Failed'),        SYSUTCDATETIME() FROM   etl.Batch AS b WHERE  b.EndedAtUtc &lt; DATEADD(DAY, -1 * ?, SYSUTCDATETIME()) AND    NOT EXISTS (SELECT 1 FROM etl.BatchArchive AS a WHERE a.BatchId = b.BatchId);"
+        SQLTask:SqlStatementSource="INSERT INTO etl.BatchArchive (BatchId, BatchType, BatchStatus, StartedAtUtc, EndedAtUtc,                               StepCount, FailedStepCount, ArchivedAtUtc) SELECT b.BatchId, b.BatchType, b.Status, b.StartedAtUtc, b.CompletedAtUtc,        (SELECT COUNT(*) FROM etl.BatchStep AS s WHERE s.BatchId = b.BatchId),        (SELECT COUNT(*) FROM etl.BatchStep AS s WHERE s.BatchId = b.BatchId         AND s.Status = N'Failed'),        SYSUTCDATETIME() FROM   etl.Batch AS b WHERE  b.CompletedAtUtc &lt; DATEADD(DAY, -1 * ?, SYSUTCDATETIME()) AND    NOT EXISTS (SELECT 1 FROM etl.BatchArchive AS a WHERE a.BatchId = b.BatchId);"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -275,7 +275,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DELETE b FROM etl.Batch AS b INNER JOIN etl.BatchArchive AS a ON a.BatchId = b.BatchId WHERE b.BatchStatus &lt;&gt; N'Running';"
+        SQLTask:SqlStatementSource="DELETE b FROM etl.Batch AS b INNER JOIN etl.BatchArchive AS a ON a.BatchId = b.BatchId WHERE b.Status &lt;&gt; N'Running';"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -320,7 +320,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DELETE FROM etl.RejectedRecord WHERE IsReprocessed = 1 AND   RejectedAtUtc &lt; DATEADD(DAY, -1 * ?, SYSUTCDATETIME());"
+        SQLTask:SqlStatementSource="DELETE FROM etl.RejectedRecord WHERE IsReprocessed = 1 AND   LoggedAtUtc &lt; DATEADD(DAY, -1 * ?, SYSUTCDATETIME());"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"

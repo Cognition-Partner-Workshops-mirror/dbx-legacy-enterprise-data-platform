@@ -265,7 +265,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC etl.usp_LogError @BatchId = ?, @PackageName = ?, @ErrorCode = ?, @ErrorDescription = ?, @SourceComponent = N'ERR_Handle_PackageFailure';"
+        SQLTask:SqlStatementSource="EXEC etl.usp_LogError @BatchId = ?, @SourceName = ?, @ErrorCode = ?, @ErrorDescription = ?, @SourceComponent = N'ERR_Handle_PackageFailure';"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -317,16 +317,14 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    StepStatus = N'Failed', EndedAtUtc = SYSUTCDATETIME(),        IsRetryable = ?, ErrorMessage = ? WHERE  BatchId = ? AND StepStatus = N'Running' AND PackageName = ?;"
+        SQLTask:SqlStatementSource="UPDATE etl.BatchStep SET    Status = N'Failed', CompletedAtUtc = SYSUTCDATETIME() WHERE  BatchId = ? AND Status = N'Running' AND StepName = ?;"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::RetryableFlag" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::FailureMessage" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="$Package::FailedPackage" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::FailedPackage" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -343,7 +341,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="UPDATE etl.PackageExecution SET    ExecutionStatus = N'Failed', EndedAtUtc = SYSUTCDATETIME() WHERE  BatchId = ? AND PackageName = ? AND ExecutionStatus = N'Running';"
+        SQLTask:SqlStatementSource="UPDATE etl.PackageExecution SET    Status = N'Failed', CompletedAtUtc = SYSUTCDATETIME() WHERE  BatchId = ? AND PackageName = ? AND Status = N'Running';"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -390,7 +388,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="UPDATE etl.Batch SET BatchStatus = N'RetryPending' WHERE BatchId = ? AND BatchStatus = N'Running';"
+        SQLTask:SqlStatementSource="UPDATE etl.Batch SET Notes = CONCAT(ISNULL(Notes + N' | ', N''), N'RetryPending') WHERE BatchId = ? AND Status = N'Running';"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -503,7 +501,7 @@
       DTS:From="Package\Close Package Execution"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 5"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression='@[User::FailureClass] == "PERMANENT" &amp;&amp; @[$Package::FailBatchOnPermanent]'
       DTS:To="Package\Fail Batch" />
     <DTS:PrecedenceConstraint
@@ -513,7 +511,7 @@
       DTS:From="Package\Close Package Execution"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 6"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression='@[User::FailureClass] == "TRANSIENT"'
       DTS:To="Package\Mark Batch Retryable" />
     <DTS:PrecedenceConstraint
