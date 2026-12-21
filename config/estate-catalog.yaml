@@ -345,6 +345,7 @@ sqlserver_staging:
       - PurchaseLineEnriched
       - PaymentMatched
       - InventoryPositionDaily
+      - ReplenishmentSuggestion
       - CurrencyConversionScratch
       - LateArrivingDimensionQueue
       - FactRekeyQueue
@@ -2699,10 +2700,10 @@ ssis:
       project: WWI_Inventory
       folder: 12_inventory
       domain: inventory
-      source_system: SQL Server Staging
-      source_objects: [stg.StockItem]
+      source_system: SQL Server DW
+      source_objects: [Fact.Daily Inventory Snapshot, Dimension.Stock Item]
       target_system: SQL Server DW
-      target_objects: [Aggregate.Daily Inventory Health]
+      target_objects: [work.ReplenishmentSuggestion]
       load_type: business_rule
       parent: Master_Daily_ETL
       procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]

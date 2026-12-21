@@ -443,6 +443,7 @@ STAGING_TABLES = OrderedDict(
                 "PurchaseLineEnriched",
                 "PaymentMatched",
                 "InventoryPositionDaily",
+                "ReplenishmentSuggestion",
                 "CurrencyConversionScratch",
                 "LateArrivingDimensionQueue",
                 "FactRekeyQueue",
@@ -1190,7 +1191,7 @@ def _domain_packages():
     inventory = [
         ("INV_Load_DailySnapshot", ["work.InventoryPositionDaily"], ["Fact.Daily Inventory Snapshot"], "Daily stock position snapshot"),
         ("INV_Load_CycleCountVariance", ["stg.StockMovement"], ["Fact.Movement"], "Cycle-count variance posting"),
-        ("INV_Load_Replenishment", ["stg.StockItem"], ["Aggregate.Daily Inventory Health"], "Replenishment suggestion refresh"),
+        ("INV_Load_Replenishment", ["Fact.Daily Inventory Snapshot", "Dimension.Stock Item"], ["work.ReplenishmentSuggestion"], "Replenishment suggestion refresh"),
         ("INV_Load_StockTransfer", ["stg.StockMovement"], ["Fact.Movement"], "Inter-site transfer movements"),
         ("INV_Reconcile_OnHand", ["Fact.Stock Holding"], ["etl.ReconciliationResult"], "DW on-hand vs OLTP on-hand tie-out"),
     ]

@@ -4,6 +4,7 @@ AGG_Refresh_CustomerRolling12Month,C360_Build_ChurnFlags,data:Aggregate.Customer
 C360_Build_CustomerProfile,C360_Publish_Segments,data:Aggregate.Customer 360,medium
 C360_Build_LoyaltyOverlay,C360_Publish_Segments,data:Aggregate.Customer 360,medium
 C360_Build_RollingMetrics,C360_Build_ChurnFlags,data:Aggregate.Customer Rolling 12 Month,medium
+DIM_Load_StockItem,INV_Load_Replenishment,data:Dimension.Stock Item,medium
 DIM_Rekey_LateArriving,AGG_Refresh_Customer360,data:Fact.*,medium
 DIM_Rekey_LateArriving,AGG_Refresh_CustomerRolling12Month,data:Fact.*,medium
 DIM_Rekey_LateArriving,AGG_Refresh_DailyInventoryHealth,data:Fact.*,medium
@@ -115,6 +116,7 @@ FACT_Dedup_Sale,C360_Build_RollingMetrics,data:Fact.Sale,medium
 FACT_EU_Load_Sale,C360_Build_CustomerProfile,data:Fact.Sale,medium
 FACT_EU_Load_Sale,C360_Build_RollingMetrics,data:Fact.Sale,medium
 FACT_EU_Load_Sale,FACT_Dedup_Sale,data:Fact.Sale,medium
+FACT_Load_DailyInventorySnapshot,INV_Load_Replenishment,data:Fact.Daily Inventory Snapshot,medium
 FACT_Load_GLPosting,FIN_Reconcile_SubledgerToGl,data:Fact.GL Posting,high
 FACT_Load_LoyaltyPoints,C360_Build_LoyaltyOverlay,data:Fact.Loyalty Points,medium
 FACT_Load_Payment,C360_Build_CustomerProfile,data:Fact.Payment,medium
@@ -132,6 +134,7 @@ ING_FILE_PartnerSales_EU,DQ_File_Screen,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_EU,STG_Load_PartnerSale,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_NA,DQ_File_Screen,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_NA,STG_Load_PartnerSale,data:raw.FilePartnerSales,high
+INV_Load_DailySnapshot,INV_Load_Replenishment,data:Fact.Daily Inventory Snapshot,medium
 MNT_Archive_ProcessedFiles,MNT_Check_DiskSpace,data:etl.*,low
 MNT_Archive_ProcessedFiles,MNT_Purge_ControlHistory,data:etl.*,low
 MNT_Archive_ProcessedFiles,MNT_Purge_StagingHistory,data:etl.*,low
@@ -403,7 +406,6 @@ STG_Load_Sale,FACT_NA_Load_Sale,data:stg.SaleLine,high
 STG_Load_Sale,SLS_Load_QuotaAttainment,data:stg.SaleLine,medium
 STG_Load_Shipment,FACT_Load_Shipment,data:stg.Shipment,medium
 STG_Load_StockItem,DIM_Load_StockItem,data:stg.StockItem,high
-STG_Load_StockItem,INV_Load_Replenishment,data:stg.StockItem,medium
 STG_Load_StockItem,STG_Work_ProductCrosswalk,data:stg.StockItem,medium
 STG_Load_StockMovement,INV_Load_CycleCountVariance,data:stg.StockMovement,medium
 STG_Load_StockMovement,INV_Load_StockTransfer,data:stg.StockMovement,medium
