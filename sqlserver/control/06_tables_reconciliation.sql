@@ -5,7 +5,7 @@
     Deploy order  : after 02_tables_control_framework.sql
     Written by    : FIN_Reconcile_SubledgerToGl, INV_Reconcile_OnHand,
                     ERR_Reconcile_RowCounts, DQ_Threshold_Gate
-    Read by       : FIN_Close_PeriodLock, the operational views, and the
+    Read by       : the operational views and the
                     stewardship reports
 
     One table for every kind of reconciliation the estate performs, which is why

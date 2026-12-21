@@ -1176,21 +1176,13 @@ def _domain_packages():
         ("FIN_Load_ApAging", ["stg.ApInvoice"], ["Fact.Payment"], "Month-end AP aging refresh with 30/60/90 buckets"),
         ("FIN_Load_GlPostings", ["stg.GlJournalLine"], ["Fact.GL Posting"], "GL posting load with period-status gating"),
         ("FIN_Reconcile_SubledgerToGl", ["Fact.Payment", "Fact.GL Posting"], ["etl.ReconciliationResult"], "Subledger vs GL tie-out"),
-        ("FIN_Close_PeriodLock", ["etl.Configuration"], ["etl.Batch"], "Locks the period once close completes"),
-        ("FIN_Load_CostAllocation", ["stg.CostCenter"], ["Aggregate.Finance Close Summary"], "Cost-centre allocation rules"),
-        ("FIN_Currency_Revaluation", ["stg.FxRate"], ["Fact.Payment"], "Month-end FX revaluation of open items"),
-        ("FIN_Load_WithholdingTax", ["stg.ApInvoiceLine"], ["Fact.Payment"], "Withholding tax split by jurisdiction"),
     ]
     for name, src, tgt, note in finance:
         specs.append(("WWI_Finance", "10_finance", "finance", name, src, tgt, "Master_Finance_Close", note))
 
     sales = [
-        ("SLS_NA_Load_Commission", ["stg.SaleLine"], ["Fact.Sale"], "US commission plan, USD only"),
-        ("SLS_EU_Load_Commission", ["stg.SaleLine"], ["Fact.Sale"], "EU commission plan with VAT-exclusive amounts"),
-        ("SLS_APAC_Load_Commission", ["stg.SaleLine"], ["Fact.Sale"], "APAC plan on a 4-4-5 reporting calendar"),
         ("SLS_Load_QuotaAttainment", ["stg.SaleLine"], ["Aggregate.Regional Sales Performance"], "Quota attainment by territory"),
         ("SLS_Load_PromotionRedemption", ["stg.Promotion"], ["Aggregate.Promotion Effectiveness"], "Promotion redemption attribution"),
-        ("SLS_Export_PartnerFeed", ["Fact.Sale"], ["file:partner_feed.csv"], "Outbound partner sales feed"),
     ]
     for name, src, tgt, note in sales:
         specs.append(("WWI_Sales", "11_sales", "sales", name, src, tgt, "Master_Daily_ETL", note))
@@ -1207,10 +1199,7 @@ def _domain_packages():
 
     procurement = [
         ("PRC_Load_PurchaseSpend", ["stg.PurchaseOrderLine"], ["Fact.Purchase"], "Spend cube load with contract linkage"),
-        ("PRC_Load_ReceiptMatching", ["stg.Receipt"], ["Fact.Purchase Receipt"], "Three-way match variance"),
         ("PRC_Load_SupplierScorecard", ["stg.Supplier"], ["Aggregate.Supplier Performance"], "Scorecard refresh"),
-        ("PRC_Load_ContractCompliance", ["stg.VendorContract"], ["Aggregate.Supplier Performance"], "Off-contract spend detection"),
-        ("PRC_Export_SupplierStatement", ["Fact.Supplier Transaction"], ["file:supplier_statement.csv"], "Supplier statement extract"),
     ]
     for name, src, tgt, note in procurement:
         specs.append(("WWI_Procurement", "13_procurement", "procurement", name, src, tgt, "Master_Daily_ETL", note))

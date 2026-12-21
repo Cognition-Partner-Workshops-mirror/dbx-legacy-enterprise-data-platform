@@ -29,10 +29,6 @@
           <SSIS:Package SSIS:Name="FIN_Load_ApAging.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="FIN_Load_GlPostings.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="FIN_Reconcile_SubledgerToGl.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="FIN_Close_PeriodLock.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="FIN_Load_CostAllocation.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="FIN_Currency_Revaluation.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="FIN_Load_WithholdingTax.dtsx" SSIS:EntryPoint="0" />
         </SSIS:Packages>
         <SSIS:ConnectionManagers>
           <SSIS:ConnectionManager SSIS:Name="WWI_Staging_DB.conmgr" />
@@ -188,66 +184,6 @@
                 <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionGUID">{5585AD9F-0F36-63E8-7A0A-1D4575D5FF2C}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="FIN_Close_PeriodLock.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{EEA3A44B-B2C6-80BB-FE20-8C6FCD1E489C}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">FIN_Close_PeriodLock</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{9F0D9370-5CF2-58E3-DB3E-28A47AEBEBA7}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="FIN_Load_CostAllocation.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{D7C1189B-1FAF-C612-5EF4-7F35161A7528}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">FIN_Load_CostAllocation</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{484ED780-C2F1-B47C-B79B-DC56BDA045C0}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="FIN_Currency_Revaluation.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{1D82A598-42A6-A3BD-E3D7-38976FCEFBEE}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">FIN_Currency_Revaluation</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{B9012CA9-8F5F-C93A-6DDA-7A4C64E7DDC9}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="FIN_Load_WithholdingTax.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{4B905954-CD5F-FB33-D89D-F5C556D5F602}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">FIN_Load_WithholdingTax</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{4AA047D6-935C-55FE-5CB1-6D2761B616FF}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description"></SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>

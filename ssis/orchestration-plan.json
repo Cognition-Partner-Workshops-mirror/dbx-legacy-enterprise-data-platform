@@ -1658,34 +1658,10 @@
           "kind": "phase",
           "sequence": 90,
           "group": "Mart",
-          "streams": 3,
+          "streams": 2,
           "step_variable": "BatchStepIdSalesMart",
           "in_package_children": [],
           "children": [
-            {
-              "package": "SLS_NA_Load_Commission",
-              "project": "WWI_Sales",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "SLS_EU_Load_Commission",
-              "project": "WWI_Sales",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "SLS_APAC_Load_Commission",
-              "project": "WWI_Sales",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
             {
               "package": "SLS_Load_QuotaAttainment",
               "project": "WWI_Sales",
@@ -1696,14 +1672,6 @@
             },
             {
               "package": "SLS_Load_PromotionRedemption",
-              "project": "WWI_Sales",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "SLS_Export_PartnerFeed",
               "project": "WWI_Sales",
               "parameters": {
                 "BatchId": "User::BatchId",
@@ -1768,7 +1736,7 @@
           "kind": "phase",
           "sequence": 92,
           "group": "Mart",
-          "streams": 2,
+          "streams": 1,
           "step_variable": "BatchStepIdProcurementMart",
           "in_package_children": [],
           "children": [
@@ -1781,31 +1749,7 @@
               }
             },
             {
-              "package": "PRC_Load_ReceiptMatching",
-              "project": "WWI_Procurement",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "PRC_Load_ContractCompliance",
-              "project": "WWI_Procurement",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
               "package": "PRC_Load_SupplierScorecard",
-              "project": "WWI_Procurement",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "PRC_Export_SupplierStatement",
               "project": "WWI_Procurement",
               "parameters": {
                 "BatchId": "User::BatchId",
@@ -2636,7 +2580,7 @@
     {
       "root": "Master_Finance_Close",
       "project": "WWI_Orchestration",
-      "description": "Month-end finance close sequence. Gated on the accounting period being open, runs the subledger loads, revalues open items at the month-end rate, ties the subledger to the GL and only then locks the period.",
+      "description": "Month-end finance reporting sequence. Gated on the accounting period being open, runs AP aging and GL loads, compares subledger and GL balances, and refreshes close aggregates. This sequence does not lock the period.",
       "parameters": {
         "BatchId": 0,
         "BusinessDate": "1900-01-01",
@@ -2657,11 +2601,9 @@
         "PeriodStatus": "",
         "SubledgerVariance": 0,
         "BatchStepIdSubledgerLoads": 0,
-        "BatchStepIdFxRevaluation": 0,
         "BatchStepIdGeneralLedger": 0,
         "BatchStepIdSubledgerTieOut": 0,
         "BatchStepIdCloseAggregates": 0,
-        "BatchStepIdPeriodLock": 0,
         "BatchStepIdCloseEscalation": 0
       },
       "nodes": [
@@ -2686,47 +2628,12 @@
           "kind": "phase",
           "sequence": 10,
           "group": "Mart",
-          "streams": 2,
+          "streams": 1,
           "step_variable": "BatchStepIdSubledgerLoads",
           "in_package_children": [],
           "children": [
             {
               "package": "FIN_Load_ApAging",
-              "project": "WWI_Finance",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "FIN_Load_WithholdingTax",
-              "project": "WWI_Finance",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            },
-            {
-              "package": "FIN_Load_CostAllocation",
-              "project": "WWI_Finance",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            }
-          ]
-        },
-        {
-          "name": "FX Revaluation",
-          "kind": "phase",
-          "sequence": 20,
-          "group": "Mart",
-          "streams": 1,
-          "step_variable": "BatchStepIdFxRevaluation",
-          "in_package_children": [],
-          "children": [
-            {
-              "package": "FIN_Currency_Revaluation",
               "project": "WWI_Finance",
               "parameters": {
                 "BatchId": "User::BatchId",
@@ -2793,25 +2700,6 @@
             {
               "package": "AGG_Refresh_MonthlyMarginAnalysis",
               "project": "WWI_Aggregates",
-              "parameters": {
-                "BatchId": "User::BatchId",
-                "ReloadFullHistory": "$Package::ReloadFullHistory"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Period Lock",
-          "kind": "phase",
-          "sequence": 60,
-          "group": "Mart",
-          "streams": 1,
-          "step_variable": "BatchStepIdPeriodLock",
-          "in_package_children": [],
-          "children": [
-            {
-              "package": "FIN_Close_PeriodLock",
-              "project": "WWI_Finance",
               "parameters": {
                 "BatchId": "User::BatchId",
                 "ReloadFullHistory": "$Package::ReloadFullHistory"
@@ -2892,11 +2780,6 @@
         },
         {
           "from": "Subledger Loads",
-          "to": "FX Revaluation",
-          "value": "Success"
-        },
-        {
-          "from": "FX Revaluation",
           "to": "General Ledger",
           "value": "Success"
         },
@@ -2924,11 +2807,6 @@
         },
         {
           "from": "Close Aggregates",
-          "to": "Period Lock",
-          "value": "Success"
-        },
-        {
-          "from": "Period Lock",
           "to": "Reconcile Row Counts",
           "value": "Success"
         },

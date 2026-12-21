@@ -26,12 +26,8 @@
           <SSIS:Property SSIS:Name="FormatVersion">1</SSIS:Property>
         </SSIS:Properties>
         <SSIS:Packages>
-          <SSIS:Package SSIS:Name="SLS_NA_Load_Commission.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="SLS_EU_Load_Commission.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="SLS_APAC_Load_Commission.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="SLS_Load_QuotaAttainment.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="SLS_Load_PromotionRedemption.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="SLS_Export_PartnerFeed.dtsx" SSIS:EntryPoint="0" />
         </SSIS:Packages>
         <SSIS:ConnectionManagers>
           <SSIS:ConnectionManager SSIS:Name="WWI_Staging_DB.conmgr" />
@@ -161,51 +157,6 @@
             </SSIS:Parameter>
           </SSIS:ProjectConnectionParameters>
           <SSIS:PackageInfo>
-            <SSIS:PackageMetaData SSIS:Name="SLS_NA_Load_Commission.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{CF8216B7-A230-5919-8994-2D5A9A73EFB8}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">SLS_NA_Load_Commission</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{51D99D14-1FCC-04FA-552B-1BCF723FAE68}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="SLS_EU_Load_Commission.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{9379C6AD-F729-421A-085A-4A6335ACC805}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">SLS_EU_Load_Commission</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{0C463A08-5F76-9373-7502-A7F75EA54F98}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="SLS_APAC_Load_Commission.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{D06A6A6D-3426-3931-A129-1146E1F90F82}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">SLS_APAC_Load_Commission</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{B13C820D-6859-93F5-F133-3121EDE90A64}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
             <SSIS:PackageMetaData SSIS:Name="SLS_Load_QuotaAttainment.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{080AC0EA-D72A-8DE9-FC1C-3C3A9FC6F210}</SSIS:Property>
@@ -230,21 +181,6 @@
                 <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionGUID">{841D8227-965F-3FC9-4B86-62CFE5F1C792}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="SLS_Export_PartnerFeed.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{2496745B-1E9C-9E43-FAF3-8087433C5B64}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">SLS_Export_PartnerFeed</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{D0C1D72B-592B-7688-2942-22A864E6FB6B}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description"></SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
