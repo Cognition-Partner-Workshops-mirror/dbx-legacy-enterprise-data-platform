@@ -232,6 +232,7 @@
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">2400</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  st.SupplierTransactionID,
         st.SupplierID,
         s.SupplierReference,
@@ -253,8 +254,11 @@ FROM    Purchasing.SupplierTransactions AS st WITH (NOLOCK)
             ON tt.TransactionTypeID = st.TransactionTypeID
 WHERE   st.SupplierTransactionID &gt; ?
 ORDER BY st.SupplierTransactionID;</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\Extract Supplier Transactions\OLTP Purchasing_SupplierTransactions.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
@@ -374,11 +378,15 @@ ORDER BY st.SupplierTransactionID;</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlInvoice</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">75000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Extract Supplier Transactions\raw SqlInvoice AP Transactions.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -437,11 +445,15 @@ ORDER BY st.SupplierTransactionID;</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">err.RejectedConstraintViolation</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Extract Supplier Transactions\err RejectedConstraintViolation.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />

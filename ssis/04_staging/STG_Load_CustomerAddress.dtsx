@@ -205,12 +205,16 @@
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT CUST_CODE, ADDR_TYPE_CD, ADDR_LINE_1, ADDR_LINE_2, CITY_NAME, STATE_PROV_CD,
        POSTAL_CD, COUNTRY_CD, REGION_CD, EFF_FROM_DT
 FROM raw.OracleCustomerAddress
 WHERE BatchId = ? AND UPPER(LTRIM(RTRIM(REGION_CD))) = N'NA';</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize NA Address\RAW NA Address.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
@@ -409,11 +413,15 @@ FROM stg.Geography WHERE RegionCode = N'NA';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stg].[CustomerAddress]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">20000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize NA Address\STG NA CustomerAddress.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -478,11 +486,15 @@ FROM stg.Geography WHERE RegionCode = N'NA';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedCustomer]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize NA Address\ERR NA Invalid Postal.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -547,11 +559,15 @@ FROM stg.Geography WHERE RegionCode = N'NA';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedLookupFailure]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize NA Address\ERR NA Unknown Geography.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -641,12 +657,16 @@ FROM stg.Geography WHERE RegionCode = N'NA';</property>
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT CUST_CODE, ADDR_TYPE_CD, ADDR_LINE_1, ADDR_LINE_2, CITY_NAME, STATE_PROV_CD,
        POSTAL_CD, COUNTRY_CD, REGION_CD, EFF_FROM_DT
 FROM raw.OracleCustomerAddress
 WHERE BatchId = ? AND UPPER(LTRIM(RTRIM(REGION_CD))) = N'EU';</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize EU Address\RAW EU Address.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
@@ -845,11 +865,15 @@ FROM stg.Geography WHERE RegionCode = N'EU';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stg].[CustomerAddress]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">20000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize EU Address\STG EU CustomerAddress.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -914,11 +938,15 @@ FROM stg.Geography WHERE RegionCode = N'EU';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedCustomer]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize EU Address\ERR EU Invalid Postal.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -983,11 +1011,15 @@ FROM stg.Geography WHERE RegionCode = N'EU';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedLookupFailure]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize EU Address\ERR EU Unknown Geography.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -1077,12 +1109,16 @@ FROM stg.Geography WHERE RegionCode = N'EU';</property>
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT CUST_CODE, ADDR_TYPE_CD, ADDR_LINE_1, ADDR_LINE_2, CITY_NAME, STATE_PROV_CD,
        POSTAL_CD, COUNTRY_CD, REGION_CD, EFF_FROM_DT
 FROM raw.OracleCustomerAddress
 WHERE BatchId = ? AND UPPER(LTRIM(RTRIM(REGION_CD))) = N'APAC';</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize APAC Address\RAW APAC Address.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
@@ -1281,11 +1317,15 @@ FROM stg.Geography WHERE RegionCode = N'APAC';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stg].[CustomerAddress]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">20000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize APAC Address\STG APAC CustomerAddress.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -1350,11 +1390,15 @@ FROM stg.Geography WHERE RegionCode = N'APAC';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedCustomer]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize APAC Address\ERR APAC Invalid Postal.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -1419,11 +1463,15 @@ FROM stg.Geography WHERE RegionCode = N'APAC';</property>
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedLookupFailure]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\DFT Standardize APAC Address\ERR APAC Unknown Geography.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />

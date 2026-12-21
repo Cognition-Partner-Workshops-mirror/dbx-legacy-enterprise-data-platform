@@ -232,6 +232,7 @@
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">1800</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  p.PRODUCT_ID,
         p.PRODUCT_CD,
         p.PRODUCT_DESC,
@@ -257,8 +258,11 @@ FROM    WWI_MDM.PRODUCT_MASTER p
            AND u.DEFAULT_SELL_FLG = 'Y'
 WHERE   p.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
   AND   p.LAST_UPDATE_DT &lt;  TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\Extract Product Master\ORA PRODUCT_MASTER.Connections[OleDbConnection]" connectionManagerID="{219914C8-6320-598D-C999-94A3821DDB9A}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Oracle_ERP]" description="The connection used to access the source." name="OleDbConnection" />
@@ -415,11 +419,15 @@ WHERE   p.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.OracleProductMaster</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">40000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Extract Product Master\raw OracleProductMaster.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -490,11 +498,15 @@ WHERE   p.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">err.RejectedProduct</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Extract Product Master\err RejectedProduct.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -573,6 +585,7 @@ WHERE   p.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">600</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  TO_NUMBER(cg.PRIMARY_KEY_VALUE) AS PRODUCT_ID,
         cg.SECONDARY_KEY_VALUE          AS PRODUCT_CD,
         cg.CHANGE_DT                    AS LAST_UPDATE_DT
@@ -580,8 +593,11 @@ FROM    WWI_AUDIT.CHANGE_LOG cg
 WHERE   cg.TABLE_NAME = 'PRODUCT_MASTER'
   AND   cg.OPERATION_CD IN ('D', 'O')
   AND   cg.CHANGE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\Detect Obsoleted Products\ORA CHANGE_LOG Product Deletes.Connections[OleDbConnection]" connectionManagerID="{219914C8-6320-598D-C999-94A3821DDB9A}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Oracle_ERP]" description="The connection used to access the source." name="OleDbConnection" />
@@ -662,11 +678,15 @@ WHERE   cg.TABLE_NAME = 'PRODUCT_MASTER'
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.OracleProductMaster</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">2000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Detect Obsoleted Products\raw OracleProductMaster Deletes.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />

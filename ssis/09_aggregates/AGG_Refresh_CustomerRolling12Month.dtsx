@@ -293,9 +293,13 @@
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">7200</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT f.[Customer Key] AS CustomerKey, p.[Accounting Period Code] AS AccountingPeriodCode, c.[Region Code] AS RegionCode, SUM(f.[Net Amount]) AS RollingNetAmount, SUM(f.[Margin Amount]) AS RollingMarginAmount, COUNT(DISTINCT f.[Invoice Number]) AS RollingOrderCount, ISNULL(SUM(r.[Return Line Count]), 0) AS RollingReturnCount, ISNULL(SUM(r.[Return Net Amount]), 0) AS RollingReturnAmount, ISNULL(MAX(prior.[Rolling Net Amount]), 0) AS PriorRollingNetAmount FROM [Aggregate].[Period Calendar] AS p INNER JOIN Dimension.Date AS d         ON d.[Date] BETWEEN DATEADD(MONTH, -1 * ?, p.[Period End Date]) AND p.[Period End Date] INNER JOIN [Fact].[Sale] AS f ON f.[Invoice Date Key] = d.[Date] INNER JOIN Dimension.Customer AS c ON c.[Customer Key] = f.[Customer Key] LEFT JOIN [Aggregate].[Customer Return Position] AS r        ON r.[Customer Key] = f.[Customer Key]       AND r.[Accounting Period Code] = p.[Accounting Period Code] LEFT JOIN [Aggregate].[Customer Rolling 12 Month] AS prior        ON prior.[Customer Key] = f.[Customer Key]       AND prior.[Accounting Period Code] = FORMAT(DATEADD(MONTH, -1, p.[Period End Date]), 'yyyy-MM') WHERE p.[Accounting Period Code] &lt;= ?   AND p.[Accounting Period Code] &gt;= FORMAT(DATEADD(MONTH, -11, CAST(? + '-01' AS date)), 'yyyy-MM') GROUP BY f.[Customer Key], p.[Accounting Period Code], c.[Region Code];</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\Rebuild Rolling 12 Month\Rolling Window Source.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The connection used to access the source." name="OleDbConnection" />
@@ -411,11 +415,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Aggregate].[Customer Rolling 12 Month]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Rebuild Rolling 12 Month\Insert Established Customers.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -464,11 +472,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Aggregate].[Customer Rolling 12 Month]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Rebuild Rolling 12 Month\Insert New Customers.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -517,11 +529,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Aggregate].[Customer Rolling 12 Month]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Rebuild Rolling 12 Month\Insert Churn Risk.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -570,11 +586,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedConstraintViolation]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Rebuild Rolling 12 Month\Reject Source Errors.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />

@@ -304,9 +304,13 @@
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">2400</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT gl.GlPostingBusinessKey, gl.JournalBatchNumber, gl.JournalLineNumber, gl.GlAccountCode, gl.CostCentreCode, gl.LegalEntityCode, gl.PostingDate, gl.AccountingPeriodCode, gl.DebitAmount, gl.CreditAmount, gl.TransactionCurrency, gl.JournalSourceCode FROM stg.GLPosting AS gl WHERE gl.LastModifiedAt &gt; ? AND gl.LastModifiedAt &lt;= ? ORDER BY gl.JournalBatchNumber, gl.JournalLineNumber;</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\Load Fact GL Posting\stg GLPosting.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
@@ -545,11 +549,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Fact].[GL Posting]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Load Fact GL Posting\Insert System Journals.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -620,11 +628,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Fact].[GL Posting]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Load Fact GL Posting\Insert Manual Journals.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -695,11 +707,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedLookupFailure]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Load Fact GL Posting\Reject Unknown Account.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -770,11 +786,15 @@
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedConstraintViolation]</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Load Fact GL Posting\Reject Source Errors.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />

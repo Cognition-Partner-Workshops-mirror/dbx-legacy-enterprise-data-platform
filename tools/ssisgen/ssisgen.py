@@ -553,12 +553,16 @@ class DataFlow:
                                       "The number of seconds before a command times out."))
                 out.append(self._prop(pad + "    ", "System.String", "OpenRowset", "",
                                       "Specifies the name of the database object used to open a rowset."))
+                out.append(self._prop(pad + "    ", "System.String", "OpenRowsetVariable", ""))
                 out.append(self._prop(pad + "    ", "System.String", "SqlCommand", comp["sql"],
                                       "The SQL command to be executed."))
+                out.append(self._prop(pad + "    ", "System.String", "SqlCommandVariable", ""))
                 out.append(self._prop(pad + "    ", "System.Int32", "AccessMode", 2,
                                       "Specifies the mode used to access the database."))
                 out.append(self._prop(pad + "    ", "System.Int32", "DefaultCodePage", 1252,
                                       "Specifies the column code page to use when code page information is unavailable."))
+                out.append(self._prop(pad + "    ", "System.Boolean", "AlwaysUseDefaultCodePage", "false"))
+                out.append(self._prop(pad + "    ", "System.String", "ParameterMapping", ""))
             else:
                 out.append(self._prop(pad + "    ", "System.Boolean", "RetainNulls", "false",
                                       "Specifies whether zero-length strings are converted to nulls."))
@@ -961,15 +965,19 @@ class DataFlow:
             out.append(self._prop(pad + "    ", "System.Int32", "CommandTimeout", 0, "Command timeout in seconds."))
             out.append(self._prop(pad + "    ", "System.String", "OpenRowset", comp["table"],
                                   "Specifies the name of the database object used to open a rowset."))
+            out.append(self._prop(pad + "    ", "System.String", "OpenRowsetVariable", ""))
+            out.append(self._prop(pad + "    ", "System.String", "SqlCommand", ""))
             out.append(self._prop(pad + "    ", "System.Int32", "AccessMode", 3 if comp["fast_load"] else 0,
                                   "Specifies the mode used to access the database."))
             out.append(self._prop(pad + "    ", "System.Boolean", "FastLoadKeepIdentity",
                                   "true" if comp["keep_identity"] else "false", "Keep identity values."))
+            out.append(self._prop(pad + "    ", "System.Boolean", "FastLoadKeepNulls", "false"))
             out.append(self._prop(pad + "    ", "System.String", "FastLoadOptions", "TABLOCK,CHECK_CONSTRAINTS",
                                   "Options used with fast load."))
             out.append(self._prop(pad + "    ", "System.Int32", "FastLoadMaxInsertCommitSize", comp["batch_size"],
                                   "Commit size during data insertion."))
             out.append(self._prop(pad + "    ", "System.Int32", "DefaultCodePage", 1252, "Default code page."))
+            out.append(self._prop(pad + "    ", "System.Boolean", "AlwaysUseDefaultCodePage", "false"))
             out.append("%s  </properties>" % pad)
             out.append("%s  <connections>" % pad)
             out.append(

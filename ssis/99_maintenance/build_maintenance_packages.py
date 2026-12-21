@@ -10,6 +10,7 @@ Run:  python3 ssis/99_maintenance/build_maintenance_packages.py
 
 from __future__ import annotations
 
+import ntpath
 import os
 import sys
 
@@ -522,7 +523,7 @@ def build_mnt_archive_processedfiles():
         "Archive Each File",
         kind="foreach",
         enumerator={
-            "folder": os.path.join(project.INBOUND_ROOT, "processed"),
+            "folder": ntpath.join(project.INBOUND_ROOT, "processed"),
             "file_spec": "*.*",
         },
         folder_expression='@[$Project::InboundFileRoot] + "\\\\processed"',

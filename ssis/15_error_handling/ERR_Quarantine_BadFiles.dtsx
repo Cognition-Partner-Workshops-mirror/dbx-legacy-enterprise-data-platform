@@ -264,7 +264,7 @@
         DTS:ObjectName="ForeachFileEnumerator"
         DTS:CreationName="Microsoft.ForEachFileEnumerator">
         <DTS:ObjectData>
-          <FEFE Folder="C:\WWI\DEV\inbound\failed" FileSpec="*.*" FileNameRetrieval="1" Recurse="0" />
+          <FEFE Folder="C:\WWI\DEV\inbound/failed" FileSpec="*.*" FileNameRetrieval="1" Recurse="0" />
         </DTS:ObjectData>
       </DTS:ForEachEnumerator>
       <DTS:ForEachVariableMappings>
