@@ -630,113 +630,155 @@ def build_sls_load_quotaattainment():
 # ---------------------------------------------------------------------------
 
 PROMOTION_SQL = """
-SELECT  p.PromotionId
-,       p.PromotionCode
-,       p.PromotionName
-,       p.RegionCode
-,       p.StartDate
-,       p.EndDate
-,       p.DiscountTypeCode
-,       p.DiscountValue
-,       p.BudgetAmount
-,       r.SaleLineId
-,       r.InvoiceDate
-,       r.CustomerId
-,       r.StockItemId
-,       r.RedeemedAmount
-,       r.RedemptionChannelCode
-        /* Attribution window differs by region: NA gives credit for 30 days
-           after the promotion ends, EU only within the promotion window
-           because of consumer-protection rules, APAC for 14 days. */
-,       CASE p.RegionCode
-            WHEN 'NA'   THEN DATEADD(DAY, 30, p.EndDate)
-            WHEN 'APAC' THEN DATEADD(DAY, 14, p.EndDate)
-            ELSE p.EndDate
-        END                                             AS AttributionEndDate
-FROM    stg.Promotion AS p
-INNER JOIN stg.PromotionRedemption AS r
-        ON  r.PromotionId = p.PromotionId
-WHERE   p.LoadBatchId = ?
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @Mode nvarchar(10) = ?;
+DECLARE @AsOf date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+IF @Mode NOT IN (N'REGIONAL', N'STRICT')
+    THROW 50000, 'Invalid promotion attribution mode.', 1;
+
+SELECT r.PromotionRedemptionID, r.CustomerID, r.OrderID, r.CurrencyCode, r.DiscountValue,
+       p.PromotionID, p.PromotionCode, p.RegionCode, p.StartDate, p.EndDate,
+       p.BudgetAmount, p.BudgetCurrencyCode, d.[Promotion Key],
+       CONVERT(date, r.RedeemedWhen) AS RedeemedDate,
+       CASE WHEN r.CurrencyCode = N'USD' THEN 1 ELSE fx.ConversionRate END AS ReportingRate,
+       k.CategoryKey, k.ChannelKey, k.CategoryCount, k.ChannelCount, k.Units, k.Revenue,
+       DATEADD(day, CASE WHEN @Mode = N'STRICT' THEN 0 WHEN p.RegionCode = N'NA' THEN 30
+                         WHEN p.RegionCode = N'APAC' THEN 14 ELSE 0 END, p.EndDate) AS AttributionEnd
+INTO #Redemptions
+FROM WideWorldImporters.Sales.PromotionRedemptions AS r
+JOIN WideWorldImporters.Sales.Promotions AS p ON p.PromotionID = r.PromotionID
+OUTER APPLY (
+    SELECT TOP (1) d.[Promotion Key] FROM Dimension.Promotion AS d
+    WHERE d.[WWI Promotion ID] = p.PromotionID
+      AND CONVERT(date, r.RedeemedWhen) >= d.[Valid From] AND CONVERT(date, r.RedeemedWhen) < d.[Valid To]
+    ORDER BY d.[Valid From] DESC, d.[Promotion Key] DESC
+) AS d
+OUTER APPLY (
+    SELECT TOP (1) f.ConversionRate FROM WideWorldImporters_Staging.stg.FxRate AS f
+    WHERE f.FromCurrencyCode = r.CurrencyCode COLLATE DATABASE_DEFAULT AND f.ToCurrencyCode = N'USD'
+      AND f.RateTypeCode = N'SPOT' AND f.RateDate = CONVERT(date, r.RedeemedWhen)
+    ORDER BY f.IsTreasuryOverride DESC, f.BatchId DESC, f.StagingFxRateId DESC
+) AS fx
+OUTER APPLY (
+    SELECT MIN(i.[Product Category Key]) AS CategoryKey, MIN(o.[Sales Channel Key]) AS ChannelKey,
+           COUNT(DISTINCT COALESCE(i.[Product Category Key], 0)) AS CategoryCount,
+           COUNT(DISTINCT COALESCE(o.[Sales Channel Key], 0)) AS ChannelCount,
+           SUM(COALESCE(o.[Quantity Ordered], o.Quantity)) AS Units,
+           SUM(o.[Net Order Amount Reporting]) AS Revenue
+    FROM Fact.[Order] AS o
+    LEFT JOIN Dimension.[Stock Item] AS i ON i.[Stock Item Key] = o.[Stock Item Key]
+    WHERE o.[WWI Order ID] = r.OrderID AND o.[Promotion Key] = d.[Promotion Key]
+) AS k
+WHERE r.RedemptionStatus = N'APPLIED' AND r.RedeemedWhen < DATEADD(day, 1, @AsOf);
+
+SELECT *, CASE WHEN RedeemedDate < StartDate OR RedeemedDate > AttributionEnd THEN N'PROMOTION_SPILL'
+               WHEN [Promotion Key] IS NULL OR CategoryKey IS NULL OR CategoryCount <> 1
+                    OR ChannelCount <> 1 OR COALESCE(ReportingRate, 0) <= 0 THEN N'PROMOTION_LOOKUP' END AS RejectCode
+INTO #Classified FROM #Redemptions;
+
+BEGIN TRANSACTION;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Sales.PromotionRedemptions', CONVERT(nvarchar(20), PromotionRedemptionID), RejectCode,
+       CASE WHEN RejectCode = N'PROMOTION_SPILL' THEN N'Redemption outside its attribution window.'
+            ELSE N'Redemption has no unique order category and channel, promotion key, or reporting FX rate.' END, N'Fact'
+FROM #Classified WHERE RejectCode IS NOT NULL;
+DECLARE @Rejected int = @@ROWCOUNT;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Sales.Promotions', CONVERT(nvarchar(20), PromotionID), N'PROMOTION_OVER_BUDGET',
+       N'Attributed discounts exceed the promotion budget in the budget currency.', N'Fact'
+FROM #Classified
+WHERE RedeemedDate BETWEEN StartDate AND AttributionEnd
+GROUP BY PromotionID
+HAVING COUNT(CASE WHEN CurrencyCode = BudgetCurrencyCode THEN 1 END) = COUNT(*)
+   AND SUM(DiscountValue) > MAX(BudgetAmount);
+
+SELECT [Promotion Key], CategoryKey, ChannelKey, RegionCode, MAX(PromotionCode) AS PromotionCode,
+       MIN(StartDate) AS StartDate, MAX(EndDate) AS EndDate,
+       COUNT(DISTINCT CustomerID) AS Customers, SUM(DiscountValue * ReportingRate) AS Discount
+INTO #Discounts
+FROM #Classified WHERE RejectCode IS NULL
+GROUP BY [Promotion Key], CategoryKey, ChannelKey, RegionCode;
+
+SELECT [Promotion Key], CategoryKey, ChannelKey, RegionCode, SUM(Units) AS Units, SUM(Revenue) AS Revenue
+INTO #Orders
+FROM (
+    SELECT DISTINCT [Promotion Key], CategoryKey, ChannelKey, RegionCode, OrderID, Units, Revenue
+    FROM #Classified WHERE RejectCode IS NULL
+) AS o
+GROUP BY [Promotion Key], CategoryKey, ChannelKey, RegionCode;
+
+UPDATE target
+SET [Participating Customer Count] = s.Customers, [Discount Cost Reporting] = s.Discount,
+    [Promoted Units Sold] = o.Units, [Promotion Revenue Reporting] = o.Revenue,
+    [Refresh Batch Id] = @BatchId, [Refreshed Datetime] = SYSUTCDATETIME()
+FROM Aggregate.[Promotion Effectiveness] AS target
+JOIN #Discounts AS s ON s.[Promotion Key] = target.[Promotion Key] AND s.CategoryKey = target.[Product Category Key]
+    AND s.RegionCode COLLATE DATABASE_DEFAULT = target.[Region Code]
+    AND (s.ChannelKey = target.[Sales Channel Key] OR (s.ChannelKey IS NULL AND target.[Sales Channel Key] IS NULL))
+JOIN #Orders AS o ON o.[Promotion Key] = s.[Promotion Key] AND o.CategoryKey = s.CategoryKey
+    AND o.RegionCode = s.RegionCode AND (o.ChannelKey = s.ChannelKey OR (o.ChannelKey IS NULL AND s.ChannelKey IS NULL));
+DECLARE @Updated int = @@ROWCOUNT;
+
+INSERT INTO Aggregate.[Promotion Effectiveness]
+    ([Promotion Key], [Product Category Key], [Sales Channel Key], [Region Code], [Promotion Code],
+     [Promotion Start Date], [Promotion End Date], [Participating Customer Count], [Discount Cost Reporting],
+     [Promoted Units Sold], [Promotion Revenue Reporting], [Refresh Batch Id], [Refreshed Datetime])
+SELECT s.[Promotion Key], s.CategoryKey, s.ChannelKey, s.RegionCode, s.PromotionCode,
+       s.StartDate, s.EndDate, s.Customers, s.Discount, o.Units, o.Revenue, @BatchId, SYSUTCDATETIME()
+FROM #Discounts AS s
+JOIN #Orders AS o ON o.[Promotion Key] = s.[Promotion Key] AND o.CategoryKey = s.CategoryKey
+    AND o.RegionCode = s.RegionCode AND (o.ChannelKey = s.ChannelKey OR (o.ChannelKey IS NULL AND s.ChannelKey IS NULL))
+WHERE NOT EXISTS (
+    SELECT 1 FROM Aggregate.[Promotion Effectiveness] AS g WITH (UPDLOCK, HOLDLOCK)
+    WHERE g.[Promotion Key] = s.[Promotion Key] AND g.[Product Category Key] = s.CategoryKey
+      AND g.[Region Code] = s.RegionCode COLLATE DATABASE_DEFAULT
+      AND (g.[Sales Channel Key] = s.ChannelKey OR (g.[Sales Channel Key] IS NULL AND s.ChannelKey IS NULL))
+);
+DECLARE @Written int = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @Written, (SELECT COUNT(*) FROM #Redemptions), @Rejected, @Updated;
 """.strip()
 
 
 def build_sls_load_promotionredemption():
     pkg = new_package(
         "SLS_Load_PromotionRedemption",
-        "Attributes promotion redemptions to promotions and refreshes the promotion effectiveness "
-        "aggregate. Redemptions outside the region's attribution window are counted as spill and "
-        "reported separately so marketing cannot claim them, and over-budget promotions are "
-        "flagged for the commercial review.",
+        "Attributes applied redemptions using the regional promotion window, updates the "
+        "promotion effectiveness aggregate, and flags spill and over-budget promotions.",
         source_system="WWIOLTP",
         connections=(CONN_DW,),
-        extra_variables=[("SpillRedemptionCount", 0, "int"), ("OverBudgetPromotionCount", 0, "int")],
     )
     pkg.add_parameter("AttributionMode", "REGIONAL", dtype="string",
                       description="REGIONAL uses the per-region window; STRICT uses the promotion window only.")
-
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.PromotionRedemption"))
-
-    columns = [
-        int_col("PromotionId"), str_col("PromotionCode", 20), str_col("PromotionName", 100),
-        str_col("RegionCode", 4), date_col("StartDate"), date_col("EndDate"),
-        str_col("DiscountTypeCode", 10), money_col("DiscountValue"), money_col("BudgetAmount"),
-        int_col("SaleLineId"), date_col("InvoiceDate"), int_col("CustomerId"), int_col("StockItemId"),
-        money_col("RedeemedAmount"), str_col("RedemptionChannelCode", 10),
-        date_col("AttributionEndDate"),
-    ]
-    flow = DataFlow("Attribute Redemptions")
-    flow.oledb_source("stg Promotion Redemptions", CONN_STAGING, PROMOTION_SQL, columns, timeout=1200)
-    flow.derived_column("Classify Attribution", [
-        ("IsInWindow",
-         'InvoiceDate >= StartDate && InvoiceDate <= (@[$Package::AttributionMode] == "STRICT" ? '
-         'EndDate : AttributionEndDate) ? (DT_BOOL)1 : (DT_BOOL)0',
-         bool_col("IsInWindow")),
-        ("DiscountCostAmount",
-         'DiscountTypeCode == "PCT" ? RedeemedAmount * DiscountValue / 100 : DiscountValue',
-         money_col("DiscountCostAmount")),
-    ])
-    flow.conditional_split("Split Spill", [
-        ("Attributed", "IsInWindow == (DT_BOOL)1"),
-        ("Spill", "IsInWindow == (DT_BOOL)0"),
-    ])
-    flow.aggregate("Summarise Promotion", ["PromotionId", "PromotionCode", "RegionCode"],
-                   [("RedeemedAmount", "RedeemedAmount", "SUM"),
-                    ("DiscountCostAmount", "DiscountCostAmount", "SUM"),
-                    ("SaleLineId", "RedemptionCount", "COUNT"),
-                    ("CustomerId", "RedeemingCustomerCount", "COUNTDISTINCT")])
-    flow.row_count("Count Promotion Rows", "User::RowsInserted")
-    flow.oledb_destination("Aggregate Promotion Effectiveness", CONN_DW,
-                           "[Aggregate].[Promotion Effectiveness]", batch_size=10000)
-    flow.branch_destination("work PromotionSpill", CONN_STAGING, "[work].[PromotionSpill]",
-                            "Split Spill", "Spill")
-    attribute = pkg.add(DataFlowTask(flow))
-
-    budget = pkg.add(ExecuteSql(
-        "Flag Over Budget Promotions",
+    refresh = pkg.add(ExecuteSql(
+        "Refresh Promotion Redemption",
         CONN_DW,
-        "UPDATE pe SET [Budget Status] = N'OVER' "
-        "FROM Aggregate.[Promotion Effectiveness] AS pe "
-        "INNER JOIN (SELECT PromotionId, BudgetAmount FROM stg.Promotion) AS b "
-        "        ON b.PromotionId = pe.[Promotion ID] "
-        "WHERE pe.[Discount Cost Amount] > b.BudgetAmount;",
-    ))
-    spill = pkg.add(ExecuteSql(
-        "Count Spill Redemptions",
-        CONN_STAGING,
-        "SELECT COUNT(*) AS SpillRedemptions FROM work.PromotionSpill;",
+        PROMOTION_SQL,
         result_type="ResultSetType_SingleRow",
-        result_bindings=[("0", "User::SpillRedemptionCount")],
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::AttributionMode", 1, "NVARCHAR"),
+        ],
+        result_bindings=[
+            ("0", "User::RowsInserted"),
+            ("1", "User::RowsRead"),
+            ("2", "User::RowsRejected"),
+            ("3", "User::RowsUpdated"),
+        ],
+        timeout=1200,
     ))
     counts = pkg.add(log_row_count("Aggregate.Promotion Effectiveness"))
     done = pkg.add(log_package_success())
-
-    pkg.link(start, clear)
-    pkg.link(clear, attribute)
-    pkg.link(attribute, budget)
-    pkg.link(budget, spill, value="Completion")
-    pkg.link(spill, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, refresh, counts, done)
     return pkg
 
 

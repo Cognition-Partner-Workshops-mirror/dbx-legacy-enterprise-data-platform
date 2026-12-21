@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{E373B6A5-9FD2-9FBE-7C9E-EADA279AC424}"
-  DTS:Description="Attributes promotion redemptions to promotions and refreshes the promotion effectiveness aggregate. Redemptions outside the region's attribution window are counted as spill and reported separately so marketing cannot claim them, and over-budget promotions are flagged for the commercial review."
+  DTS:Description="Attributes applied redemptions using the regional promotion window, updates the promotion effectiveness aggregate, and flags spill and over-budget promotions."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -151,24 +151,6 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::SpillRedemptionCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{EF0AB335-291A-4B34-DE8C-2A359F364C29}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="SpillRedemptionCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::OverBudgetPromotionCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{A1013A9C-8255-D4DF-1D54-DF8C7C39961F}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="OverBudgetPromotionCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
@@ -197,421 +179,30 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Truncate work_PromotionRedemption"
+      DTS:refId="Package\Refresh Promotion Redemption"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{86F8851B-9D44-92AA-7F54-463B51A934E0}"
+      DTS:DTSID="{762A166F-B7B0-BDDD-CAE1-9567385C9372}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Truncate work_PromotionRedemption"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="TRUNCATE TABLE work.PromotionRedemption;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Attribute Redemptions"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{FD1DB789-5BD5-5854-CCEC-13FCC9A71063}"
-      DTS:ExecutableType="Microsoft.Pipeline"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Attribute Redemptions"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Attribute Redemptions\stg Promotion Redemptions" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="stg Promotion Redemptions" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">1200</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  p.PromotionId
-,       p.PromotionCode
-,       p.PromotionName
-,       p.RegionCode
-,       p.StartDate
-,       p.EndDate
-,       p.DiscountTypeCode
-,       p.DiscountValue
-,       p.BudgetAmount
-,       r.SaleLineId
-,       r.InvoiceDate
-,       r.CustomerId
-,       r.StockItemId
-,       r.RedeemedAmount
-,       r.RedemptionChannelCode
-        /* Attribution window differs by region: NA gives credit for 30 days
-           after the promotion ends, EU only within the promotion window
-           because of consumer-protection rules, APAC for 14 days. */
-,       CASE p.RegionCode
-            WHEN 'NA'   THEN DATEADD(DAY, 30, p.EndDate)
-            WHEN 'APAC' THEN DATEADD(DAY, 14, p.EndDate)
-            ELSE p.EndDate
-        END                                             AS AttributionEndDate
-FROM    stg.Promotion AS p
-INNER JOIN stg.PromotionRedemption AS r
-        ON  r.PromotionId = p.PromotionId
-WHERE   p.LoadBatchId = ?</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\Attribute Redemptions\stg Promotion Redemptions.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[PromotionId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionId]" name="PromotionId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionCode]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[PromotionCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionCode]" name="PromotionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionName]" dataType="wstr" length="100" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[PromotionName]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionName]" name="PromotionName" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[StartDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[StartDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[StartDate]" name="StartDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[EndDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[EndDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[EndDate]" name="EndDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[DiscountTypeCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[DiscountTypeCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[DiscountTypeCode]" name="DiscountTypeCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[DiscountValue]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[DiscountValue]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[DiscountValue]" name="DiscountValue" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[BudgetAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[BudgetAmount]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[BudgetAmount]" name="BudgetAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[SaleLineId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[SaleLineId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[SaleLineId]" name="SaleLineId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[InvoiceDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[InvoiceDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[InvoiceDate]" name="InvoiceDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[CustomerId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[CustomerId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[CustomerId]" name="CustomerId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[StockItemId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[StockItemId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[StockItemId]" name="StockItemId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedeemedAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[RedeemedAmount]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedeemedAmount]" name="RedeemedAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedemptionChannelCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[RedemptionChannelCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedemptionChannelCode]" name="RedemptionChannelCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[AttributionEndDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[AttributionEndDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[AttributionEndDate]" name="AttributionEndDate" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[PromotionId]" dataType="i4" name="PromotionId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[PromotionCode]" dataType="wstr" length="20" name="PromotionCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[PromotionName]" dataType="wstr" length="100" name="PromotionName" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[StartDate]" dataType="dbTimeStamp" name="StartDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[EndDate]" dataType="dbTimeStamp" name="EndDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[DiscountTypeCode]" dataType="wstr" length="10" name="DiscountTypeCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[DiscountValue]" dataType="numeric" precision="18" scale="2" name="DiscountValue" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[BudgetAmount]" dataType="numeric" precision="18" scale="2" name="BudgetAmount" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[SaleLineId]" dataType="i4" name="SaleLineId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[InvoiceDate]" dataType="dbTimeStamp" name="InvoiceDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[CustomerId]" dataType="i4" name="CustomerId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[StockItemId]" dataType="i4" name="StockItemId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[RedeemedAmount]" dataType="numeric" precision="18" scale="2" name="RedeemedAmount" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[RedemptionChannelCode]" dataType="wstr" length="10" name="RedemptionChannelCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].ExternalColumns[AttributionEndDate]" dataType="dbTimeStamp" name="AttributionEndDate" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[PromotionId]" dataType="i4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[PromotionId]" name="PromotionId" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[PromotionCode]" dataType="wstr" length="20" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[PromotionCode]" name="PromotionCode" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[PromotionName]" dataType="wstr" length="100" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[PromotionName]" name="PromotionName" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[StartDate]" dataType="dbTimeStamp" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[StartDate]" name="StartDate" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[EndDate]" dataType="dbTimeStamp" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[EndDate]" name="EndDate" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[DiscountTypeCode]" dataType="wstr" length="10" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[DiscountTypeCode]" name="DiscountTypeCode" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[DiscountValue]" dataType="numeric" precision="18" scale="2" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[DiscountValue]" name="DiscountValue" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[BudgetAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[BudgetAmount]" name="BudgetAmount" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[SaleLineId]" dataType="i4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[SaleLineId]" name="SaleLineId" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[InvoiceDate]" dataType="dbTimeStamp" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[InvoiceDate]" name="InvoiceDate" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[CustomerId]" dataType="i4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[CustomerId]" name="CustomerId" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[StockItemId]" dataType="i4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[StockItemId]" name="StockItemId" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[RedeemedAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[RedeemedAmount]" name="RedeemedAmount" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[RedemptionChannelCode]" dataType="wstr" length="10" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[RedemptionChannelCode]" name="RedemptionChannelCode" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[AttributionEndDate]" dataType="dbTimeStamp" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[AttributionEndDate]" name="AttributionEndDate" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Attribute Redemptions\Classify Attribution" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Classify Attribution" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Attribute Redemptions\Classify Attribution.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Attribute Redemptions\Classify Attribution.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[IsInWindow]" dataType="bool" lineageId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[IsInWindow]" name="IsInWindow">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">InvoiceDate &gt;= StartDate &amp;&amp; InvoiceDate &lt;= (@[$Package::AttributionMode] == "STRICT" ? EndDate : AttributionEndDate) ? (DT_BOOL)1 : (DT_BOOL)0</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">InvoiceDate &gt;= StartDate &amp;&amp; InvoiceDate &lt;= (@[$Package::AttributionMode] == "STRICT" ? EndDate : AttributionEndDate) ? (DT_BOOL)1 : (DT_BOOL)0</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[DiscountCostAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[DiscountCostAmount]" name="DiscountCostAmount">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">DiscountTypeCode == "PCT" ? RedeemedAmount * DiscountValue / 100 : DiscountValue</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">DiscountTypeCode == "PCT" ? RedeemedAmount * DiscountValue / 100 : DiscountValue</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Attribute Redemptions\Split Spill" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name="Split Spill">
-            <inputs>
-              <input refId="Package\Attribute Redemptions\Split Spill.Inputs[Conditional Split Input]" name="Conditional Split Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\Split Spill.Outputs[Attributed]" exclusionGroup="1" name="Attributed" synchronousInputId="Package\Attribute Redemptions\Split Spill.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">IsInWindow == (DT_BOOL)1</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">IsInWindow == (DT_BOOL)1</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">0</property>
-                </properties>
-              </output>
-              <output refId="Package\Attribute Redemptions\Split Spill.Outputs[Spill]" exclusionGroup="1" name="Spill" synchronousInputId="Package\Attribute Redemptions\Split Spill.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">IsInWindow == (DT_BOOL)0</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">IsInWindow == (DT_BOOL)0</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">1</property>
-                </properties>
-              </output>
-              <output refId="Package\Attribute Redemptions\Split Spill.Outputs[Default]" exclusionGroup="1" isDefaultOut="true" name="Default" synchronousInputId="Package\Attribute Redemptions\Split Spill.Inputs[Conditional Split Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Attribute Redemptions\Summarise Promotion" componentClassID="Microsoft.Aggregate" description="Aggregate" name="Summarise Promotion" version="2">
-            <inputs>
-              <input refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1]" name="Aggregate Input 1">
-                <inputColumns>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[PromotionId]" cachedName="PromotionId" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionId]" name="PromotionId">
-                    <properties>
-                      <property dataType="System.Int32" description="Group by." name="AggregationType">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[PromotionCode]" cachedName="PromotionCode" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionCode]" name="PromotionCode">
-                    <properties>
-                      <property dataType="System.Int32" description="Group by." name="AggregationType">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[RegionCode]" cachedName="RegionCode" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode">
-                    <properties>
-                      <property dataType="System.Int32" description="Group by." name="AggregationType">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[RedeemedAmount]" cachedName="RedeemedAmount" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedeemedAmount]" name="RedeemedAmount">
-                    <properties>
-                      <property dataType="System.Int32" description="SUM" name="AggregationType">1</property>
-                      <property dataType="System.String" description="Output column." name="AggregationColumnName">RedeemedAmount</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[DiscountCostAmount]" cachedName="DiscountCostAmount" lineageId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[DiscountCostAmount]" name="DiscountCostAmount">
-                    <properties>
-                      <property dataType="System.Int32" description="SUM" name="AggregationType">1</property>
-                      <property dataType="System.String" description="Output column." name="AggregationColumnName">DiscountCostAmount</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[SaleLineId]" cachedName="SaleLineId" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[SaleLineId]" name="SaleLineId">
-                    <properties>
-                      <property dataType="System.Int32" description="COUNT" name="AggregationType">1</property>
-                      <property dataType="System.String" description="Output column." name="AggregationColumnName">RedemptionCount</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1].Columns[CustomerId]" cachedName="CustomerId" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[CustomerId]" name="CustomerId">
-                    <properties>
-                      <property dataType="System.Int32" description="COUNTDISTINCT" name="AggregationType">1</property>
-                      <property dataType="System.String" description="Output column." name="AggregationColumnName">RedeemingCustomerCount</property>
-                    </properties>
-                  </inputColumn>
-                </inputColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1]" name="Aggregate Output 1">
-                <outputColumns>
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[PromotionId]" dataType="i4" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[PromotionId]" name="PromotionId" />
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[PromotionCode]" dataType="wstr" length="20" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[PromotionCode]" name="PromotionCode" />
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RegionCode]" dataType="wstr" length="4" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedeemedAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedeemedAmount]" name="RedeemedAmount" />
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[DiscountCostAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[DiscountCostAmount]" name="DiscountCostAmount" />
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedemptionCount]" dataType="i4" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedemptionCount]" name="RedemptionCount" />
-                  <outputColumn refId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedeemingCustomerCount]" dataType="i4" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedeemingCustomerCount]" name="RedeemingCustomerCount" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Attribute Redemptions\Count Promotion Rows" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Promotion Rows">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsInserted</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Attribute Redemptions\Count Promotion Rows.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\Count Promotion Rows.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Attribute Redemptions\Count Promotion Rows.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="Aggregate Promotion Effectiveness" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Aggregate].[Promotion Effectiveness]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].Columns[PromotionId]" cachedDataType="i4" cachedName="PromotionId" externalMetadataColumnId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[PromotionId]" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[PromotionId]" name="PromotionId" />
-                  <inputColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].Columns[PromotionCode]" cachedDataType="wstr" cachedLength="20" cachedName="PromotionCode" externalMetadataColumnId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[PromotionCode]" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[PromotionCode]" name="PromotionCode" />
-                  <inputColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" externalMetadataColumnId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].Columns[RedeemedAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="RedeemedAmount" externalMetadataColumnId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[RedeemedAmount]" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[RedeemedAmount]" name="RedeemedAmount" />
-                  <inputColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].Columns[DiscountCostAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="DiscountCostAmount" externalMetadataColumnId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[DiscountCostAmount]" lineageId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1].Columns[DiscountCostAmount]" name="DiscountCostAmount" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[PromotionId]" dataType="i4" name="PromotionId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[PromotionCode]" dataType="wstr" length="20" name="PromotionCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[RedeemedAmount]" dataType="numeric" precision="18" scale="2" name="RedeemedAmount" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input].ExternalColumns[DiscountCostAmount]" dataType="numeric" precision="18" scale="2" name="DiscountCostAmount" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\Attribute Redemptions\work PromotionSpill" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="work PromotionSpill" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[work].[PromotionSpill]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Attribute Redemptions\work PromotionSpill.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[PromotionId]" cachedDataType="i4" cachedName="PromotionId" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[PromotionId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionId]" name="PromotionId" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[PromotionCode]" cachedDataType="wstr" cachedLength="20" cachedName="PromotionCode" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[PromotionCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionCode]" name="PromotionCode" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[PromotionName]" cachedDataType="wstr" cachedLength="100" cachedName="PromotionName" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[PromotionName]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[PromotionName]" name="PromotionName" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[StartDate]" cachedDataType="dbTimeStamp" cachedName="StartDate" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[StartDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[StartDate]" name="StartDate" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[EndDate]" cachedDataType="dbTimeStamp" cachedName="EndDate" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[EndDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[EndDate]" name="EndDate" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[DiscountTypeCode]" cachedDataType="wstr" cachedLength="10" cachedName="DiscountTypeCode" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[DiscountTypeCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[DiscountTypeCode]" name="DiscountTypeCode" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[DiscountValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="DiscountValue" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[DiscountValue]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[DiscountValue]" name="DiscountValue" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[BudgetAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="BudgetAmount" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[BudgetAmount]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[BudgetAmount]" name="BudgetAmount" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[SaleLineId]" cachedDataType="i4" cachedName="SaleLineId" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[SaleLineId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[SaleLineId]" name="SaleLineId" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[InvoiceDate]" cachedDataType="dbTimeStamp" cachedName="InvoiceDate" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[InvoiceDate]" name="InvoiceDate" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[CustomerId]" cachedDataType="i4" cachedName="CustomerId" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[CustomerId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[CustomerId]" name="CustomerId" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[StockItemId]" cachedDataType="i4" cachedName="StockItemId" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[StockItemId]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[StockItemId]" name="StockItemId" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[RedeemedAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="RedeemedAmount" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[RedeemedAmount]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedeemedAmount]" name="RedeemedAmount" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[RedemptionChannelCode]" cachedDataType="wstr" cachedLength="10" cachedName="RedemptionChannelCode" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[RedemptionChannelCode]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[RedemptionChannelCode]" name="RedemptionChannelCode" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[AttributionEndDate]" cachedDataType="dbTimeStamp" cachedName="AttributionEndDate" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[AttributionEndDate]" lineageId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output].Columns[AttributionEndDate]" name="AttributionEndDate" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[IsInWindow]" cachedDataType="bool" cachedName="IsInWindow" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[IsInWindow]" lineageId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[IsInWindow]" name="IsInWindow" />
-                  <inputColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].Columns[DiscountCostAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="DiscountCostAmount" externalMetadataColumnId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[DiscountCostAmount]" lineageId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output].Columns[DiscountCostAmount]" name="DiscountCostAmount" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[PromotionId]" dataType="i4" name="PromotionId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[PromotionCode]" dataType="wstr" length="20" name="PromotionCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[PromotionName]" dataType="wstr" length="100" name="PromotionName" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[StartDate]" dataType="dbTimeStamp" name="StartDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[EndDate]" dataType="dbTimeStamp" name="EndDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[DiscountTypeCode]" dataType="wstr" length="10" name="DiscountTypeCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[DiscountValue]" dataType="numeric" precision="18" scale="2" name="DiscountValue" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[BudgetAmount]" dataType="numeric" precision="18" scale="2" name="BudgetAmount" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[SaleLineId]" dataType="i4" name="SaleLineId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceDate]" dataType="dbTimeStamp" name="InvoiceDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[CustomerId]" dataType="i4" name="CustomerId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[StockItemId]" dataType="i4" name="StockItemId" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[RedeemedAmount]" dataType="numeric" precision="18" scale="2" name="RedeemedAmount" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[RedemptionChannelCode]" dataType="wstr" length="10" name="RedemptionChannelCode" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[AttributionEndDate]" dataType="dbTimeStamp" name="AttributionEndDate" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[IsInWindow]" dataType="bool" name="IsInWindow" />
-                  <externalMetadataColumn refId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input].ExternalColumns[DiscountCostAmount]" dataType="numeric" precision="18" scale="2" name="DiscountCostAmount" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Attribute Redemptions\work PromotionSpill.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Attribute Redemptions.Paths[OLE DB Source Output]" endId="Package\Attribute Redemptions\Classify Attribution.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Attribute Redemptions\stg Promotion Redemptions.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Attribute Redemptions.Paths[Derived Column Output]" endId="Package\Attribute Redemptions\Split Spill.Inputs[Conditional Split Input]" name="Derived Column Output" startId="Package\Attribute Redemptions\Classify Attribution.Outputs[Derived Column Output]" />
-          <path refId="Package\Attribute Redemptions.Paths[Attributed]" endId="Package\Attribute Redemptions\Summarise Promotion.Inputs[Aggregate Input 1]" name="Attributed" startId="Package\Attribute Redemptions\Split Spill.Outputs[Attributed]" />
-          <path refId="Package\Attribute Redemptions.Paths[Aggregate Output 1]" endId="Package\Attribute Redemptions\Count Promotion Rows.Inputs[Row Count Input]" name="Aggregate Output 1" startId="Package\Attribute Redemptions\Summarise Promotion.Outputs[Aggregate Output 1]" />
-          <path refId="Package\Attribute Redemptions.Paths[Row Count Output]" endId="Package\Attribute Redemptions\Aggregate Promotion Effectiveness.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Attribute Redemptions\Count Promotion Rows.Outputs[Row Count Output]" />
-          <path refId="Package\Attribute Redemptions.Paths[Spill]" endId="Package\Attribute Redemptions\work PromotionSpill.Inputs[OLE DB Destination Input]" name="Spill" startId="Package\Attribute Redemptions\Split Spill.Outputs[Spill]" />
-        </paths>
-      </pipeline>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Flag Over Budget Promotions"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{9F8AB3B6-1373-A4C8-BCDE-79241F588B22}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Flag Over Budget Promotions"
+      DTS:ObjectName="Refresh Promotion Redemption"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="UPDATE pe SET [Budget Status] = N'OVER' FROM Aggregate.[Promotion Effectiveness] AS pe INNER JOIN (SELECT PromotionId, BudgetAmount FROM stg.Promotion) AS b         ON b.PromotionId = pe.[Promotion ID] WHERE pe.[Discount Cost Amount] &gt; b.BudgetAmount;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Count Spill Redemptions"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{BE24844C-80EB-752A-9DD1-E5BD21768D9B}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Count Spill Redemptions"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS SpillRedemptions FROM work.PromotionSpill;"
+        SQLTask:SqlStatementSource="SET NOCOUNT ON;&#10;SET XACT_ABORT ON;&#10;DECLARE @BatchId bigint = ?, @Mode nvarchar(10) = ?;&#10;DECLARE @AsOf date = (&#10;    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId&#10;);&#10;IF @Mode NOT IN (N'REGIONAL', N'STRICT')&#10;    THROW 50000, 'Invalid promotion attribution mode.', 1;&#10;&#10;SELECT r.PromotionRedemptionID, r.CustomerID, r.OrderID, r.CurrencyCode, r.DiscountValue,&#10;       p.PromotionID, p.PromotionCode, p.RegionCode, p.StartDate, p.EndDate,&#10;       p.BudgetAmount, p.BudgetCurrencyCode, d.[Promotion Key],&#10;       CONVERT(date, r.RedeemedWhen) AS RedeemedDate,&#10;       CASE WHEN r.CurrencyCode = N'USD' THEN 1 ELSE fx.ConversionRate END AS ReportingRate,&#10;       k.CategoryKey, k.ChannelKey, k.CategoryCount, k.ChannelCount, k.Units, k.Revenue,&#10;       DATEADD(day, CASE WHEN @Mode = N'STRICT' THEN 0 WHEN p.RegionCode = N'NA' THEN 30&#10;                         WHEN p.RegionCode = N'APAC' THEN 14 ELSE 0 END, p.EndDate) AS AttributionEnd&#10;INTO #Redemptions&#10;FROM WideWorldImporters.Sales.PromotionRedemptions AS r&#10;JOIN WideWorldImporters.Sales.Promotions AS p ON p.PromotionID = r.PromotionID&#10;OUTER APPLY (&#10;    SELECT TOP (1) d.[Promotion Key] FROM Dimension.Promotion AS d&#10;    WHERE d.[WWI Promotion ID] = p.PromotionID&#10;      AND CONVERT(date, r.RedeemedWhen) &gt;= d.[Valid From] AND CONVERT(date, r.RedeemedWhen) &lt; d.[Valid To]&#10;    ORDER BY d.[Valid From] DESC, d.[Promotion Key] DESC&#10;) AS d&#10;OUTER APPLY (&#10;    SELECT TOP (1) f.ConversionRate FROM WideWorldImporters_Staging.stg.FxRate AS f&#10;    WHERE f.FromCurrencyCode = r.CurrencyCode COLLATE DATABASE_DEFAULT AND f.ToCurrencyCode = N'USD'&#10;      AND f.RateTypeCode = N'SPOT' AND f.RateDate = CONVERT(date, r.RedeemedWhen)&#10;    ORDER BY f.IsTreasuryOverride DESC, f.BatchId DESC, f.StagingFxRateId DESC&#10;) AS fx&#10;OUTER APPLY (&#10;    SELECT MIN(i.[Product Category Key]) AS CategoryKey, MIN(o.[Sales Channel Key]) AS ChannelKey,&#10;           COUNT(DISTINCT COALESCE(i.[Product Category Key], 0)) AS CategoryCount,&#10;           COUNT(DISTINCT COALESCE(o.[Sales Channel Key], 0)) AS ChannelCount,&#10;           SUM(COALESCE(o.[Quantity Ordered], o.Quantity)) AS Units,&#10;           SUM(o.[Net Order Amount Reporting]) AS Revenue&#10;    FROM Fact.[Order] AS o&#10;    LEFT JOIN Dimension.[Stock Item] AS i ON i.[Stock Item Key] = o.[Stock Item Key]&#10;    WHERE o.[WWI Order ID] = r.OrderID AND o.[Promotion Key] = d.[Promotion Key]&#10;) AS k&#10;WHERE r.RedemptionStatus = N'APPLIED' AND r.RedeemedWhen &lt; DATEADD(day, 1, @AsOf);&#10;&#10;SELECT *, CASE WHEN RedeemedDate &lt; StartDate OR RedeemedDate &gt; AttributionEnd THEN N'PROMOTION_SPILL'&#10;               WHEN [Promotion Key] IS NULL OR CategoryKey IS NULL OR CategoryCount &lt;&gt; 1&#10;                    OR ChannelCount &lt;&gt; 1 OR COALESCE(ReportingRate, 0) &lt;= 0 THEN N'PROMOTION_LOOKUP' END AS RejectCode&#10;INTO #Classified FROM #Redemptions;&#10;&#10;BEGIN TRANSACTION;&#10;&#10;INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord&#10;    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)&#10;SELECT @BatchId, N'Sales.PromotionRedemptions', CONVERT(nvarchar(20), PromotionRedemptionID), RejectCode,&#10;       CASE WHEN RejectCode = N'PROMOTION_SPILL' THEN N'Redemption outside its attribution window.'&#10;            ELSE N'Redemption has no unique order category and channel, promotion key, or reporting FX rate.' END, N'Fact'&#10;FROM #Classified WHERE RejectCode IS NOT NULL;&#10;DECLARE @Rejected int = @@ROWCOUNT;&#10;&#10;INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord&#10;    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)&#10;SELECT @BatchId, N'Sales.Promotions', CONVERT(nvarchar(20), PromotionID), N'PROMOTION_OVER_BUDGET',&#10;       N'Attributed discounts exceed the promotion budget in the budget currency.', N'Fact'&#10;FROM #Classified&#10;WHERE RedeemedDate BETWEEN StartDate AND AttributionEnd&#10;GROUP BY PromotionID&#10;HAVING COUNT(CASE WHEN CurrencyCode = BudgetCurrencyCode THEN 1 END) = COUNT(*)&#10;   AND SUM(DiscountValue) &gt; MAX(BudgetAmount);&#10;&#10;SELECT [Promotion Key], CategoryKey, ChannelKey, RegionCode, MAX(PromotionCode) AS PromotionCode,&#10;       MIN(StartDate) AS StartDate, MAX(EndDate) AS EndDate,&#10;       COUNT(DISTINCT CustomerID) AS Customers, SUM(DiscountValue * ReportingRate) AS Discount&#10;INTO #Discounts&#10;FROM #Classified WHERE RejectCode IS NULL&#10;GROUP BY [Promotion Key], CategoryKey, ChannelKey, RegionCode;&#10;&#10;SELECT [Promotion Key], CategoryKey, ChannelKey, RegionCode, SUM(Units) AS Units, SUM(Revenue) AS Revenue&#10;INTO #Orders&#10;FROM (&#10;    SELECT DISTINCT [Promotion Key], CategoryKey, ChannelKey, RegionCode, OrderID, Units, Revenue&#10;    FROM #Classified WHERE RejectCode IS NULL&#10;) AS o&#10;GROUP BY [Promotion Key], CategoryKey, ChannelKey, RegionCode;&#10;&#10;UPDATE target&#10;SET [Participating Customer Count] = s.Customers, [Discount Cost Reporting] = s.Discount,&#10;    [Promoted Units Sold] = o.Units, [Promotion Revenue Reporting] = o.Revenue,&#10;    [Refresh Batch Id] = @BatchId, [Refreshed Datetime] = SYSUTCDATETIME()&#10;FROM Aggregate.[Promotion Effectiveness] AS target&#10;JOIN #Discounts AS s ON s.[Promotion Key] = target.[Promotion Key] AND s.CategoryKey = target.[Product Category Key]&#10;    AND s.RegionCode COLLATE DATABASE_DEFAULT = target.[Region Code]&#10;    AND (s.ChannelKey = target.[Sales Channel Key] OR (s.ChannelKey IS NULL AND target.[Sales Channel Key] IS NULL))&#10;JOIN #Orders AS o ON o.[Promotion Key] = s.[Promotion Key] AND o.CategoryKey = s.CategoryKey&#10;    AND o.RegionCode = s.RegionCode AND (o.ChannelKey = s.ChannelKey OR (o.ChannelKey IS NULL AND s.ChannelKey IS NULL));&#10;DECLARE @Updated int = @@ROWCOUNT;&#10;&#10;INSERT INTO Aggregate.[Promotion Effectiveness]&#10;    ([Promotion Key], [Product Category Key], [Sales Channel Key], [Region Code], [Promotion Code],&#10;     [Promotion Start Date], [Promotion End Date], [Participating Customer Count], [Discount Cost Reporting],&#10;     [Promoted Units Sold], [Promotion Revenue Reporting], [Refresh Batch Id], [Refreshed Datetime])&#10;SELECT s.[Promotion Key], s.CategoryKey, s.ChannelKey, s.RegionCode, s.PromotionCode,&#10;       s.StartDate, s.EndDate, s.Customers, s.Discount, o.Units, o.Revenue, @BatchId, SYSUTCDATETIME()&#10;FROM #Discounts AS s&#10;JOIN #Orders AS o ON o.[Promotion Key] = s.[Promotion Key] AND o.CategoryKey = s.CategoryKey&#10;    AND o.RegionCode = s.RegionCode AND (o.ChannelKey = s.ChannelKey OR (o.ChannelKey IS NULL AND s.ChannelKey IS NULL))&#10;WHERE NOT EXISTS (&#10;    SELECT 1 FROM Aggregate.[Promotion Effectiveness] AS g WITH (UPDLOCK, HOLDLOCK)&#10;    WHERE g.[Promotion Key] = s.[Promotion Key] AND g.[Product Category Key] = s.CategoryKey&#10;      AND g.[Region Code] = s.RegionCode COLLATE DATABASE_DEFAULT&#10;      AND (g.[Sales Channel Key] = s.ChannelKey OR (g.[Sales Channel Key] IS NULL AND s.ChannelKey IS NULL))&#10;);&#10;DECLARE @Written int = @@ROWCOUNT;&#10;COMMIT TRANSACTION;&#10;&#10;SELECT @Written, (SELECT COUNT(*) FROM #Redemptions), @Rejected, @Updated;"
         SQLTask:ResultType="ResultSetType_SingleRow"
-        SQLTask:TimeOut="0"
+        SQLTask:TimeOut="1200"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::SpillRedemptionCount" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::AttributionMode" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsInserted" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="2" SQLTask:DtsVariableName="User::RowsRejected" />
+        <SQLTask:ResultBinding SQLTask:ResultName="3" SQLTask:DtsVariableName="User::RowsUpdated" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -677,47 +268,22 @@ WHERE   p.LoadBatchId = ?</property>
       DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Truncate work_PromotionRedemption" />
+      DTS:To="Package\Refresh Promotion Redemption" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Truncate work_PromotionRedemption"
+      DTS:From="Package\Refresh Promotion Redemption"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Attribute Redemptions" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Attribute Redemptions"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Flag Over Budget Promotions" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Flag Over Budget Promotions"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:Value="2"
-      DTS:To="Package\Count Spill Redemptions" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Count Spill Redemptions"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
