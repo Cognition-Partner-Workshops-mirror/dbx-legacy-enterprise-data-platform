@@ -181,115 +181,123 @@ def build_fin_load_apaging():
 # ---------------------------------------------------------------------------
 
 GL_SQL = """
-SELECT  gl.GlJournalLineId
-,       gl.JournalNumber
-,       gl.JournalLineNumber
-,       gl.LedgerCode
-,       gl.CostCentreCode
-,       gl.AccountCode
-,       gl.PostingDate
-,       gl.AccountingPeriod
-,       gl.CurrencyCode
-,       gl.EnteredDebitAmount
-,       gl.EnteredCreditAmount
-,       gl.SourceSubledgerCode
-,       gl.SourceDocumentNumber
-        /* The ERP stores the ledger's functional currency amount only when the
-           journal is not in the ledger currency, so the ETL has always had to
-           fall back to the entered amount. */
-,       ISNULL(gl.FunctionalDebitAmount, gl.EnteredDebitAmount)   AS FunctionalDebitAmount
-,       ISNULL(gl.FunctionalCreditAmount, gl.EnteredCreditAmount) AS FunctionalCreditAmount
-,       CASE
-            WHEN gl.LedgerCode LIKE 'EU%'   THEN 'VAT'
-            WHEN gl.LedgerCode LIKE 'APAC%' THEN 'GST'
-            ELSE 'SALESTAX'
-        END                                                       AS TaxRegimeCode
-FROM    stg.GlJournalLine AS gl
-INNER JOIN etl.Configuration AS cfg
-        ON  cfg.ConfigurationKey = 'Finance.OpenPeriod.' + gl.LedgerCode
-        AND cfg.ConfigurationValue = gl.AccountingPeriod
-WHERE   gl.JournalStatusCode = 'POSTED'
-AND     gl.LoadBatchId = ?
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @Period nvarchar(20) = NULLIF(?, N'1900-01');
+DECLARE @AllowUnbalanced bit = ?;
+DECLARE @Environment nvarchar(10), @BusinessDate date, @RowsInserted int;
+SELECT @Environment = EnvironmentCode, @BusinessDate = BusinessDate
+FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId;
+
+SELECT gl.*,
+       COALESCE(gl.PostedDate, gl.EffectiveDate) AS PostingDate,
+       COALESCE(gl.AccountedDebitAmount, gl.EnteredDebitAmount, 0) AS Debit,
+       COALESCE(gl.AccountedCreditAmount, gl.EnteredCreditAmount, 0) AS Credit,
+       CASE WHEN gl.RegionCode = N'EU' THEN gl.LedgerCode
+            ELSE COALESCE(gl.GlAccountSegment1, LEFT(gl.LedgerCode, 4)) END AS LegalEntity,
+       cfg.ConfigurationValue AS OpenPeriod
+INTO #Posted
+FROM WideWorldImporters_Staging.stg.GlJournalLine AS gl
+OUTER APPLY (
+    SELECT TOP (1) c.ConfigurationValue
+    FROM WideWorldImporters_Staging.etl.Configuration AS c
+    WHERE c.ConfigurationKey = N'Finance.OpenPeriod.' + gl.LedgerCode
+      AND c.EnvironmentCode IN (@Environment, N'ALL')
+    ORDER BY CASE WHEN c.EnvironmentCode = @Environment THEN 0 ELSE 1 END
+) AS cfg
+WHERE gl.BatchId = @BatchId AND gl.IsPosted = 1;
+
+IF @AllowUnbalanced = 0 AND EXISTS (
+    SELECT 1 FROM #Posted
+    WHERE FiscalPeriodLabel = OpenPeriod AND (@Period IS NULL OR FiscalPeriodLabel = @Period)
+    GROUP BY LedgerCode, JournalName, FiscalPeriodLabel
+    HAVING ABS(SUM(Debit - Credit)) > 0.005
+)
+    THROW 50000, 'Posted journal does not balance in its ledger period.', 1;
+
+BEGIN TRANSACTION;
+
+INSERT INTO Fact.[GL Posting] (
+    [Posting Date Key], [Effective Date Key], [GL Account Key], [Region Code],
+    [Legal Entity Code], [Journal Number], [Journal Line Number], [Journal Source Code],
+    [Journal Category Code], [Local Account Code], [Group Account Code], [Statutory Account Code],
+    [Ledger Code], [Debit Amount], [Credit Amount], [Signed Amount], [Signed Amount Reporting],
+    [Fiscal Year], [Fiscal Period], [Period Status Code], [Reversal Flag], [Manual Journal Flag],
+    [Lineage Key], [Batch Id], [Load Datetime]
+)
+SELECT p.PostingDate, p.EffectiveDate, a.[GL Account Key], p.RegionCode,
+       p.LegalEntity, p.JournalName, p.LineNumber, p.JournalSourceCode, p.JournalCategoryCode,
+       p.GlAccountCode, a.[Consolidation Account Code], a.[Statutory Account Code],
+       p.LedgerCode, p.Debit, p.Credit, p.Debit - p.Credit, p.NetAmountUsd,
+       p.FiscalYear, p.FiscalPeriodNumber, N'OPEN', p.IsReversal,
+       CASE WHEN p.JournalSourceCode = N'MANUAL' THEN 1 ELSE 0 END,
+       0, @BatchId, SYSUTCDATETIME()
+FROM #Posted AS p
+OUTER APPLY (
+    SELECT TOP (1) d.[GL Account Key], d.[Consolidation Account Code], d.[Statutory Account Code]
+    FROM Dimension.[GL Account] AS d
+    WHERE d.[GL Account Code] = p.GlAccountCode COLLATE DATABASE_DEFAULT
+      AND p.PostingDate >= d.[Valid From] AND p.PostingDate < d.[Valid To]
+    ORDER BY d.[Valid From] DESC, d.[GL Account Key] DESC
+) AS a
+WHERE p.FiscalPeriodLabel = p.OpenPeriod AND (@Period IS NULL OR p.FiscalPeriodLabel = @Period)
+  AND p.PostingDate <= @BusinessDate
+  AND NOT EXISTS (
+      SELECT 1 FROM Fact.[GL Posting] AS f WITH (UPDLOCK, HOLDLOCK)
+      WHERE f.[Legal Entity Code] = p.LegalEntity COLLATE DATABASE_DEFAULT
+        AND f.[Journal Number] = p.JournalName COLLATE DATABASE_DEFAULT
+        AND f.[Journal Line Number] = p.LineNumber
+        AND f.[Posting Date Key] = p.PostingDate
+  );
+SET @RowsInserted = @@ROWCOUNT;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'stg.GlJournalLine', GlJournalLineBusinessKey, N'PERIOD_NOT_OPEN',
+       N'Posted line does not match the configured open ledger period.', N'Fact'
+FROM #Posted
+WHERE FiscalPeriodLabel IS NULL OR OpenPeriod IS NULL OR FiscalPeriodLabel <> OpenPeriod
+   OR (@Period IS NOT NULL AND FiscalPeriodLabel <> @Period);
+
+DECLARE @RowsRejected int = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @RowsInserted, (SELECT COUNT(*) FROM #Posted), @RowsRejected;
 """.strip()
 
 
 def build_fin_load_glpostings():
     pkg = new_package(
         "FIN_Load_GlPostings",
-        "Loads posted GL journal lines into the GL posting fact. Lines whose accounting period is "
-        "not the open period for their ledger are held back rather than rejected, because the ERP "
-        "back-posts adjustments for up to two periods after close.",
+        "Loads posted GL journal lines in the configured open ledger period, "
+        "rejecting out-of-period lines and guarding against unbalanced journals.",
         source_system="ORAERP",
         connections=(CONN_DW,),
-        extra_variables=[("HeldLineCount", 0, "int"), ("UnbalancedJournalCount", 0, "int")],
     )
     pkg.add_parameter("AccountingPeriod", "1900-01", dtype="string",
-                      description="Accounting period being posted, YYYY-MM.")
+                      description="Optional fiscal period filter; 1900-01 uses each ledger's open period.")
     pkg.add_parameter("AllowUnbalancedJournals", "False", dtype="bool",
                       description="Legacy switch used when the ERP ships a known one-sided correction.")
 
     start = pkg.add(log_package_start(pkg))
-    balance_check = pkg.add(ExecuteSql(
-        "Check Journal Balance",
-        CONN_STAGING,
-        "SELECT COUNT(*) AS UnbalancedJournals FROM (\n"
-        "    SELECT JournalNumber\n"
-        "    FROM   stg.GlJournalLine\n"
-        "    WHERE  LoadBatchId = ?\n"
-        "    GROUP BY JournalNumber\n"
-        "    HAVING ABS(SUM(EnteredDebitAmount) - SUM(EnteredCreditAmount)) > 0.005\n"
-        ") AS unbalanced;",
+    load = pkg.add(ExecuteSql(
+        "Load Posted Journal Lines",
+        CONN_DW,
+        GL_SQL,
         result_type="ResultSetType_SingleRow",
-        parameter_bindings=[("$Package::BatchId", 0, "LONG")],
-        result_bindings=[("0", "User::UnbalancedJournalCount")],
-    ))
-
-    columns = [
-        int_col("GlJournalLineId"), str_col("JournalNumber", 30), int_col("JournalLineNumber"),
-        str_col("LedgerCode", 10), str_col("CostCentreCode", 10), str_col("AccountCode", 20),
-        date_col("PostingDate"), str_col("AccountingPeriod", 7), str_col("CurrencyCode", 3),
-        money_col("EnteredDebitAmount"), money_col("EnteredCreditAmount"),
-        str_col("SourceSubledgerCode", 6), str_col("SourceDocumentNumber", 30),
-        money_col("FunctionalDebitAmount"), money_col("FunctionalCreditAmount"),
-        str_col("TaxRegimeCode", 8),
-    ]
-    flow = DataFlow("Load GL Postings")
-    flow.oledb_source("stg GlJournalLine Posted", CONN_STAGING, GL_SQL, columns, timeout=3600)
-    flow.derived_column("Derive Posting Attributes", [
-        ("NetAmount", "FunctionalDebitAmount - FunctionalCreditAmount", money_col("NetAmount")),
-        ("PostingSide", 'FunctionalDebitAmount > 0 ? "DR" : "CR"', str_col("PostingSide", 2)),
-        ("SubledgerSourceKey",
-         'SourceSubledgerCode + "|" + SourceDocumentNumber', str_col("SubledgerSourceKey", 40)),
-    ])
-    flow.conditional_split("Split Held Lines", [
-        ("Postable", 'AccountingPeriod == @[$Package::AccountingPeriod]'),
-        ("Held", 'AccountingPeriod != @[$Package::AccountingPeriod]'),
-    ])
-    flow.row_count("Count Postable Lines", "User::RowsInserted")
-    flow.oledb_destination("Fact GL Posting", CONN_DW, "[Fact].[GL Posting]", batch_size=100000)
-    flow.branch_destination("work GlHeldLine", CONN_STAGING, "[work].[GlHeldLine]",
-                            "Split Held Lines", "Held")
-    load = pkg.add(DataFlowTask(flow))
-
-    held = pkg.add(ExecuteSql(
-        "Log Held Lines",
-        CONN_STAGING,
-        "EXEC etl.usp_LogRejectedRecord @PackageExecutionId = ?, @BatchId = ?, "
-        "@ObjectName = N'stg.GlJournalLine', @RejectStage = N'Fact', "
-        "@RejectReasonCode = N'PERIOD_NOT_OPEN', "
-        "@RejectReason = N'Journal line belongs to a period other than the one being posted.', "
-        "@BusinessKey = N'batch', @RecordPayload = NULL;",
-        parameter_bindings=[("User::PackageExecutionId", 0, "LONG"), ("$Package::BatchId", 1, "LONG")],
-        is_stored_procedure=True,
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::AccountingPeriod", 1, "NVARCHAR"),
+            ("$Package::AllowUnbalancedJournals", 2, "BYTE"),
+        ],
+        result_bindings=[("0", "User::RowsInserted"), ("1", "User::RowsRead"), ("2", "User::RowsRejected")],
+        timeout=3600,
     ))
     counts = pkg.add(log_row_count("Fact.GL Posting"))
     done = pkg.add(log_package_success())
 
-    pkg.link(start, balance_check)
-    pkg.link(balance_check, load,
-             expression="@[User::UnbalancedJournalCount] == 0 || @[$Package::AllowUnbalancedJournals]")
-    pkg.link(load, held, value="Completion")
-    pkg.link(held, counts)
+    pkg.link(start, load)
+    pkg.link(load, counts)
     pkg.link(counts, done)
     return pkg
 
