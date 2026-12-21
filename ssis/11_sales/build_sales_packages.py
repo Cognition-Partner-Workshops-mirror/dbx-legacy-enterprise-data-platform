@@ -470,114 +470,158 @@ def build_sls_apac_load_commission():
 # ---------------------------------------------------------------------------
 
 
+QUOTA_SQL = """
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @Period nvarchar(20) = NULLIF(?, N'1900-01'), @Partial bit = ?;
+DECLARE @AsOf date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+DECLARE @Written int;
+
+SELECT q.SalesQuotaID, q.SalespersonPersonID, q.SalesTerritoryID, q.FiscalCalendarCode,
+       t.RegionCode, q.PeriodEndDate, d.[Date] AS DateKey, rep.[Salesperson Key], ter.[Sales Territory Key],
+       CASE t.RegionCode WHEN N'NA' THEN d.[NA Fiscal Year] WHEN N'EU' THEN d.[EU Fiscal Year]
+            WHEN N'APAC' THEN d.[APAC AU Fiscal Year] END AS FiscalYear,
+       CASE t.RegionCode WHEN N'NA' THEN d.[NA Fiscal Period] WHEN N'EU' THEN d.[EU Fiscal Period]
+            WHEN N'APAC' THEN d.[APAC AU Fiscal Period] END AS FiscalPeriod,
+       CASE WHEN q.QuotaCurrencyCode = N'USD' THEN 1 ELSE fx.ConversionRate END AS FxRate,
+       q.QuotaAmount * (DATEDIFF(day, q.PeriodStartDate, cutoff.EndDate) + 1.0)
+                     / (DATEDIFF(day, q.PeriodStartDate, q.PeriodEndDate) + 1) AS EffectiveQuota,
+       CASE t.RegionCode WHEN N'NA' THEN COALESCE(b.GrossInvoiced, 0)
+            WHEN N'EU' THEN COALESCE(b.NetInvoiced, 0) - COALESCE(c.Credits, 0)
+            WHEN N'APAC' THEN COALESCE(o.OrderIntake, 0) END AS Booked
+INTO #Quota
+FROM WideWorldImporters.Sales.SalesQuotas AS q
+JOIN WideWorldImporters.Sales.SalesTerritories AS t ON t.SalesTerritoryID = q.SalesTerritoryID
+CROSS APPLY (VALUES (CASE WHEN q.PeriodEndDate > @AsOf THEN @AsOf ELSE q.PeriodEndDate END)) AS cutoff(EndDate)
+LEFT JOIN Dimension.Date AS d ON d.[Date] = q.PeriodEndDate
+OUTER APPLY (
+    SELECT TOP (1) s.[Salesperson Key] FROM Dimension.Salesperson AS s
+    WHERE s.[WWI Employee ID] = q.SalespersonPersonID
+      AND cutoff.EndDate >= s.[Valid From] AND cutoff.EndDate < s.[Valid To]
+    ORDER BY s.[Valid From] DESC, s.[Salesperson Key] DESC
+) AS rep
+OUTER APPLY (
+    SELECT TOP (1) s.[Sales Territory Key] FROM Dimension.[Sales Territory] AS s
+    WHERE s.[WWI Sales Territory ID] = q.SalesTerritoryID
+      AND cutoff.EndDate >= s.[Valid From] AND cutoff.EndDate < s.[Valid To]
+    ORDER BY s.[Valid From] DESC, s.[Sales Territory Key] DESC
+) AS ter
+OUTER APPLY (
+    SELECT TOP (1) f.ConversionRate FROM WideWorldImporters_Staging.stg.FxRate AS f
+    WHERE f.FromCurrencyCode = q.QuotaCurrencyCode COLLATE DATABASE_DEFAULT AND f.ToCurrencyCode = N'USD'
+      AND f.RateTypeCode = N'SPOT' AND f.RateDate = cutoff.EndDate
+    ORDER BY f.IsTreasuryOverride DESC, f.BatchId DESC, f.StagingFxRateId DESC
+) AS fx
+OUTER APPLY (
+    SELECT SUM(i.InvoiceTotalExTax + i.InvoiceTaxAmount) AS GrossInvoiced,
+           SUM(i.InvoiceTotalExTax) AS NetInvoiced
+    FROM WideWorldImporters.Sales.Invoices AS i
+    WHERE i.SalespersonPersonID = q.SalespersonPersonID AND i.SalesTerritoryID = q.SalesTerritoryID
+      AND i.InvoiceDate BETWEEN q.PeriodStartDate AND cutoff.EndDate
+      AND COALESCE(i.CurrencyCode, N'USD') = q.QuotaCurrencyCode AND i.IsCreditNote = 0
+) AS b
+OUTER APPLY (
+    SELECT SUM(cn.NetAmount) AS Credits FROM WideWorldImporters.Returns.CreditNotes AS cn
+    JOIN WideWorldImporters.Sales.Invoices AS i ON i.InvoiceID = cn.OriginalInvoiceID
+    WHERE i.SalespersonPersonID = q.SalespersonPersonID AND i.SalesTerritoryID = q.SalesTerritoryID
+      AND cn.IssuedDate BETWEEN q.PeriodStartDate AND cutoff.EndDate
+      AND cn.CurrencyCode = q.QuotaCurrencyCode AND cn.CreditNoteStatus <> N'CANCELLED'
+) AS c
+OUTER APPLY (
+    SELECT SUM(o.OrderValueExTax) AS OrderIntake FROM WideWorldImporters.Sales.Orders AS o
+    WHERE o.SalespersonPersonID = q.SalespersonPersonID AND o.SalesTerritoryID = q.SalesTerritoryID
+      AND o.OrderDate BETWEEN q.PeriodStartDate AND cutoff.EndDate
+      AND COALESCE(o.CurrencyCode, N'USD') = q.QuotaCurrencyCode AND o.OrderStatusCode <> N'CANCELLED'
+) AS o
+WHERE t.RegionCode IN (N'NA', N'EU', N'APAC') AND q.PeriodStartDate <= @AsOf
+  AND (@Partial = 1 OR q.PeriodEndDate <= @AsOf)
+  AND ((@Period IS NULL AND q.PeriodEndDate >= DATEFROMPARTS(YEAR(@AsOf), MONTH(@AsOf), 1))
+       OR q.FiscalPeriodLabel = @Period);
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Sales.SalesQuotas', CONVERT(nvarchar(20), SalesQuotaID), N'QUOTA_LOOKUP',
+       N'Quota has no salesperson, calendar period, or positive reporting FX rate.', N'Fact'
+FROM #Quota WHERE [Salesperson Key] IS NULL OR FiscalYear IS NULL OR FiscalPeriod IS NULL OR COALESCE(FxRate, 0) <= 0;
+DECLARE @Rejected int = @@ROWCOUNT;
+
+SELECT DateKey, [Salesperson Key], FiscalYear, FiscalPeriod,
+       CASE WHEN COUNT(*) = 1 THEN MAX([Sales Territory Key]) END AS TerritoryKey,
+       MAX(RegionCode) AS RegionCode, MAX(FiscalCalendarCode) AS CalendarCode,
+       SUM(EffectiveQuota * FxRate) AS QuotaReporting,
+       SUM(Booked * FxRate) * 100.0 / NULLIF(SUM(EffectiveQuota * FxRate), 0) AS Attainment
+INTO #Attainment
+FROM #Quota
+WHERE [Salesperson Key] IS NOT NULL AND FiscalYear IS NOT NULL AND FiscalPeriod IS NOT NULL AND FxRate > 0
+GROUP BY DateKey, [Salesperson Key], FiscalYear, FiscalPeriod
+HAVING COUNT(DISTINCT RegionCode) = 1 AND COUNT(DISTINCT FiscalCalendarCode) = 1;
+
+BEGIN TRANSACTION;
+
+UPDATE target
+SET [Quota Reporting] = q.QuotaReporting, [Quota Attainment Percent] = q.Attainment
+FROM Fact.[Monthly Salesperson Performance] AS target
+JOIN #Attainment AS q ON q.DateKey = target.[Period End Date Key] AND q.[Salesperson Key] = target.[Salesperson Key]
+  AND q.FiscalYear = target.[Fiscal Year] AND q.FiscalPeriod = target.[Fiscal Period]
+WHERE target.[Period Closed Flag] = 0;
+DECLARE @Updated int = @@ROWCOUNT;
+
+INSERT INTO Fact.[Monthly Salesperson Performance]
+    ([Period End Date Key], [Salesperson Key], [Sales Territory Key], [Region Code], [Fiscal Year], [Fiscal Period],
+     [Fiscal Calendar Code], [Quota Reporting], [Quota Attainment Percent], [Lineage Key], [Batch Id], [Load Datetime])
+SELECT q.DateKey, q.[Salesperson Key], q.TerritoryKey, q.RegionCode, q.FiscalYear, q.FiscalPeriod,
+       q.CalendarCode, q.QuotaReporting, q.Attainment, 0, @BatchId, SYSUTCDATETIME()
+FROM #Attainment AS q
+WHERE NOT EXISTS (
+    SELECT 1 FROM Fact.[Monthly Salesperson Performance] AS f WITH (UPDLOCK, HOLDLOCK)
+    WHERE f.[Period End Date Key] = q.DateKey AND f.[Salesperson Key] = q.[Salesperson Key]
+      AND f.[Fiscal Year] = q.FiscalYear AND f.[Fiscal Period] = q.FiscalPeriod
+);
+SET @Written = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @Written, (SELECT COUNT(*) FROM #Quota), @Rejected, @Updated;
+""".strip()
+
+
 def build_sls_load_quotaattainment():
     pkg = new_package(
         "SLS_Load_QuotaAttainment",
-        "Quota attainment by territory and representative. Attainment is measured against the "
-        "region's own definition of bookings - NA measures invoiced revenue, EU measures net "
-        "revenue after credit notes, APAC measures order intake - and the three are unioned into "
-        "the regional sales performance aggregate.",
+        "Measures salesperson attainment at the quota's source fiscal calendar. "
+        "NA measures invoiced revenue, EU measures net revenue after credit notes, "
+        "and APAC measures order intake.",
         source_system="WWIOLTP",
         connections=(CONN_DW,),
-        extra_variables=[("TerritoryCount", 0, "int"), ("MissingQuotaCount", 0, "int")],
     )
     pkg.add_parameter("AttainmentPeriod", "1900-01", dtype="string",
-                      description="Period being measured; APAC rows use the mapped 4-4-5 period.")
+                      description="Source fiscal period label; defaults to periods active in the batch month.")
     pkg.add_parameter("IncludePartialPeriod", "True", dtype="bool",
                       description="Include an in-flight period pro-rated to date.")
 
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.QuotaAttainment"))
-    missing = pkg.add(ExecuteSql(
-        "Find Territories Without Quota",
-        CONN_STAGING,
-        "SELECT COUNT(*) AS MissingQuotas FROM stg.SalesTerritory AS t "
-        "WHERE t.IsActive = 1 "
-        "AND NOT EXISTS (SELECT 1 FROM stg.SalesQuota AS q "
-        "                WHERE q.TerritoryCode = t.TerritoryCode AND q.QuotaPeriod = ?);",
+    refresh = pkg.add(ExecuteSql(
+        "Refresh Quota Attainment",
+        CONN_DW,
+        QUOTA_SQL,
         result_type="ResultSetType_SingleRow",
-        parameter_bindings=[("$Package::AttainmentPeriod", 0, "NVARCHAR")],
-        result_bindings=[("0", "User::MissingQuotaCount")],
-    ))
-    build = pkg.add(ExecuteSql(
-        "Build Attainment By Region",
-        CONN_STAGING,
-        "INSERT INTO work.QuotaAttainment\n"
-        "    (TerritoryCode, RegionCode, QuotaPeriod, QuotaAmount, ActualAmount, MeasureBasisCode)\n"
-        "SELECT  t.TerritoryCode, N'NA', q.QuotaPeriod, q.QuotaAmount,\n"
-        "        ISNULL(SUM(sl.ExtendedPrice + sl.TaxAmount), 0), N'INVOICED'\n"
-        "FROM    stg.SalesTerritory AS t\n"
-        "INNER JOIN stg.SalesQuota AS q ON q.TerritoryCode = t.TerritoryCode AND q.QuotaPeriod = ?\n"
-        "LEFT OUTER JOIN stg.SaleLine AS sl\n"
-        "        ON  sl.TerritoryCode = t.TerritoryCode AND sl.RegionCode = N'NA'\n"
-        "        AND CONVERT(char(7), sl.InvoiceDate, 126) = q.QuotaPeriod\n"
-        "WHERE   t.RegionCode = N'NA'\n"
-        "GROUP BY t.TerritoryCode, q.QuotaPeriod, q.QuotaAmount\n"
-        "UNION ALL\n"
-        "SELECT  t.TerritoryCode, N'EU', q.QuotaPeriod, q.QuotaAmount,\n"
-        "        ISNULL(SUM(sl.NetAmount), 0) - ISNULL(SUM(cn.CreditAmount), 0), N'NET_OF_CREDITS'\n"
-        "FROM    stg.SalesTerritory AS t\n"
-        "INNER JOIN stg.SalesQuota AS q ON q.TerritoryCode = t.TerritoryCode AND q.QuotaPeriod = ?\n"
-        "LEFT OUTER JOIN stg.SaleLine AS sl\n"
-        "        ON  sl.TerritoryCode = t.TerritoryCode AND sl.RegionCode = N'EU'\n"
-        "        AND CONVERT(char(7), sl.InvoiceDate, 126) = q.QuotaPeriod\n"
-        "LEFT OUTER JOIN stg.CreditNote AS cn\n"
-        "        ON  cn.InvoiceNumber = sl.InvoiceNumber\n"
-        "WHERE   t.RegionCode = N'EU'\n"
-        "GROUP BY t.TerritoryCode, q.QuotaPeriod, q.QuotaAmount\n"
-        "UNION ALL\n"
-        "SELECT  t.TerritoryCode, N'APAC', q.QuotaPeriod, q.QuotaAmount,\n"
-        "        ISNULL(SUM(ol.OrderLineAmount), 0), N'ORDER_INTAKE'\n"
-        "FROM    stg.SalesTerritory AS t\n"
-        "INNER JOIN stg.SalesQuota AS q ON q.TerritoryCode = t.TerritoryCode AND q.QuotaPeriod = ?\n"
-        "LEFT OUTER JOIN stg.OrderLine AS ol\n"
-        "        ON  ol.TerritoryCode = t.TerritoryCode\n"
-        "LEFT OUTER JOIN stg.FiscalCalendar445 AS f\n"
-        "        ON  f.CalendarDate = CAST(ol.OrderDate AS date)\n"
-        "        AND f.FiscalPeriod445 = q.QuotaPeriod\n"
-        "WHERE   t.RegionCode = N'APAC'\n"
-        "GROUP BY t.TerritoryCode, q.QuotaPeriod, q.QuotaAmount;",
         parameter_bindings=[
-            ("$Package::AttainmentPeriod", 0, "NVARCHAR"),
+            ("$Package::BatchId", 0, "LONG"),
             ("$Package::AttainmentPeriod", 1, "NVARCHAR"),
-            ("$Package::AttainmentPeriod", 2, "NVARCHAR"),
+            ("$Package::IncludePartialPeriod", 2, "BYTE"),
         ],
+        result_bindings=[
+            ("0", "User::RowsInserted"),
+            ("1", "User::RowsRead"),
+            ("2", "User::RowsRejected"),
+            ("3", "User::RowsUpdated"),
+        ],
+        timeout=1800,
     ))
-
-    columns = [
-        str_col("TerritoryCode", 10), str_col("RegionCode", 4), str_col("QuotaPeriod", 8),
-        money_col("QuotaAmount"), money_col("ActualAmount"), str_col("MeasureBasisCode", 16),
-    ]
-    flow = DataFlow("Publish Quota Attainment")
-    flow.oledb_source(
-        "work QuotaAttainment", CONN_STAGING,
-        "SELECT TerritoryCode, RegionCode, QuotaPeriod, QuotaAmount, ActualAmount, MeasureBasisCode "
-        "FROM work.QuotaAttainment;", columns, timeout=600)
-    flow.derived_column("Derive Attainment Metrics", [
-        ("AttainmentPercent",
-         "QuotaAmount == 0 ? (DT_NUMERIC,18,2)0 : ActualAmount * 100 / QuotaAmount",
-         money_col("AttainmentPercent")),
-        ("AttainmentBandCode",
-         'QuotaAmount == 0 ? (DT_WSTR,8)"NOQUOTA" : '
-         '(ActualAmount * 100 / QuotaAmount >= 120 ? (DT_WSTR,8)"OVER120" : '
-         '(ActualAmount * 100 / QuotaAmount >= 100 ? (DT_WSTR,8)"AT" : '
-         '(ActualAmount * 100 / QuotaAmount >= 80 ? (DT_WSTR,8)"NEAR" : (DT_WSTR,8)"UNDER")))',
-         str_col("AttainmentBandCode", 8)),
-    ])
-    flow.row_count("Count Attainment Rows", "User::RowsInserted")
-    flow.oledb_destination("Aggregate Regional Sales Performance", CONN_DW,
-                           "[Aggregate].[Regional Sales Performance]", batch_size=20000)
-    publish = pkg.add(DataFlowTask(flow))
-
-    counts = pkg.add(log_row_count("Aggregate.Regional Sales Performance"))
+    counts = pkg.add(log_row_count("Fact.Monthly Salesperson Performance"))
     done = pkg.add(log_package_success())
-
-    pkg.link(start, clear)
-    pkg.link(clear, missing)
-    pkg.link(missing, build, value="Completion")
-    pkg.link(build, publish)
-    pkg.link(publish, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, refresh, counts, done)
     return pkg
 
 
