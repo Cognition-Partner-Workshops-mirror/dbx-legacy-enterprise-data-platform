@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{E040D4AE-37ED-4611-A46F-0B2E7E483C82}"
-  DTS:Description="Reference refresh of Application.TransactionTypes with the GL posting hint the finance mart needs. Twenty-odd rows, reloaded whole; it runs first in the nightly batch because several extracts join to it."
+  DTS:Description="Full extract of Application.TransactionTypes into raw.SqlInvoice (tagged WWI_OLTP_TT)."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -142,20 +142,6 @@
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
-      DTS:refId="Package\Init Batch Variables"
-      DTS:CreationName="Microsoft.ExpressionTask"
-      DTS:Description="Expression Task"
-      DTS:DTSID="{647AE7A9-EE4E-0DAF-FBD6-04CEA9DB74E4}"
-      DTS:ExecutableType="Microsoft.ExpressionTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Init Batch Variables"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <ExpressionTask Expression="@[User::RowsRejected] = 0" />
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
       DTS:refId="Package\Log Package Start"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
@@ -181,234 +167,28 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Delete Transaction Type Rows"
+      DTS:refId="Package\Load Transaction Types"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{A80F71EF-8184-D775-E72E-950BD2A408CD}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Delete Transaction Type Rows"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DELETE FROM raw.SqlInvoice WHERE RecordKind = N'TRANTYPE';"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load Transaction Types"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
       DTS:DTSID="{A98E5EEB-E424-2555-1FDF-25DFC3FC96EB}"
-      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
       DTS:ObjectName="Load Transaction Types"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Load Transaction Types\OLTP Application_TransactionTypes" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="OLTP Application_TransactionTypes" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">120</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  tt.TransactionTypeID,
-        tt.TransactionTypeName,
-        tt.TransactionTypeCode,
-        CASE WHEN tt.TransactionTypeName LIKE N'%Credit%' THEN N'CR' ELSE N'DR' END AS LedgerSideCode,
-        tt.GlPostingHintCode,
-        CASE WHEN tt.TransactionTypeName LIKE N'%Reversal%' THEN 1 ELSE 0 END       AS IsReversal,
-        tt.ValidFrom,
-        tt.LastEditedWhen
-FROM    Application.TransactionTypes AS tt WITH (NOLOCK);</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeID]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeID]" name="TransactionTypeID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeName]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeName]" name="TransactionTypeName" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeCode]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeCode]" name="TransactionTypeCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[LedgerSideCode]" dataType="wstr" length="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[LedgerSideCode]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[LedgerSideCode]" name="LedgerSideCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[GlPostingHintCode]" dataType="wstr" length="12" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[GlPostingHintCode]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[GlPostingHintCode]" name="GlPostingHintCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[IsReversal]" dataType="bool" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[IsReversal]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[IsReversal]" name="IsReversal" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeID]" dataType="i4" name="TransactionTypeID" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeName]" dataType="wstr" length="50" name="TransactionTypeName" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeCode]" dataType="wstr" length="10" name="TransactionTypeCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[LedgerSideCode]" dataType="wstr" length="2" name="LedgerSideCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[GlPostingHintCode]" dataType="wstr" length="12" name="GlPostingHintCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[IsReversal]" dataType="bool" name="IsReversal" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp" name="ValidFrom" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[TransactionTypeID]" dataType="i4" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[TransactionTypeID]" name="TransactionTypeID" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[TransactionTypeName]" dataType="wstr" length="50" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[TransactionTypeName]" name="TransactionTypeName" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[TransactionTypeCode]" dataType="wstr" length="10" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[TransactionTypeCode]" name="TransactionTypeCode" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[LedgerSideCode]" dataType="wstr" length="2" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[LedgerSideCode]" name="LedgerSideCode" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[GlPostingHintCode]" dataType="wstr" length="12" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[GlPostingHintCode]" name="GlPostingHintCode" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[IsReversal]" dataType="bool" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[IsReversal]" name="IsReversal" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Transaction Types\Add Reference Audit" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Add Reference Audit" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Load Transaction Types\Add Reference Audit.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Load Transaction Types\Add Reference Audit.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[RecordKind]" dataType="wstr" length="12" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[RecordKind]" name="RecordKind">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"TRANTYPE"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"TRANTYPE"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"WWI_OLTP"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"WWI_OLTP"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Transaction Types\Count Transaction Types" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Transaction Types">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Load Transaction Types\Count Transaction Types.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transaction Types\Count Transaction Types.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Load Transaction Types\Count Transaction Types.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlInvoice Transaction Types" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlInvoice</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">500</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[TransactionTypeID]" cachedDataType="i4" cachedName="TransactionTypeID" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeID]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeID]" name="TransactionTypeID" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[TransactionTypeName]" cachedDataType="wstr" cachedLength="50" cachedName="TransactionTypeName" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeName]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeName]" name="TransactionTypeName" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[TransactionTypeCode]" cachedDataType="wstr" cachedLength="10" cachedName="TransactionTypeCode" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeCode]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[TransactionTypeCode]" name="TransactionTypeCode" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[LedgerSideCode]" cachedDataType="wstr" cachedLength="2" cachedName="LedgerSideCode" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[LedgerSideCode]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[LedgerSideCode]" name="LedgerSideCode" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[GlPostingHintCode]" cachedDataType="wstr" cachedLength="12" cachedName="GlPostingHintCode" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[GlPostingHintCode]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[GlPostingHintCode]" name="GlPostingHintCode" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[IsReversal]" cachedDataType="bool" cachedName="IsReversal" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[IsReversal]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[IsReversal]" name="IsReversal" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp" cachedName="ValidFrom" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[RecordKind]" cachedDataType="wstr" cachedLength="12" cachedName="RecordKind" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[RecordKind]" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[RecordKind]" name="RecordKind" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeID]" dataType="i4" name="TransactionTypeID" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeName]" dataType="wstr" length="50" name="TransactionTypeName" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeCode]" dataType="wstr" length="10" name="TransactionTypeCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[LedgerSideCode]" dataType="wstr" length="2" name="LedgerSideCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[GlPostingHintCode]" dataType="wstr" length="12" name="GlPostingHintCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[IsReversal]" dataType="bool" name="IsReversal" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp" name="ValidFrom" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[RecordKind]" dataType="wstr" length="12" name="RecordKind" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Load Transaction Types.Paths[OLE DB Source Output]" endId="Package\Load Transaction Types\Add Reference Audit.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Load Transaction Types\OLTP Application_TransactionTypes.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Load Transaction Types.Paths[Derived Column Output]" endId="Package\Load Transaction Types\Count Transaction Types.Inputs[Row Count Input]" name="Derived Column Output" startId="Package\Load Transaction Types\Add Reference Audit.Outputs[Derived Column Output]" />
-          <path refId="Package\Load Transaction Types.Paths[Row Count Output]" endId="Package\Load Transaction Types\raw SqlInvoice Transaction Types.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Load Transaction Types\Count Transaction Types.Outputs[Row Count Output]" />
-        </paths>
-      </pipeline>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Log Reference Refresh"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{AF88A647-F530-4212-7C69-8DB1B8BE660D}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Log Reference Refresh"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC etl.usp_LogRowCount @PackageExecutionId = ?, @ObjectName = N'Application.TransactionTypes', @SourceRowCount = ?, @TargetRowCount = ?, @RejectRowCount = 0;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;&#10;DELETE FROM raw.SqlInvoice WHERE SourceSystemCode = N'WWI_OLTP_TT';&#10;&#10;INSERT INTO raw.SqlInvoice (&#10;    InvoiceID, CreditNoteReason, LastEditedBy, LastEditedWhen,&#10;    BatchId, PackageExecutionId, LoadedAtUtc, SourceSystemCode, SourceRowNumber&#10;)&#10;SELECT&#10;    CAST(tt.TransactionTypeID AS nvarchar(64)),&#10;    tt.TransactionTypeName,&#10;    CAST(tt.LastEditedBy AS nvarchar(64)),&#10;    CONVERT(nvarchar(30), tt.ValidFrom, 126),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME(),&#10;    N'WWI_OLTP_TT',&#10;    ROW_NUMBER() OVER (ORDER BY tt.TransactionTypeID)&#10;FROM WideWorldImporters.Application.TransactionTypes AS tt WITH (NOLOCK);&#10;&#10;DECLARE @cnt int = @@ROWCOUNT;&#10;SELECT @cnt AS RowsRead, @cnt AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
         SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="True"
+        SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::RowsRead" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="User::RowsRead" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -471,49 +251,25 @@ FROM    Application.TransactionTypes AS tt WITH (NOLOCK);</property>
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
       DTS:DTSID="{6D77F5A9-0525-BBBD-494A-136BE9C5FA87}"
-      DTS:From="Package\Init Batch Variables"
+      DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Log Package Start" />
+      DTS:To="Package\Load Transaction Types" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Log Package Start"
+      DTS:From="Package\Load Transaction Types"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Delete Transaction Type Rows" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Delete Transaction Type Rows"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Load Transaction Types" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Load Transaction Types"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Log Reference Refresh" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Log Reference Refresh"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>

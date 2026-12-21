@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{DD59B210-C0DC-B98E-64BB-19F3FE3A7680}"
-  DTS:Description="Rebuild work.PaymentMatched by matching staged payments to AP invoices on supplier and currency. Exact matches, two-percent tolerance matches and hard variances are banded separately; payments with no candidate invoice are rejected for the AP exception queue."
+  DTS:Description="Build work.PaymentMatched matching stg.Payment against stg.ApInvoice."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -52,18 +52,6 @@
       DTS:Required="False"
       DTS:Sensitive="False">
       <DTS:Property DTS:Name="ParameterValue" DTS:DataType="11" xml:space="preserve">False</DTS:Property>
-    </DTS:PackageParameter>
-    <DTS:PackageParameter
-      DTS:refId="Package.Variables[$Package::SourceSystemCode]"
-      DTS:CreationName=""
-      DTS:DataType="8"
-      DTS:Description="etl.SourceSystem code used for watermark and audit lookups."
-      DTS:DTSID="{10FB377B-BE5A-4A37-DAC2-65ECDCB650B1}"
-      DTS:Namespace="Package"
-      DTS:ObjectName="SourceSystemCode"
-      DTS:Required="False"
-      DTS:Sensitive="False">
-      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8" xml:space="preserve">ORA_ERP</DTS:Property>
     </DTS:PackageParameter>
   </DTS:PackageParameters>
   <DTS:Variables>
@@ -167,466 +155,28 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Truncate _work___PaymentMatched_"
+      DTS:refId="Package\Load work_PaymentMatched"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{3CD93F74-EB0E-3CBF-54E1-1F39A0B9D398}"
+      DTS:DTSID="{F90E869E-D2EB-ED69-818D-3ACDED5795AB}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Truncate _work___PaymentMatched_"
+      DTS:ObjectName="Load work_PaymentMatched"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="TRUNCATE TABLE [work].[PaymentMatched];"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\DFT Match Payments To Invoices"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{F8880F5B-FDB2-809D-B6CF-55C6F3646A73}"
-      DTS:ExecutableType="Microsoft.Pipeline"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="DFT Match Payments To Invoices"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="STG Payment Joined To Invoice" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">7200</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT p.PaymentNumber, p.SupplierCode, p.PaymentAmount, p.PaymentCurrencyCode, p.PaymentDate,
-       i.InvoiceNumber, i.GrossAmount, i.DueDate
-FROM stg.Payment AS p
-     LEFT OUTER JOIN stg.ApInvoice AS i
-       ON i.SupplierCode = p.SupplierCode
-      AND i.InvoiceCurrencyCode = p.PaymentCurrencyCode
-ORDER BY p.SupplierCode, p.PaymentDate;</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentNumber]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentNumber]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentNumber]" name="PaymentNumber" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[SupplierCode]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[SupplierCode]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[SupplierCode]" name="SupplierCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentAmount]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentAmount]" name="PaymentAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentCurrencyCode]" dataType="wstr" length="3" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentCurrencyCode]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentDate]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentDate]" name="PaymentDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[InvoiceNumber]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[InvoiceNumber]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[InvoiceNumber]" name="InvoiceNumber" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[GrossAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[GrossAmount]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[GrossAmount]" name="GrossAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[DueDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[DueDate]" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[DueDate]" name="DueDate" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentNumber]" dataType="wstr" length="30" name="PaymentNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[SupplierCode]" dataType="wstr" length="20" name="SupplierCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentAmount]" dataType="numeric" precision="18" scale="2" name="PaymentAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentCurrencyCode]" dataType="wstr" length="3" name="PaymentCurrencyCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[PaymentDate]" dataType="dbTimeStamp" name="PaymentDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[InvoiceNumber]" dataType="wstr" length="30" name="InvoiceNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[GrossAmount]" dataType="numeric" precision="18" scale="2" name="GrossAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].ExternalColumns[DueDate]" dataType="dbTimeStamp" name="DueDate" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentNumber]" dataType="wstr" length="30" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentNumber]" name="PaymentNumber" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[SupplierCode]" dataType="wstr" length="20" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[SupplierCode]" name="SupplierCode" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentAmount]" name="PaymentAmount" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentCurrencyCode]" dataType="wstr" length="3" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentDate]" dataType="dbTimeStamp" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[PaymentDate]" name="PaymentDate" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[InvoiceNumber]" dataType="wstr" length="30" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[InvoiceNumber]" name="InvoiceNumber" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[GrossAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[GrossAmount]" name="GrossAmount" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[DueDate]" dataType="dbTimeStamp" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[DueDate]" name="DueDate" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\Count Payment Rows Read" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Payment Rows Read">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\Count Payment Rows Read.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\Count Payment Rows Read.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\DFT Match Payments To Invoices\Count Payment Rows Read.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount" componentClassID="Microsoft.Sort" description="Sort" name="Sort By Supplier And Amount">
-            <properties>
-              <property dataType="System.Boolean" description="Remove duplicate rows." name="EliminateDuplicates">false</property>
-            </properties>
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input]" name="Sort Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentNumber]" cachedName="PaymentNumber" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentNumber]" name="PaymentNumber">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[SupplierCode]" cachedName="SupplierCode" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[SupplierCode]" name="SupplierCode">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">1</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentAmount]" cachedName="PaymentAmount" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentAmount]" name="PaymentAmount">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">2</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentCurrencyCode]" cachedName="PaymentCurrencyCode" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentDate]" cachedName="PaymentDate" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[PaymentDate]" name="PaymentDate">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[InvoiceNumber]" cachedName="InvoiceNumber" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[InvoiceNumber]" name="InvoiceNumber">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[GrossAmount]" cachedName="GrossAmount" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[GrossAmount]" name="GrossAmount">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">0</property>
-                    </properties>
-                  </inputColumn>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[DueDate]" cachedName="DueDate" lineageId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output].Columns[DueDate]" name="DueDate">
-                    <properties>
-                      <property dataType="System.Int32" description="Sort key position." name="NewSortKeyPosition">0</property>
-                    </properties>
-                  </inputColumn>
-                </inputColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output]" name="Sort Output">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentNumber]" dataType="wstr" length="30" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentNumber]" name="PaymentNumber" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentNumber]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[SupplierCode]" dataType="wstr" length="20" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[SupplierCode]" name="SupplierCode" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[SupplierCode]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentAmount]" name="PaymentAmount" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentAmount]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentCurrencyCode]" dataType="wstr" length="3" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentCurrencyCode]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentDate]" dataType="dbTimeStamp" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentDate]" name="PaymentDate" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[PaymentDate]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[InvoiceNumber]" dataType="wstr" length="30" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[InvoiceNumber]" name="InvoiceNumber" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[InvoiceNumber]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[GrossAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[GrossAmount]" name="GrossAmount" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[GrossAmount]" />
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[DueDate]" dataType="dbTimeStamp" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[DueDate]" name="DueDate" sourceColumn="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input].Columns[DueDate]" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\Score Payment Match" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Score Payment Match" usesDispositions="true">
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\Score Payment Match.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\DFT Match Payments To Invoices\Score Payment Match.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[AmountVariance]" dataType="numeric" precision="18" scale="2" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[AmountVariance]" name="AmountVariance">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(GrossAmount) ? (DT_NUMERIC,18,2)0 : (DT_NUMERIC,18,2)ABS(PaymentAmount - GrossAmount)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(GrossAmount) ? (DT_NUMERIC,18,2)0 : (DT_NUMERIC,18,2)ABS(PaymentAmount - GrossAmount)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[MatchTypeCode]" dataType="wstr" length="10" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[MatchTypeCode]" name="MatchTypeCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(InvoiceNumber) ? "UNMATCHED" : (ABS(PaymentAmount - GrossAmount) &lt;= (DT_NUMERIC,18,2)0.01 ? "EXACT" : (ABS(PaymentAmount - GrossAmount) &lt;= GrossAmount * (DT_NUMERIC,18,2)0.02 ? "TOLERANCE" : "VARIANCE"))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(InvoiceNumber) ? "UNMATCHED" : (ABS(PaymentAmount - GrossAmount) &lt;= (DT_NUMERIC,18,2)0.01 ? "EXACT" : (ABS(PaymentAmount - GrossAmount) &lt;= GrossAmount * (DT_NUMERIC,18,2)0.02 ? "TOLERANCE" : "VARIANCE"))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[DaysLate]" dataType="i4" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[DaysLate]" name="DaysLate">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(DueDate) ? 0 : DATEDIFF("day", DueDate, PaymentDate)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(DueDate) ? 0 : DATEDIFF("day", DueDate, PaymentDate)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[LatePaymentFlag]" dataType="wstr" length="1" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[LatePaymentFlag]" name="LatePaymentFlag">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(DueDate) ? "N" : (PaymentDate &gt; DueDate ? "Y" : "N")</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(DueDate) ? "N" : (PaymentDate &gt; DueDate ? "Y" : "N")</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\Route Match Outcome" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name="Route Match Outcome">
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\Route Match Outcome.Inputs[Conditional Split Input]" name="Conditional Split Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\Route Match Outcome.Outputs[Matched]" exclusionGroup="1" name="Matched" synchronousInputId="Package\DFT Match Payments To Invoices\Route Match Outcome.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">MatchTypeCode == "EXACT" || MatchTypeCode == "TOLERANCE"</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">MatchTypeCode == "EXACT" || MatchTypeCode == "TOLERANCE"</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">0</property>
-                </properties>
-              </output>
-              <output refId="Package\DFT Match Payments To Invoices\Route Match Outcome.Outputs[Variance]" exclusionGroup="1" name="Variance" synchronousInputId="Package\DFT Match Payments To Invoices\Route Match Outcome.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">MatchTypeCode == "VARIANCE"</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">MatchTypeCode == "VARIANCE"</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">1</property>
-                </properties>
-              </output>
-              <output refId="Package\DFT Match Payments To Invoices\Route Match Outcome.Outputs[Unmatched]" exclusionGroup="1" isDefaultOut="true" name="Unmatched" synchronousInputId="Package\DFT Match Payments To Invoices\Route Match Outcome.Inputs[Conditional Split Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\Count Matched Rows" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Matched Rows">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsInserted</property>
-            </properties>
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\Count Matched Rows.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\Count Matched Rows.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\DFT Match Payments To Invoices\Count Matched Rows.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="WORK PaymentMatched" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[work].[PaymentMatched]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">50000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[PaymentNumber]" cachedDataType="wstr" cachedLength="30" cachedName="PaymentNumber" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentNumber]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentNumber]" name="PaymentNumber" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[SupplierCode]" cachedDataType="wstr" cachedLength="20" cachedName="SupplierCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[SupplierCode]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[SupplierCode]" name="SupplierCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[PaymentAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="PaymentAmount" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentAmount]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentAmount]" name="PaymentAmount" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[PaymentCurrencyCode]" cachedDataType="wstr" cachedLength="3" cachedName="PaymentCurrencyCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentCurrencyCode]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[PaymentDate]" cachedDataType="dbTimeStamp" cachedName="PaymentDate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentDate]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentDate]" name="PaymentDate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[InvoiceNumber]" cachedDataType="wstr" cachedLength="30" cachedName="InvoiceNumber" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceNumber]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[InvoiceNumber]" name="InvoiceNumber" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[GrossAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="GrossAmount" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[GrossAmount]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[GrossAmount]" name="GrossAmount" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[DueDate]" cachedDataType="dbTimeStamp" cachedName="DueDate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[DueDate]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[DueDate]" name="DueDate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[AmountVariance]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="AmountVariance" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[AmountVariance]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[AmountVariance]" name="AmountVariance" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[MatchTypeCode]" cachedDataType="wstr" cachedLength="10" cachedName="MatchTypeCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[MatchTypeCode]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[MatchTypeCode]" name="MatchTypeCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[DaysLate]" cachedDataType="i4" cachedName="DaysLate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[DaysLate]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[DaysLate]" name="DaysLate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].Columns[LatePaymentFlag]" cachedDataType="wstr" cachedLength="1" cachedName="LatePaymentFlag" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[LatePaymentFlag]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[LatePaymentFlag]" name="LatePaymentFlag" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentNumber]" dataType="wstr" length="30" name="PaymentNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[SupplierCode]" dataType="wstr" length="20" name="SupplierCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentAmount]" dataType="numeric" precision="18" scale="2" name="PaymentAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentCurrencyCode]" dataType="wstr" length="3" name="PaymentCurrencyCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentDate]" dataType="dbTimeStamp" name="PaymentDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceNumber]" dataType="wstr" length="30" name="InvoiceNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[GrossAmount]" dataType="numeric" precision="18" scale="2" name="GrossAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[DueDate]" dataType="dbTimeStamp" name="DueDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[AmountVariance]" dataType="numeric" precision="18" scale="2" name="AmountVariance" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[MatchTypeCode]" dataType="wstr" length="10" name="MatchTypeCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[DaysLate]" dataType="i4" name="DaysLate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input].ExternalColumns[LatePaymentFlag]" dataType="wstr" length="1" name="LatePaymentFlag" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="WORK PaymentMatched Variance" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[work].[PaymentMatched]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[PaymentNumber]" cachedDataType="wstr" cachedLength="30" cachedName="PaymentNumber" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentNumber]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentNumber]" name="PaymentNumber" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[SupplierCode]" cachedDataType="wstr" cachedLength="20" cachedName="SupplierCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[SupplierCode]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[SupplierCode]" name="SupplierCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[PaymentAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="PaymentAmount" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentAmount]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentAmount]" name="PaymentAmount" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[PaymentCurrencyCode]" cachedDataType="wstr" cachedLength="3" cachedName="PaymentCurrencyCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentCurrencyCode]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[PaymentDate]" cachedDataType="dbTimeStamp" cachedName="PaymentDate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentDate]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentDate]" name="PaymentDate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[InvoiceNumber]" cachedDataType="wstr" cachedLength="30" cachedName="InvoiceNumber" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceNumber]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[InvoiceNumber]" name="InvoiceNumber" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[GrossAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="GrossAmount" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[GrossAmount]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[GrossAmount]" name="GrossAmount" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[DueDate]" cachedDataType="dbTimeStamp" cachedName="DueDate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[DueDate]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[DueDate]" name="DueDate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[AmountVariance]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="AmountVariance" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[AmountVariance]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[AmountVariance]" name="AmountVariance" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[MatchTypeCode]" cachedDataType="wstr" cachedLength="10" cachedName="MatchTypeCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[MatchTypeCode]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[MatchTypeCode]" name="MatchTypeCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[DaysLate]" cachedDataType="i4" cachedName="DaysLate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[DaysLate]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[DaysLate]" name="DaysLate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].Columns[LatePaymentFlag]" cachedDataType="wstr" cachedLength="1" cachedName="LatePaymentFlag" externalMetadataColumnId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[LatePaymentFlag]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[LatePaymentFlag]" name="LatePaymentFlag" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentNumber]" dataType="wstr" length="30" name="PaymentNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[SupplierCode]" dataType="wstr" length="20" name="SupplierCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentAmount]" dataType="numeric" precision="18" scale="2" name="PaymentAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentCurrencyCode]" dataType="wstr" length="3" name="PaymentCurrencyCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[PaymentDate]" dataType="dbTimeStamp" name="PaymentDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceNumber]" dataType="wstr" length="30" name="InvoiceNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[GrossAmount]" dataType="numeric" precision="18" scale="2" name="GrossAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[DueDate]" dataType="dbTimeStamp" name="DueDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[AmountVariance]" dataType="numeric" precision="18" scale="2" name="AmountVariance" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[MatchTypeCode]" dataType="wstr" length="10" name="MatchTypeCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[DaysLate]" dataType="i4" name="DaysLate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input].ExternalColumns[LatePaymentFlag]" dataType="wstr" length="1" name="LatePaymentFlag" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="ERR Payment Unmatched" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedPayment]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[PaymentNumber]" cachedDataType="wstr" cachedLength="30" cachedName="PaymentNumber" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentNumber]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentNumber]" name="PaymentNumber" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[SupplierCode]" cachedDataType="wstr" cachedLength="20" cachedName="SupplierCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[SupplierCode]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[SupplierCode]" name="SupplierCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[PaymentAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="PaymentAmount" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentAmount]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentAmount]" name="PaymentAmount" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[PaymentCurrencyCode]" cachedDataType="wstr" cachedLength="3" cachedName="PaymentCurrencyCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentCurrencyCode]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentCurrencyCode]" name="PaymentCurrencyCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[PaymentDate]" cachedDataType="dbTimeStamp" cachedName="PaymentDate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentDate]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[PaymentDate]" name="PaymentDate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[InvoiceNumber]" cachedDataType="wstr" cachedLength="30" cachedName="InvoiceNumber" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceNumber]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[InvoiceNumber]" name="InvoiceNumber" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[GrossAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="GrossAmount" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[GrossAmount]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[GrossAmount]" name="GrossAmount" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[DueDate]" cachedDataType="dbTimeStamp" cachedName="DueDate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[DueDate]" lineageId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output].Columns[DueDate]" name="DueDate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[AmountVariance]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="AmountVariance" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[AmountVariance]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[AmountVariance]" name="AmountVariance" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[MatchTypeCode]" cachedDataType="wstr" cachedLength="10" cachedName="MatchTypeCode" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[MatchTypeCode]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[MatchTypeCode]" name="MatchTypeCode" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[DaysLate]" cachedDataType="i4" cachedName="DaysLate" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[DaysLate]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[DaysLate]" name="DaysLate" />
-                  <inputColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].Columns[LatePaymentFlag]" cachedDataType="wstr" cachedLength="1" cachedName="LatePaymentFlag" externalMetadataColumnId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[LatePaymentFlag]" lineageId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output].Columns[LatePaymentFlag]" name="LatePaymentFlag" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentNumber]" dataType="wstr" length="30" name="PaymentNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[SupplierCode]" dataType="wstr" length="20" name="SupplierCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentAmount]" dataType="numeric" precision="18" scale="2" name="PaymentAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentCurrencyCode]" dataType="wstr" length="3" name="PaymentCurrencyCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[PaymentDate]" dataType="dbTimeStamp" name="PaymentDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceNumber]" dataType="wstr" length="30" name="InvoiceNumber" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[GrossAmount]" dataType="numeric" precision="18" scale="2" name="GrossAmount" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[DueDate]" dataType="dbTimeStamp" name="DueDate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[AmountVariance]" dataType="numeric" precision="18" scale="2" name="AmountVariance" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[MatchTypeCode]" dataType="wstr" length="10" name="MatchTypeCode" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[DaysLate]" dataType="i4" name="DaysLate" />
-                  <externalMetadataColumn refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input].ExternalColumns[LatePaymentFlag]" dataType="wstr" length="1" name="LatePaymentFlag" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\DFT Match Payments To Invoices.Paths[OLE DB Source Output]" endId="Package\DFT Match Payments To Invoices\Count Payment Rows Read.Inputs[Row Count Input]" name="OLE DB Source Output" startId="Package\DFT Match Payments To Invoices\STG Payment Joined To Invoice.Outputs[OLE DB Source Output]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Row Count Output]" endId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Inputs[Sort Input]" name="Row Count Output" startId="Package\DFT Match Payments To Invoices\Count Payment Rows Read.Outputs[Row Count Output]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Sort Output]" endId="Package\DFT Match Payments To Invoices\Score Payment Match.Inputs[Derived Column Input]" name="Sort Output" startId="Package\DFT Match Payments To Invoices\Sort By Supplier And Amount.Outputs[Sort Output]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Derived Column Output]" endId="Package\DFT Match Payments To Invoices\Route Match Outcome.Inputs[Conditional Split Input]" name="Derived Column Output" startId="Package\DFT Match Payments To Invoices\Score Payment Match.Outputs[Derived Column Output]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Matched]" endId="Package\DFT Match Payments To Invoices\Count Matched Rows.Inputs[Row Count Input]" name="Matched" startId="Package\DFT Match Payments To Invoices\Route Match Outcome.Outputs[Matched]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Row Count Output 1]" endId="Package\DFT Match Payments To Invoices\WORK PaymentMatched.Inputs[OLE DB Destination Input]" name="Row Count Output 1" startId="Package\DFT Match Payments To Invoices\Count Matched Rows.Outputs[Row Count Output]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Variance]" endId="Package\DFT Match Payments To Invoices\WORK PaymentMatched Variance.Inputs[OLE DB Destination Input]" name="Variance" startId="Package\DFT Match Payments To Invoices\Route Match Outcome.Outputs[Variance]" />
-          <path refId="Package\DFT Match Payments To Invoices.Paths[Unmatched]" endId="Package\DFT Match Payments To Invoices\ERR Payment Unmatched.Inputs[OLE DB Destination Input]" name="Unmatched" startId="Package\DFT Match Payments To Invoices\Route Match Outcome.Outputs[Unmatched]" />
-        </paths>
-      </pipeline>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Match Payments To Invoices"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{010E7E12-5B92-6C84-4535-0BAA52CDDE62}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Match Payments To Invoices"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC work.usp_MatchPaymentsToInvoices @BatchId = ?, @TolerancePercent = 2;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="True"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Register Rejects - work_PaymentMatched"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{AB7F1582-B8FB-84CA-5396-2047A09E5B9A}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Register Rejects - work_PaymentMatched"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DECLARE @RejectId BIGINT, @Key NVARCHAR(200), @Reason NVARCHAR(50);&#10;DECLARE reject_cur CURSOR LOCAL FAST_FORWARD FOR&#10;    SELECT r.RejectedRowId, r.PaymentNumber, r.RejectReasonCode&#10;    FROM [err].[RejectedPayment] AS r&#10;    WHERE r.BatchId = ? AND r.LoggedToControl = 0;&#10;OPEN reject_cur;&#10;FETCH NEXT FROM reject_cur INTO @RejectId, @Key, @Reason;&#10;WHILE @@FETCH_STATUS = 0&#10;BEGIN&#10;    EXEC etl.usp_LogRejectedRecord @PackageExecutionId = ?, @BatchId = ?, @SourceSystemCode = ?, @ObjectName = N'work.PaymentMatched', @BusinessKey = @Key, @RejectReasonCode = @Reason, @RejectStage = N'Transform';&#10;    UPDATE [err].[RejectedPayment] SET LoggedToControl = 1 WHERE RejectedRowId = @RejectId;&#10;    FETCH NEXT FROM reject_cur INTO @RejectId, @Key, @Reason;&#10;END&#10;CLOSE reject_cur;&#10;DEALLOCATE reject_cur;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;DECLARE @Rows int = 0;&#10;&#10;TRUNCATE TABLE work.PaymentMatched;&#10;INSERT INTO work.PaymentMatched (&#10;    BatchId, PackageExecutionId, PaymentBusinessKey, ApInvoiceBusinessKey,&#10;    SupplierBusinessKey, MatchPassNumber, MatchRuleCode, AppliedAmount,&#10;    AppliedAmountUsd, ResidualAmount, WithinToleranceFlag, MatchConfidence,&#10;    IsFinalAllocation, UnmatchedReasonCode, CreatedAtUtc&#10;)&#10;SELECT&#10;    @BatchId,&#10;    @ExecId,&#10;    p.PaymentBusinessKey,&#10;    ai.ApInvoiceBusinessKey,&#10;    p.SupplierBusinessKey,&#10;    1,&#10;    CASE WHEN ai.ApInvoiceBusinessKey IS NOT NULL THEN N'EXACT_INV' ELSE N'UNMATCHED' END,&#10;    CASE WHEN ai.ApInvoiceBusinessKey IS NOT NULL THEN p.PaymentAmount ELSE 0 END,&#10;    CASE WHEN ai.ApInvoiceBusinessKey IS NOT NULL THEN p.PaymentAmountUsd ELSE 0 END,&#10;    CASE WHEN ai.ApInvoiceBusinessKey IS NOT NULL THEN 0 ELSE p.PaymentAmount END,&#10;    1,&#10;    CASE WHEN ai.ApInvoiceBusinessKey IS NOT NULL THEN 100.0 ELSE 0.0 END,&#10;    1,&#10;    CASE WHEN ai.ApInvoiceBusinessKey IS NULL THEN N'NO_AP_INVOICE' END,&#10;    SYSUTCDATETIME()&#10;FROM stg.Payment AS p WITH (NOLOCK)&#10;LEFT OUTER JOIN stg.ApInvoice AS ai WITH (NOLOCK)&#10;    ON ai.InvoiceNumber = p.PaymentNumber;&#10;SET @Rows = @@ROWCOUNT;&#10;&#10;SELECT @Rows AS RowsRead, @Rows AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
         <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
         <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="$Package::SourceSystemCode" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -692,46 +242,22 @@ ORDER BY p.SupplierCode, p.PaymentDate;</property>
       DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Truncate _work___PaymentMatched_" />
+      DTS:To="Package\Load work_PaymentMatched" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Truncate _work___PaymentMatched_"
+      DTS:From="Package\Load work_PaymentMatched"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\DFT Match Payments To Invoices" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\DFT Match Payments To Invoices"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Match Payments To Invoices" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Match Payments To Invoices"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Register Rejects - work_PaymentMatched" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Register Rejects - work_PaymentMatched"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>

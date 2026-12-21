@@ -41,13 +41,13 @@
           <SSIS:Package SSIS:Name="EXT_SQL_Returns.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_CreditNotes.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_WebSessions.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="EXT_SQL_LoyaltyLedger.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_CustomerTransactions.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_SupplierTransactions.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_People.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_Cities.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_PaymentMethods.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="EXT_SQL_TransactionTypes.dtsx" SSIS:EntryPoint="0" />
+          <SSIS:Package SSIS:Name="EXT_SQL_LoyaltyLedger.dtsx" SSIS:EntryPoint="0" />
         </SSIS:Packages>
         <SSIS:ConnectionManagers>
           <SSIS:ConnectionManager SSIS:Name="WWI_Source_DB.conmgr" />
@@ -376,21 +376,6 @@
               </SSIS:Properties>
               <SSIS:Parameters />
             </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="EXT_SQL_LoyaltyLedger.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{5D18FDE3-AAA6-B400-B1B0-3FF326679C64}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">EXT_SQL_LoyaltyLedger</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{68A64F49-75A3-0AA4-6107-9CF2391D7013}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
             <SSIS:PackageMetaData SSIS:Name="EXT_SQL_CustomerTransactions.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{7C778BF2-A191-DA94-0371-44C75CB16FC6}</SSIS:Property>
@@ -475,6 +460,21 @@
                 <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionGUID">{926EA66D-2B1E-3B28-0502-75DEC2E531C8}</SSIS:Property>
+                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
+                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
+              </SSIS:Properties>
+              <SSIS:Parameters />
+            </SSIS:PackageMetaData>
+            <SSIS:PackageMetaData SSIS:Name="EXT_SQL_LoyaltyLedger.dtsx">
+              <SSIS:Properties>
+                <SSIS:Property SSIS:Name="ID">{5D18FDE3-AAA6-B400-B1B0-3FF326679C64}</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">EXT_SQL_LoyaltyLedger</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionGUID">{68A64F49-75A3-0AA4-6107-9CF2391D7013}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description"></SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
