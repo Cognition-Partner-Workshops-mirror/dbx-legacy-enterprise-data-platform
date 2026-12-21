@@ -660,6 +660,12 @@ foreach ($name in $order) {
                 # BatchId is supplied by the runner; the remaining assignments
                 # are the master's variables/parameters, which have no meaning
                 # outside the package that declared them.
+                if ($SqlOnlyFixture -and $Root -eq 'Master_Daily_ETL') {
+                    switch ("$($child.project)/$($child.package)") {
+                        'WWI_Facts/FACT_Load_DailySalesSnapshot' { $parameters.SnapshotDate = $BusinessDate }
+                        'WWI_Aggregates/AGG_Refresh_DailySalesSummary' { $parameters.RefreshToDate = $BusinessDate }
+                    }
+                }
                 $succeeded = Invoke-EstatePackage -Package $child.package -Project $child.project `
                                                   -BatchId $batchId -PackageParameters $parameters
                 if (-not $succeeded) { $ok = $false; break }

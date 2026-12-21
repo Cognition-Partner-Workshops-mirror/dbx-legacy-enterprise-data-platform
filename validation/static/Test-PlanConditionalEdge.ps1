@@ -293,7 +293,7 @@ Test-Case 'SQL-only Daily fixture skips unavailable inputs and still runs SQL Se
     $env:SQLSERVER_PORT = '1433'
     $env:SQLSERVER_STAGING_DB = 'WideWorldImporters_Staging'
     $messages = (& (Join-Path $repoRoot 'deployment/ssis/Invoke-EstateOrchestration.ps1') `
-        -Root Master_Daily_ETL -IntegratedSecurity -SqlOnlyFixture -DryRun 6>&1) -join "`n"
+        -Root Master_Daily_ETL -BusinessDate '2016-06-06' -IntegratedSecurity -SqlOnlyFixture -DryRun 6>&1) -join "`n"
     foreach ($expected in @(
         'SKIP   Extract Oracle (Oracle source not provisioned)',
         'SKIP   Extract Oracle Retry (Oracle source not provisioned)',
@@ -305,6 +305,10 @@ Test-Case 'SQL-only Daily fixture skips unavailable inputs and still runs SQL Se
         'WWI_Aggregates/AGG_Refresh_DailySalesSummary.dtsx'
     )) {
         if (-not $messages.Contains($expected)) { throw "fixture run did not report: $expected" }
+    }
+    if ($messages -notmatch 'FACT_Load_DailySalesSnapshot\.dtsx[^\r\n]*SnapshotDate=2016-06-06' -or
+        $messages -notmatch 'AGG_Refresh_DailySalesSummary\.dtsx[^\r\n]*RefreshToDate=2016-06-06') {
+        throw 'fixture did not use the supplied Daily Sales business date'
     }
     if ($messages -match 'catalog\.create_execution.*(EXT_ORA_|DQ_File_Screen|ERR_Quarantine_BadFiles|WWI_Ingest_Files)') {
         throw 'fixture tried to execute an unavailable package'
