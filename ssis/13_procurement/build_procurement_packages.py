@@ -38,137 +38,169 @@ def bool_col(name):
 # ---------------------------------------------------------------------------
 
 SPEND_SQL = """
-SELECT  pol.PurchaseOrderLineId
-,       pol.PurchaseOrderNumber
-,       pol.LineNumber
-,       poh.SupplierId
-,       poh.OrderDate
-,       poh.BuyerPersonId
-,       poh.RegionCode
-,       poh.CurrencyCode
-,       pol.StockItemId
-,       pol.OrderedOuters
-,       pol.ExpectedUnitPricePerOuter
-,       pol.OrderedOuters * pol.ExpectedUnitPricePerOuter       AS OrderedAmount
-,       pol.ReceivedOuters
-,       pol.IsOrderLineFinalized
-,       pol.CategoryCode
-,       vc.ContractNumber
-,       vc.ContractPricePerOuter
-,       vc.ContractStartDate
-,       vc.ContractEndDate
-        /* The ERP contract key changed format in 2013 but the old numbers were
-           never migrated, so both shapes have to be matched. */
-,       CASE
-            WHEN vc.ContractNumber IS NOT NULL              THEN vc.ContractNumber
-            WHEN pol.LegacyContractRef LIKE 'C-%'           THEN pol.LegacyContractRef
-            WHEN pol.LegacyContractRef LIKE '[0-9][0-9][0-9][0-9][0-9]'
-                THEN 'C-' + pol.LegacyContractRef
-            ELSE NULL
-        END                                                     AS ResolvedContractNumber
-FROM    stg.PurchaseOrderLine AS pol
-INNER JOIN stg.PurchaseOrderHeader AS poh
-        ON  poh.PurchaseOrderNumber = pol.PurchaseOrderNumber
-LEFT OUTER JOIN stg.VendorContract AS vc
-        ON  vc.SupplierId = poh.SupplierId
-        AND vc.CategoryCode = pol.CategoryCode
-        AND poh.OrderDate BETWEEN vc.ContractStartDate AND ISNULL(vc.ContractEndDate, '9999-12-31')
-WHERE   pol.LoadBatchId = ?
-AND     poh.OrderStatusCode NOT IN ('CANC', 'DRAFT')
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+DECLARE @BatchId bigint = ?, @Category nvarchar(20) = ?, @FullHistory bit = ?;
+DECLARE @BusinessDate date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+DECLARE @MonthStart date = DATEFROMPARTS(YEAR(@BusinessDate), MONTH(@BusinessDate), 1);
+DECLARE @RowsUpdated int, @RowsRejected int;
+
+WITH staged AS (
+    SELECT l.PurchaseOrderLineBusinessKey, l.SourceSystemCode,
+           h.SourcePurchaseOrderId, h.PurchaseOrderNumber, l.LineNumber, h.OrderDate,
+           l.OrderQuantity, l.UnitPriceAmount, l.ExtendedAmount, l.ExtendedAmountUsd,
+           l.RecoverableTaxAmount, h.TransactionCurrencyCode, h.TransactionFxRate,
+           h.RegionCode, h.IncotermCode, h.PromisedDate, l.OrderUomCode,
+           supplier.OltpSupplierId, item.OltpStockItemId, contract.ContractNumber,
+           ROW_NUMBER() OVER (PARTITION BY l.SourceSystemCode, l.PurchaseOrderLineBusinessKey
+                              ORDER BY l.BatchId DESC, l.StagingPurchaseOrderLineId DESC) AS version
+    FROM WideWorldImporters_Staging.stg.PurchaseOrderLine AS l
+    JOIN WideWorldImporters_Staging.stg.PurchaseOrder AS h
+      ON h.PurchaseOrderBusinessKey = l.PurchaseOrderBusinessKey AND h.BatchId = l.BatchId
+    OUTER APPLY (
+        SELECT TOP (1) s.OltpSupplierId FROM WideWorldImporters_Staging.stg.Supplier AS s
+        WHERE s.SupplierBusinessKey = h.SupplierBusinessKey AND s.IsSurvivorRow = 1
+        ORDER BY s.BatchId DESC, s.StagingSupplierId DESC
+    ) AS supplier
+    OUTER APPLY (
+        SELECT TOP (1) i.OltpStockItemId FROM WideWorldImporters_Staging.stg.StockItem AS i
+        WHERE i.ProductBusinessKey = l.ProductBusinessKey
+        ORDER BY i.BatchId DESC, i.StagingStockItemId DESC
+    ) AS item
+    OUTER APPLY (
+        SELECT TOP (1) c.ContractNumber FROM WideWorldImporters_Staging.stg.VendorContract AS c
+        WHERE c.ContractBusinessKey = h.ContractBusinessKey
+          AND c.SupplierBusinessKey = h.SupplierBusinessKey
+          AND h.OrderDate BETWEEN c.StartDate AND COALESCE(c.EndDate, '99991231')
+        ORDER BY c.BatchId DESC, c.StagingVendorContractId DESC
+    ) AS contract
+    WHERE h.OrderDate <= @BusinessDate
+      AND (@FullHistory = 1 OR l.BatchId = @BatchId OR h.OrderDate >= @MonthStart)
+      AND h.IsCancelled = 0 AND h.PurchaseOrderStatusCode NOT IN (N'CANC', N'DRAFT')
+      AND (l.DqStatusCode IN (N'PASS', N'WARN')
+           OR (l.SourceSystemCode = N'WWI_OLTP' AND l.DqStatusCode = N'PENDING'))
+)
+SELECT * INTO #Spend FROM staged WHERE version = 1;
+
+WITH matches AS (
+    SELECT s.PurchaseOrderLineBusinessKey, s.SourceSystemCode, f.[Purchase Key],
+           vc.[Vendor Contract Key],
+           COUNT(*) OVER (PARTITION BY s.SourceSystemCode, s.PurchaseOrderLineBusinessKey) AS fact_matches,
+           COUNT(*) OVER (PARTITION BY f.[Purchase Key]) AS stage_matches
+    FROM #Spend AS s
+    JOIN Fact.Purchase AS f ON f.[Date Key] = s.OrderDate
+    JOIN Dimension.Supplier AS supplier ON supplier.[Supplier Key] = f.[Supplier Key]
+    JOIN Dimension.[Stock Item] AS item ON item.[Stock Item Key] = f.[Stock Item Key]
+    LEFT JOIN Dimension.[Product Category] AS category
+      ON category.[Product Category Key] = item.[Product Category Key]
+    OUTER APPLY (
+        SELECT TOP (1) v.[Vendor Contract Key] FROM Dimension.[Vendor Contract] AS v
+        WHERE v.[Contract Number] = s.ContractNumber COLLATE DATABASE_DEFAULT
+          AND v.[Supplier Key] = f.[Supplier Key]
+          AND s.OrderDate >= v.[Effective From] AND s.OrderDate < v.[Effective To]
+        ORDER BY v.[Effective From] DESC, v.[Vendor Contract Key] DESC
+    ) AS vc
+    WHERE (@Category = N'ALL' OR category.[Category Code] = @Category) AND (
+        (s.SourceSystemCode = N'WWI_OLTP'
+         AND f.[WWI Purchase Order ID] = TRY_CONVERT(int, s.SourcePurchaseOrderId)
+         AND supplier.[WWI Supplier ID] = s.OltpSupplierId
+         AND item.[WWI Stock Item ID] = s.OltpStockItemId
+         AND f.[Ordered Outers] = s.OrderQuantity
+         AND (f.[Purchase Order Line Number] IS NULL OR f.[Purchase Order Line Number] = s.LineNumber))
+        OR
+        (s.SourceSystemCode <> N'WWI_OLTP'
+         AND f.[WWI Purchase Order ID] IS NULL
+         AND f.[Purchase Order Number] = s.PurchaseOrderNumber COLLATE DATABASE_DEFAULT
+         AND f.[Purchase Order Line Number] = s.LineNumber)
+    )
+)
+SELECT * INTO #Resolved FROM matches WHERE fact_matches = 1 AND stage_matches = 1;
+
+BEGIN TRANSACTION;
+
+UPDATE f
+SET [Purchase Order Number] = s.PurchaseOrderNumber,
+    [Purchase Order Line Number] = s.LineNumber,
+    [Region Code] = COALESCE(s.RegionCode, f.[Region Code]),
+    [Vendor Contract Key] = COALESCE(r.[Vendor Contract Key], f.[Vendor Contract Key]),
+    [Transaction Currency Code] = COALESCE(s.TransactionCurrencyCode, f.[Transaction Currency Code]),
+    [FX Rate To Reporting] = COALESCE(s.TransactionFxRate, f.[FX Rate To Reporting]),
+    [Incoterm Code] = COALESCE(s.IncotermCode, f.[Incoterm Code]),
+    [Unit Cost] = s.UnitPriceAmount,
+    [Extended Cost] = s.ExtendedAmount,
+    [Recoverable Tax Amount] = COALESCE(s.RecoverableTaxAmount, f.[Recoverable Tax Amount]),
+    [Landed Cost Reporting] = COALESCE(f.[Landed Cost Reporting],
+        s.ExtendedAmountUsd + COALESCE(f.[Freight In Amount], 0) + COALESCE(f.[Customs Duty Amount], 0)),
+    [Source UOM Code] = COALESCE(s.OrderUomCode, f.[Source UOM Code]),
+    [Expected Receipt Date Key] = COALESCE(s.PromisedDate, f.[Expected Receipt Date Key]),
+    [Batch Id] = @BatchId, [Load Datetime] = SYSUTCDATETIME()
+FROM Fact.Purchase AS f
+JOIN #Resolved AS r ON r.[Purchase Key] = f.[Purchase Key]
+JOIN #Spend AS s ON s.PurchaseOrderLineBusinessKey = r.PurchaseOrderLineBusinessKey
+                AND s.SourceSystemCode = r.SourceSystemCode
+WHERE s.UnitPriceAmount IS NOT NULL AND s.ExtendedAmount IS NOT NULL;
+SET @RowsUpdated = @@ROWCOUNT;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Fact.Purchase', s.PurchaseOrderLineBusinessKey, N'UNRESOLVED_SPEND_LINE',
+       N'Purchase line has no unique warehouse fact row or no observed price.', N'Fact'
+FROM #Spend AS s
+LEFT JOIN #Resolved AS r ON r.PurchaseOrderLineBusinessKey = s.PurchaseOrderLineBusinessKey
+                        AND r.SourceSystemCode = s.SourceSystemCode
+WHERE (@Category = N'ALL' AND r.[Purchase Key] IS NULL)
+   OR (r.[Purchase Key] IS NOT NULL AND (s.UnitPriceAmount IS NULL OR s.ExtendedAmount IS NULL));
+SET @RowsRejected = @@ROWCOUNT;
+
+COMMIT TRANSACTION;
+SELECT @RowsUpdated, @RowsUpdated + @RowsRejected, @RowsRejected;
 """.strip()
 
 
 def build_prc_load_purchasespend():
     pkg = new_package(
         "PRC_Load_PurchaseSpend",
-        "Loads purchase order spend into the purchase fact with contract linkage. Contract "
-        "resolution has to cope with two generations of contract reference, and spend is "
-        "classified as on-contract, off-contract or maverick (no contract exists for the category "
-        "at all) because the savings reporting is built on that split.",
+        "Enriches loaded purchase lines with staged spend, regional attribution and vendor "
+        "contract linkage. Only unique fact matches are updated.",
         source_system="ORAERP",
         connections=(CONN_DW,),
-        extra_variables=[("OffContractCount", 0, "int"), ("MaverickSpendAmount", 0, "decimal")],
     )
     pkg.add_parameter("SpendCategoryScope", "ALL", dtype="string",
                       description="ALL, or a single procurement category code.")
-    pkg.add_parameter("PriceVarianceTolerancePercent", 5, dtype="int",
-                      description="Percentage above contract price still treated as on-contract.")
 
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.PurchaseSpendLine"))
-
-    columns = [
-        int_col("PurchaseOrderLineId"), str_col("PurchaseOrderNumber", 20), int_col("LineNumber"),
-        int_col("SupplierId"), date_col("OrderDate"), int_col("BuyerPersonId"),
-        str_col("RegionCode", 4), str_col("CurrencyCode", 3), int_col("StockItemId"),
-        int_col("OrderedOuters"), money_col("ExpectedUnitPricePerOuter"), money_col("OrderedAmount"),
-        int_col("ReceivedOuters"), bool_col("IsOrderLineFinalized"), str_col("CategoryCode", 10),
-        str_col("ContractNumber", 20), money_col("ContractPricePerOuter"),
-        date_col("ContractStartDate"), date_col("ContractEndDate"),
-        str_col("ResolvedContractNumber", 20),
-    ]
-    flow = DataFlow("Load Purchase Spend")
-    flow.oledb_source("stg PurchaseOrderLine", CONN_STAGING, SPEND_SQL, columns, timeout=3600)
-    flow.derived_column("Classify Spend", [
-        ("PriceVariancePercent",
-         "ISNULL(ContractPricePerOuter) || ContractPricePerOuter == 0 ? (DT_NUMERIC,18,2)0 : "
-         "(ExpectedUnitPricePerOuter - ContractPricePerOuter) * 100 / ContractPricePerOuter",
-         money_col("PriceVariancePercent")),
-        ("SpendClassCode",
-         'ISNULL(ResolvedContractNumber) ? (DT_WSTR,12)"MAVERICK" : '
-         '(ISNULL(ContractPricePerOuter) ? (DT_WSTR,12)"OFFCONTRACT" : (DT_WSTR,12)"ONCONTRACT")',
-         str_col("SpendClassCode", 12)),
-    ])
-    flow.derived_column("Derive Savings", [
-        ("ContractedAmount",
-         "ISNULL(ContractPricePerOuter) ? OrderedAmount : OrderedOuters * ContractPricePerOuter",
-         money_col("ContractedAmount")),
-        ("SavingsAmount",
-         "ISNULL(ContractPricePerOuter) ? (DT_NUMERIC,18,2)0 : "
-         "(OrderedOuters * ContractPricePerOuter) - OrderedAmount",
-         money_col("SavingsAmount")),
-    ])
-    flow.lookup("Lookup Supplier Key", CONN_DW,
-                "SELECT [Supplier Key] AS SupplierKey, [WWI Supplier ID] AS SupplierId "
-                "FROM Dimension.Supplier WHERE [Valid To] > SYSDATETIME();",
-                ["SupplierId"], [int_col("SupplierKey")], no_match="RD")
-    flow.row_count("Count Spend Lines", "User::RowsRead")
-    flow.oledb_destination("work PurchaseSpendLine", CONN_STAGING, "[work].[PurchaseSpendLine]",
-                           batch_size=100000)
-    flow.reject_destination("Reject Unknown Suppliers", CONN_STAGING, "[err].[PurchaseSpendReject]",
-                            "Lookup Supplier Key", "Lookup No Match Output")
-    load = pkg.add(DataFlowTask(flow))
-
-    post = pkg.add(exec_proc(
-        "Post Purchase Fact",
-        "EXEC Integration.usp_PostPurchaseSpend @BatchId = ?, @CategoryScope = ?, "
-        "@RowsInserted = ? OUTPUT;",
-        connection=CONN_DW,
+    enrich = pkg.add(ExecuteSql(
+        "Enrich Purchase Spend",
+        CONN_DW,
+        SPEND_SQL,
+        result_type="ResultSetType_SingleRow",
         parameter_bindings=[
             ("$Package::BatchId", 0, "LONG"),
             ("$Package::SpendCategoryScope", 1, "NVARCHAR"),
-            ("User::RowsInserted", 2, "LONG", "Output"),
+            ("$Package::ReloadFullHistory", 2, "BYTE"),
+        ],
+        result_bindings=[("0", "User::RowsUpdated"), ("1", "User::RowsRead"), ("2", "User::RowsRejected")],
+        timeout=3600,
+    ))
+    counts = pkg.add(ExecuteSql(
+        "Log Row Counts",
+        CONN_STAGING,
+        "EXEC etl.usp_LogRowCount @PackageExecutionId = ?, @ObjectName = N'Fact.Purchase', "
+        "@SourceRowCount = ?, @TargetRowCount = ?, @UpdateRowCount = ?, @RejectRowCount = ?;",
+        parameter_bindings=[
+            ("User::PackageExecutionId", 0, "LONG"),
+            ("User::RowsRead", 1, "LONG"),
+            ("User::RowsUpdated", 2, "LONG"),
+            ("User::RowsUpdated", 3, "LONG"),
+            ("User::RowsRejected", 4, "LONG"),
         ],
     ))
-    maverick = pkg.add(ExecuteSql(
-        "Measure Maverick Spend",
-        CONN_STAGING,
-        "SELECT SUM(CASE WHEN SpendClassCode <> N'ONCONTRACT' THEN 1 ELSE 0 END) AS OffContractLines, "
-        "       ISNULL(SUM(CASE WHEN SpendClassCode = N'MAVERICK' THEN OrderedAmount ELSE 0 END), 0) "
-        "           AS MaverickAmount "
-        "FROM work.PurchaseSpendLine;",
-        result_type="ResultSetType_SingleRow",
-        result_bindings=[("0", "User::OffContractCount"), ("1", "User::MaverickSpendAmount")],
-    ))
-    counts = pkg.add(log_row_count("Fact.Purchase"))
     done = pkg.add(log_package_success())
 
-    pkg.link(start, clear)
-    pkg.link(clear, load)
-    pkg.link(load, post)
-    pkg.link(post, maverick, value="Completion")
-    pkg.link(maverick, counts)
-    pkg.link(counts, done)
+    pkg.chain(start, enrich, counts, done)
     return pkg
 
 
