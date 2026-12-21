@@ -92,25 +92,30 @@ OUTER APPLY (
     WHERE {match} AND d.{key}>0
       AND (d.[Is Current Row]=1 OR (d.[Is Current Row] IS NULL AND d.[Valid To]>=CONVERT(date,@End)))
     ORDER BY d.[Valid From] DESC, d.{key} DESC
-) d;
+) d
+OPTION (MAXDOP 1);
 UPDATE d SET [Valid To]=@Now, [Effective To]=@Now, [Is Current Row]=0, [Last Load Batch Id]=@BatchId
-FROM {table} d JOIN #Changes s ON s.MemberKey=d.{key} WHERE s.[Action]='V';
+FROM {table} d JOIN #Changes s ON s.MemberKey=d.{key} WHERE s.[Action]='V'
+OPTION (MAXDOP 1);
 SET @RowsUpdated=@@ROWCOUNT;
 UPDATE d SET {updates}, {audit}{clear_inferred}
-FROM {table} d JOIN #Changes s ON s.MemberKey=d.{key} WHERE s.[Action]='U';
+FROM {table} d JOIN #Changes s ON s.MemberKey=d.{key} WHERE s.[Action]='U'
+OPTION (MAXDOP 1);
 SET @RowsUpdated+=@@ROWCOUNT;
 """
         source_clause = "#Changes s WHERE s.[Action] IN ('I','V')"
     else:
         sql += f"""
 UPDATE d SET {updates}, {audit} FROM {table} d JOIN #Source s ON {match}
-WHERE d.{key}>0 AND {changed(nonkeys)};
+WHERE d.{key}>0 AND {changed(nonkeys)}
+OPTION (MAXDOP 1);
 SET @RowsUpdated=@@ROWCOUNT;
 """
         source_clause = f"#Source s WHERE NOT EXISTS (SELECT 1 FROM {table} d WITH (UPDLOCK,HOLDLOCK) WHERE {match})"
     return sql + f"""
 INSERT {table} ({', '.join(map(q, insert_cols))})
-SELECT {', '.join(vals)} FROM {source_clause};
+SELECT {', '.join(vals)} FROM {source_clause}
+OPTION (MAXDOP 1);
 SET @RowsInserted=@@ROWCOUNT;
 {after}
 UPDATE Integration.Lineage SET [Was Successful]=1, [Data Load Completed]=SYSUTCDATETIME()

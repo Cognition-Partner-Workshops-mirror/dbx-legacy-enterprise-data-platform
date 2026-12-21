@@ -97,11 +97,13 @@ INSERT Integration.Lineage ([Data Load Started], [Table Name], [Was Successful],
 SELECT @LineageKey=Id FROM @Lineage;
 UPDATE d SET {assignments}, [Lineage Key]=@LineageKey, [Batch Id]=@BatchId, [Load Datetime]=@Now
 FROM {table} d INNER JOIN #Source s ON {match}
-WHERE EXISTS (SELECT {incoming} EXCEPT SELECT {existing});
+WHERE EXISTS (SELECT {incoming} EXCEPT SELECT {existing})
+OPTION (MAXDOP 1);
 SET @RowsUpdated=@@ROWCOUNT;
 INSERT {table} ({', '.join(map(q, fields))},[Lineage Key],[Batch Id],[Load Datetime])
 SELECT {values},@LineageKey,@BatchId,@Now FROM #Source s
-WHERE NOT EXISTS (SELECT 1 FROM {table} d WITH (UPDLOCK,HOLDLOCK) WHERE {match});
+WHERE NOT EXISTS (SELECT 1 FROM {table} d WITH (UPDLOCK,HOLDLOCK) WHERE {match})
+OPTION (MAXDOP 1);
 SET @RowsInserted=@@ROWCOUNT;
 UPDATE Integration.Lineage SET [Was Successful]=1,[Data Load Completed]=SYSUTCDATETIME()
 WHERE [Lineage Key]=@LineageKey;
