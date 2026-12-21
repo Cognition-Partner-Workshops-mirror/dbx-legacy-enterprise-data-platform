@@ -432,23 +432,37 @@ AND     c.[WWI Customer ID] &gt; 0</property>
           </component>
           <component refId="Package\Build Customer Profile\Apply Regional Consent Rules" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Apply Regional Consent Rules" usesDispositions="true">
             <inputs>
-              <input refId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input]" name="Derived Column Input" />
+              <input refId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input]" name="Derived Column Input">
+                <inputColumns>
+                  <inputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input].Columns[MarketingConsentFlag]" cachedDataType="bool" cachedName="MarketingConsentFlag" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[MarketingConsentFlag]" name="MarketingConsentFlag" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input].Columns[ConsentCapturedDate]" cachedDataType="dbTimeStamp" cachedName="ConsentCapturedDate" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[ConsentCapturedDate]" name="ConsentCapturedDate" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input].Columns[ContactEmail]" cachedDataType="wstr" cachedLength="256" cachedName="ContactEmail" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[ContactEmail]" name="ContactEmail" usageType="readOnly" />
+                </inputColumns>
+              </input>
             </inputs>
             <outputs>
               <output refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input]">
                 <outputColumns>
-                  <outputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[IsContactable]" dataType="bool" lineageId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[IsContactable]" name="IsContactable">
+                  <outputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[IsContactable]" dataType="bool" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[IsContactable]" name="IsContactable" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">RegionCode == "EU" ? (ISNULL(MarketingConsentFlag) ? (DT_BOOL)0 : MarketingConsentFlag) : (RegionCode == "APAC" ? (ISNULL(ConsentCapturedDate) ? (DT_BOOL)0 : (DATEDIFF("Dy", ConsentCapturedDate, GETDATE()) &lt;= 730 ? (DT_BOOL)1 : (DT_BOOL)0)) : (DT_BOOL)1)</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[RegionCode]} == "EU" ? (ISNULL(#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[MarketingConsentFlag]}) ? (DT_BOOL)0 : #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[MarketingConsentFlag]}) : (#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[RegionCode]} == "APAC" ? (ISNULL(#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[ConsentCapturedDate]}) ? (DT_BOOL)0 : (DATEDIFF("Dy", #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[ConsentCapturedDate]}, GETDATE()) &lt;= 730 ? (DT_BOOL)1 : (DT_BOOL)0)) : (DT_BOOL)1)</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">RegionCode == "EU" ? (ISNULL(MarketingConsentFlag) ? (DT_BOOL)0 : MarketingConsentFlag) : (RegionCode == "APAC" ? (ISNULL(ConsentCapturedDate) ? (DT_BOOL)0 : (DATEDIFF("Dy", ConsentCapturedDate, GETDATE()) &lt;= 730 ? (DT_BOOL)1 : (DT_BOOL)0)) : (DT_BOOL)1)</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[MaskedContactEmail]" dataType="wstr" length="256" lineageId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[MaskedContactEmail]" name="MaskedContactEmail">
+                  <outputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[MaskedContactEmail]" dataType="wstr" length="256" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Output].Columns[MaskedContactEmail]" name="MaskedContactEmail" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">RegionCode == "EU" &amp;&amp; (ISNULL(MarketingConsentFlag) || MarketingConsentFlag == (DT_BOOL)0) ? (DT_WSTR,256)"WITHHELD" : ContactEmail</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[RegionCode]} == "EU" &amp;&amp; (ISNULL(#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[MarketingConsentFlag]}) || #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[MarketingConsentFlag]} == (DT_BOOL)0) ? (DT_WSTR,256)"WITHHELD" : #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[ContactEmail]}</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">RegionCode == "EU" &amp;&amp; (ISNULL(MarketingConsentFlag) || MarketingConsentFlag == (DT_BOOL)0) ? (DT_WSTR,256)"WITHHELD" : ContactEmail</property>
                     </properties>
                   </outputColumn>
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
+              <output refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Error Output]" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Build Customer Profile\Apply Regional Consent Rules.Inputs[Derived Column Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Build Customer Profile\Apply Regional Consent Rules.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
                 </outputColumns>
                 <externalMetadataColumns />
               </output>
@@ -456,29 +470,44 @@ AND     c.[WWI Customer ID] &gt; 0</property>
           </component>
           <component refId="Package\Build Customer Profile\Derive Profile Attributes" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Profile Attributes" usesDispositions="true">
             <inputs>
-              <input refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input]" name="Derived Column Input" />
+              <input refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input]" name="Derived Column Input">
+                <inputColumns>
+                  <inputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input].Columns[SurvivingCustomerId]" cachedDataType="i4" cachedName="SurvivingCustomerId" lineageId="Package\Build Customer Profile\Lookup Surviving Identity.Outputs[Lookup Match Output].Columns[SurvivingCustomerId]" name="SurvivingCustomerId" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input].Columns[CustomerId]" cachedDataType="i4" cachedName="CustomerId" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[CustomerId]" name="CustomerId" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input].Columns[FirstOrderDate]" cachedDataType="dbTimeStamp" cachedName="FirstOrderDate" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[FirstOrderDate]" name="FirstOrderDate" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input].Columns[LifetimeOrderCount]" cachedDataType="i4" cachedName="LifetimeOrderCount" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[LifetimeOrderCount]" name="LifetimeOrderCount" usageType="readOnly" />
+                  <inputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input].Columns[LifetimeNetAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="LifetimeNetAmount" lineageId="Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[LifetimeNetAmount]" name="LifetimeNetAmount" usageType="readOnly" />
+                </inputColumns>
+              </input>
             </inputs>
             <outputs>
               <output refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input]">
                 <outputColumns>
-                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[MasterCustomerId]" dataType="i4" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[MasterCustomerId]" name="MasterCustomerId">
+                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[MasterCustomerId]" dataType="i4" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[MasterCustomerId]" name="MasterCustomerId" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(SurvivingCustomerId) ? CustomerId : SurvivingCustomerId</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(#{Package\Build Customer Profile\Lookup Surviving Identity.Outputs[Lookup Match Output].Columns[SurvivingCustomerId]}) ? #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[CustomerId]} : #{Package\Build Customer Profile\Lookup Surviving Identity.Outputs[Lookup Match Output].Columns[SurvivingCustomerId]}</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(SurvivingCustomerId) ? CustomerId : SurvivingCustomerId</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[TenureDays]" dataType="i4" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[TenureDays]" name="TenureDays">
+                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[TenureDays]" dataType="i4" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[TenureDays]" name="TenureDays" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(FirstOrderDate) ? 0 : DATEDIFF("Dy", FirstOrderDate, GETDATE())</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[FirstOrderDate]}) ? 0 : DATEDIFF("Dy", #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[FirstOrderDate]}, GETDATE())</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(FirstOrderDate) ? 0 : DATEDIFF("Dy", FirstOrderDate, GETDATE())</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[AverageOrderValue]" dataType="numeric" precision="18" scale="2" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[AverageOrderValue]" name="AverageOrderValue">
+                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[AverageOrderValue]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Output].Columns[AverageOrderValue]" name="AverageOrderValue" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">LifetimeOrderCount == 0 ? (DT_NUMERIC,18,2)0 : LifetimeNetAmount / LifetimeOrderCount</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">#{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[LifetimeOrderCount]} == 0 ? (DT_NUMERIC,18,2)0 : #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[LifetimeNetAmount]} / #{Package\Build Customer Profile\Dimension Customer.Outputs[OLE DB Source Output].Columns[LifetimeOrderCount]}</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">LifetimeOrderCount == 0 ? (DT_NUMERIC,18,2)0 : LifetimeNetAmount / LifetimeOrderCount</property>
                     </properties>
                   </outputColumn>
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
+              <output refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Error Output]" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Build Customer Profile\Derive Profile Attributes.Inputs[Derived Column Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Build Customer Profile\Derive Profile Attributes.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
                 </outputColumns>
                 <externalMetadataColumns />
               </output>
@@ -573,7 +602,13 @@ AND     c.[WWI Customer ID] &gt; 0</property>
               </input>
             </inputs>
             <outputs>
-              <output refId="Package\Build Customer Profile\work CustomerProfile.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
+              <output refId="Package\Build Customer Profile\work CustomerProfile.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Build Customer Profile\work CustomerProfile.Inputs[OLE DB Destination Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Build Customer Profile\work CustomerProfile.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Build Customer Profile\work CustomerProfile.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Build Customer Profile\work CustomerProfile.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Build Customer Profile\work CustomerProfile.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
             </outputs>
           </component>
         </components>

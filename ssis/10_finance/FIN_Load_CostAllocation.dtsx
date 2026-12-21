@@ -451,7 +451,13 @@
               </input>
             </inputs>
             <outputs>
-              <output refId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
+              <output refId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Inputs[OLE DB Destination Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Publish Allocation Summary\Aggregate Finance Close Summary.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
             </outputs>
           </component>
         </components>
@@ -541,7 +547,7 @@
       DTS:From="Package\Count Allocation Rules"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::RuleCount] &gt; 0"
       DTS:To="Package\Apply Allocation Rules" />
     <DTS:PrecedenceConstraint
@@ -551,7 +557,7 @@
       DTS:From="Package\Count Allocation Rules"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::RuleCount] == 0"
       DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint

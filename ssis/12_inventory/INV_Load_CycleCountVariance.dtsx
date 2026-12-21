@@ -410,7 +410,7 @@
       DTS:From="Package\Measure Variances"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::VarianceCount] &gt; 0"
       DTS:To="Package\Post Adjustment Movements" />
     <DTS:PrecedenceConstraint
@@ -420,7 +420,7 @@
       DTS:From="Package\Measure Variances"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::HeldForRecountCount] &gt; 0"
       DTS:To="Package\Queue Recounts" />
     <DTS:PrecedenceConstraint

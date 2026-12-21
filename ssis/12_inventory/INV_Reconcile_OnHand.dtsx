@@ -361,7 +361,7 @@
       DTS:From="Package\Classify Differences"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::GenuineDifferenceCount] &gt; 0"
       DTS:To="Package\Escalate Genuine Differences" />
     <DTS:PrecedenceConstraint
@@ -371,7 +371,7 @@
       DTS:From="Package\Classify Differences"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::GenuineDifferenceCount] == 0"
       DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint

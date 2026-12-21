@@ -417,7 +417,7 @@
       DTS:From="Package\Publish Compliance To Scorecard"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::LeakageAmount] &gt; 0"
       DTS:To="Package\Raise Non Compliant Lines" />
     <DTS:PrecedenceConstraint
@@ -427,7 +427,7 @@
       DTS:From="Package\Publish Compliance To Scorecard"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 5"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::LeakageAmount] == 0"
       DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
