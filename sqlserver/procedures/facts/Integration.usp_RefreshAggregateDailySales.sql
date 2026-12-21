@@ -36,6 +36,7 @@ BEGIN
 
     DECLARE @OwnsExecution  BIT = 0;
     DECLARE @SourceRowCount BIGINT = 0;
+    DECLARE @TargetRowCount BIGINT = 0;
     DECLARE @InsertRowCount BIGINT = 0;
     DECLARE @DeleteRowCount BIGINT = 0;
 
@@ -148,10 +149,16 @@ BEGIN
            AND py.[Sales Channel Key] = agg.[Sales Channel Key]
         WHERE agg.[Sales Date] BETWEEN @FromDate AND @ToDate;
 
+        SELECT @TargetRowCount = COUNT_BIG(*)
+        FROM Aggregate.[Daily Sales Summary]
+        WHERE [Sales Date] BETWEEN @FromDate AND @ToDate
+          AND [Refresh Batch Id] = @BatchId;
+
         EXECUTE etl.usp_LogRowCount
             @PackageExecutionId = @PackageExecutionId,
             @ObjectName         = N'Aggregate.Daily Sales Summary',
             @SourceRowCount     = @SourceRowCount,
+            @TargetRowCount     = @TargetRowCount,
             @InsertRowCount     = @InsertRowCount,
             @DeleteRowCount     = @DeleteRowCount;
 

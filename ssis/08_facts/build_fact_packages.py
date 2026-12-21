@@ -90,6 +90,7 @@ DECLARE @Now datetime2(7)=SYSUTCDATETIME(), @LineageKey int;
 )
 SELECT {', '.join(map(q, fields))} INTO #Source FROM Ranked WHERE rn=1;
 SET @RowsRead=@@ROWCOUNT;
+SET @RowsLanded=0;
 IF @RowsRead=0 RETURN;
 DECLARE @Lineage table (Id int);
 INSERT Integration.Lineage ([Data Load Started], [Table Name], [Was Successful], [Source System Cutoff Time])
@@ -105,6 +106,9 @@ SELECT {values},@LineageKey,@BatchId,@Now FROM #Source s
 WHERE NOT EXISTS (SELECT 1 FROM {table} d WITH (UPDLOCK,HOLDLOCK) WHERE {match})
 OPTION (MAXDOP 1);
 SET @RowsInserted=@@ROWCOUNT;
+SELECT @RowsLanded=COUNT_BIG(*) FROM #Source s
+WHERE EXISTS (SELECT 1 FROM {table} d WHERE {match})
+OPTION (MAXDOP 1);
 UPDATE Integration.Lineage SET [Was Successful]=1,[Data Load Completed]=SYSUTCDATETIME()
 WHERE [Lineage Key]=@LineageKey;
 """
@@ -118,7 +122,7 @@ def package(name, target, sql, params=()):
     args = ["@BatchId bigint"]
     values = ["@BatchId"]
     bindings = [("$Package::BatchId", 0, "LONG")]
-    for counter in ("RowsRead", "RowsInserted", "RowsUpdated", "RowsDeleted"):
+    for counter in ("RowsRead", "RowsLanded", "RowsInserted", "RowsUpdated", "RowsDeleted"):
         args.append(f"@{counter} bigint OUTPUT")
         values.append(f"@{counter} OUTPUT")
     for index, (param, value, dtype) in enumerate(params, 1):
@@ -131,7 +135,7 @@ def package(name, target, sql, params=()):
     task_sql = f"""SET NOCOUNT ON;
 SET XACT_ABORT ON;
 DECLARE @BatchId bigint=?, @PackageExecutionId bigint,
-        @RowsRead bigint=0, @RowsInserted bigint=0, @RowsUpdated bigint=0, @RowsDeleted bigint=0;
+        @RowsRead bigint=0, @RowsLanded bigint=NULL, @RowsInserted bigint=0, @RowsUpdated bigint=0, @RowsDeleted bigint=0;
 {chr(10).join(declarations)}
 EXEC {STAGING}.etl.usp_LogPackageStart @BatchId=@BatchId,@PackageName={literal(pkg.name)},
     @ProjectName=N'{PROJECT}',@PackageExecutionId=@PackageExecutionId OUTPUT;
@@ -139,7 +143,7 @@ BEGIN TRY
     BEGIN TRANSACTION;
     EXEC sys.sp_executesql {literal(sql)}, {literal(', '.join(args))}, {', '.join(values)};
     EXEC {STAGING}.etl.usp_LogRowCount @PackageExecutionId=@PackageExecutionId,
-        @ObjectName={literal(target)},@SourceRowCount=@RowsRead,
+        @ObjectName={literal(target)},@SourceRowCount=@RowsRead,@TargetRowCount=@RowsLanded,
         @InsertRowCount=@RowsInserted,@UpdateRowCount=@RowsUpdated,@DeleteRowCount=@RowsDeleted;
     EXEC {STAGING}.etl.usp_LogPackageEnd @PackageExecutionId=@PackageExecutionId,
         @Status=N'Succeeded',@RowsRead=@RowsRead,@RowsInserted=@RowsInserted,

@@ -89,6 +89,11 @@ USING (VALUES
     (N'Aggregate.Sales Monthly',       N'Aggregation reduces the row count by design.'),
     (N'Aggregate.Daily Inventory Health',    N'Aggregation reduces the row count by design.'),
     (N'Aggregate.Customer 360',        N'Aggregation reduces the row count by design.'),
+    (N'Aggregate.Supplier Performance', N'Purchase lines roll up to supplier and category scorecards.'),
+    (N'err.RejectedLookupFailure: DQ_Referential_Screen', N'Only orders and sales with missing customer references produce exception rows.'),
+    (N'err.RejectedLookupFailure: DQ_Reject_Reprocess', N'Updates only pending exceptions whose customer reference is now available.'),
+    (N'etl.DataQualityResult: DQ_Threshold_Gate', N'Writes one batch verdict for many rule results.'),
+    (N'Report.*',                     N'Read-only reporting freshness and availability checks do not write target rows.'),
     (N'Fact.Stock Holding',            N'Periodic snapshot generates rows independent of the source count.'),
     (N'Fact.Order Fulfilment',         N'Accumulating snapshot updates existing rows rather than inserting.')
 ) AS src (ObjectName, Reason)

@@ -112,12 +112,17 @@ OPTION (MAXDOP 1);
 SET @RowsUpdated=@@ROWCOUNT;
 """
         source_clause = f"#Source s WHERE NOT EXISTS (SELECT 1 FROM {table} d WITH (UPDLOCK,HOLDLOCK) WHERE {match})"
+    landed = (f"AND d.{key}>0 AND (d.[Is Current Row]=1 OR "
+              "(d.[Is Current Row] IS NULL AND d.[Valid To]>=CONVERT(date,@End)))") if versioned else ""
     return sql + f"""
 INSERT {table} ({', '.join(map(q, insert_cols))})
 SELECT {', '.join(vals)} FROM {source_clause}
 OPTION (MAXDOP 1);
 SET @RowsInserted=@@ROWCOUNT;
 {after}
+SELECT @RowsLanded=COUNT_BIG(*) FROM #Source s
+WHERE EXISTS (SELECT 1 FROM {table} d WHERE {match} {landed})
+OPTION (MAXDOP 1);
 UPDATE Integration.Lineage SET [Was Successful]=1, [Data Load Completed]=SYSUTCDATETIME()
 WHERE [Lineage Key]=@LineageKey;
 """
@@ -128,9 +133,10 @@ def package(name, target, sql, params=()):
     standard_parameters(pkg, source_system="SQLSTG")
     pkg.use_connection(*CONNECTIONS)
     declarations = []
-    args = ["@BatchId bigint", "@PackageExecutionId bigint", "@RowsRead bigint OUTPUT",
+    args = ["@BatchId bigint", "@PackageExecutionId bigint", "@RowsRead bigint OUTPUT", "@RowsLanded bigint OUTPUT",
             "@RowsInserted bigint OUTPUT", "@RowsUpdated bigint OUTPUT"]
-    values = ["@BatchId", "@PackageExecutionId", "@RowsRead OUTPUT", "@RowsInserted OUTPUT", "@RowsUpdated OUTPUT"]
+    values = ["@BatchId", "@PackageExecutionId", "@RowsRead OUTPUT", "@RowsLanded OUTPUT",
+              "@RowsInserted OUTPUT", "@RowsUpdated OUTPUT"]
     bindings = [("$Package::BatchId", 0, "LONG")]
     for index, (param, value, dtype) in enumerate(params, 1):
         pkg.add_parameter(param, value, dtype=dtype)
@@ -142,7 +148,7 @@ def package(name, target, sql, params=()):
     task_sql = f"""SET NOCOUNT ON;
 SET XACT_ABORT ON;
 DECLARE @BatchId bigint=?, @PackageExecutionId bigint,
-        @RowsRead bigint=0, @RowsInserted bigint=0, @RowsUpdated bigint=0;
+        @RowsRead bigint=0, @RowsLanded bigint=NULL, @RowsInserted bigint=0, @RowsUpdated bigint=0;
 {chr(10).join(declarations)}
 EXEC {STAGING}.etl.usp_LogPackageStart @BatchId=@BatchId, @PackageName={literal(pkg.name)},
      @ProjectName=N'{PROJECT}', @PackageExecutionId=@PackageExecutionId OUTPUT;
@@ -150,7 +156,7 @@ BEGIN TRY
     BEGIN TRANSACTION;
     EXEC sys.sp_executesql {literal(sql)}, {literal(', '.join(args))}, {', '.join(values)};
     EXEC {STAGING}.etl.usp_LogRowCount @PackageExecutionId=@PackageExecutionId,
-         @ObjectName={literal(target)}, @SourceRowCount=@RowsRead,
+         @ObjectName={literal(target)}, @SourceRowCount=@RowsRead, @TargetRowCount=@RowsLanded,
          @InsertRowCount=@RowsInserted, @UpdateRowCount=@RowsUpdated;
     EXEC {STAGING}.etl.usp_LogPackageEnd @PackageExecutionId=@PackageExecutionId,
          @Status=N'Succeeded', @RowsRead=@RowsRead, @RowsInserted=@RowsInserted, @RowsUpdated=@RowsUpdated;

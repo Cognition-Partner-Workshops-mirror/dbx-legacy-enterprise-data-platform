@@ -34,7 +34,7 @@ PROJECT_NAME = "WWI_DataQuality"
 PROJECT_CONNECTIONS = ["WWI_Staging_DB", "WWI_Source_DB", "WWI_Oracle_ERP"]
 
 
-def build_dq_package(pkg_name, description, target_object, sql_body):
+def build_dq_package(pkg_name, description, target_object, sql_body, *, audit_object=None):
     """Build a data-quality screening package using a T-SQL Execute SQL task."""
     pkg = new_package(pkg_name, description, connections=(CONN_STAGING, CONN_OLTP, CONN_ORACLE))
     start = pkg.add(log_package_start(pkg))
@@ -64,7 +64,7 @@ SELECT @RowsRead AS RowsRead, @RowsInserted AS RowsInserted, @RowsRejected AS Ro
             timeout=1800,
         )
     )
-    rc = pkg.add(log_row_count(target_object))
+    rc = pkg.add(log_row_count(audit_object or target_object))
     end = pkg.add(log_package_success())
     pkg.chain(start, work, rc, end)
     return pkg
@@ -455,6 +455,7 @@ VALUES (
     CASE WHEN @RowsRejected = 0 THEN N'Passed' ELSE N'Warned' END,
     N'NA', N'Cross-table referential integrity screen', SYSUTCDATETIME()
 );""",
+        audit_object="err.RejectedLookupFailure: DQ_Referential_Screen",
     )
 
 
@@ -487,6 +488,7 @@ VALUES (
     N'Passed',
     N'NA', N'Pending lookup reject reprocessing pass completed', SYSUTCDATETIME()
 );""",
+        audit_object="err.RejectedLookupFailure: DQ_Reject_Reprocess",
     )
 
 
@@ -521,6 +523,7 @@ VALUES (
     SYSUTCDATETIME()
 );
 SET @RowsInserted = 1;""",
+        audit_object="etl.DataQualityResult: DQ_Threshold_Gate",
     )
 
 

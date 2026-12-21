@@ -22,7 +22,7 @@ CALENDAR_MONTH = """
 DECLARE @CalendarMonth date=NULLIF(CONVERT(date,@AccountingPeriodCode+N'-01'),'19000101');
 """
 PREVIOUS_MONTH = "DATEADD(month,-1,DATEFROMPARTS(YEAR(SYSUTCDATETIME()),MONTH(SYSUTCDATETIME()),1))"
-COUNTERS = ("RowsRead", "RowsInserted", "RowsUpdated", "RowsDeleted")
+COUNTERS = ("RowsRead", "RowsLanded", "RowsInserted", "RowsUpdated", "RowsDeleted")
 
 
 def literal(value):
@@ -55,7 +55,7 @@ def package(name, target, sql, params=(), *, watermark=False):
     task_sql = f"""SET NOCOUNT ON;
 SET XACT_ABORT ON;
 DECLARE @BatchId bigint=?,@PackageExecutionId bigint,
-    @RowsRead bigint=0,@RowsInserted bigint=0,@RowsUpdated bigint=0,@RowsDeleted bigint=0;
+    @RowsRead bigint=0,@RowsLanded bigint=NULL,@RowsInserted bigint=0,@RowsUpdated bigint=0,@RowsDeleted bigint=0;
 {chr(10).join(declarations)}
 EXEC {STAGING}.etl.usp_LogPackageStart @BatchId=@BatchId,@PackageName={literal(pkg.name)},
     @ProjectName=N'{PROJECT}',@PackageExecutionId=@PackageExecutionId OUTPUT;
@@ -63,7 +63,7 @@ BEGIN TRY
     BEGIN TRANSACTION;
     EXEC sys.sp_executesql {literal(sql)}, {literal(', '.join(args))}, {', '.join(values)};
     EXEC {STAGING}.etl.usp_LogRowCount @PackageExecutionId=@PackageExecutionId,
-        @ObjectName={literal(target)},@SourceRowCount=@RowsRead,
+        @ObjectName={literal(target)},@SourceRowCount=@RowsRead,@TargetRowCount=@RowsLanded,
         @InsertRowCount=@RowsInserted,@UpdateRowCount=@RowsUpdated,@DeleteRowCount=@RowsDeleted;
     {stamp}
     EXEC {STAGING}.etl.usp_LogPackageEnd @PackageExecutionId=@PackageExecutionId,
@@ -90,6 +90,7 @@ EXEC etl.usp_LogPackageStart @BatchId=NULL,@PackageName={literal('AGG_Refresh_' 
      @ProjectName=N'{PROJECT}',@PackageExecutionId=@WarehouseExecutionId OUTPUT;
 {sql}
 SELECT @RowsRead=COALESCE(SUM(SourceRowCount),0),@RowsInserted=COALESCE(SUM(InsertRowCount),0),
+       @RowsLanded=SUM(TargetRowCount),
        @RowsUpdated=COALESCE(SUM(UpdateRowCount),0),@RowsDeleted=COALESCE(SUM(DeleteRowCount),0)
 FROM etl.RowCountAudit WHERE PackageExecutionId=@WarehouseExecutionId;
 EXEC etl.usp_LogPackageEnd @PackageExecutionId=@WarehouseExecutionId,@Status=N'Succeeded',
@@ -252,6 +253,7 @@ DECLARE @HasSales int=0,@HasInventory int=0;
 SELECT TOP (1) @HasSales=1 FROM Report.vw_DailySalesTrend;
 SELECT TOP (1) @HasInventory=1 FROM Report.vw_InventoryHealthCurrent;
 SET @RowsRead=@HasSales+@HasInventory;
+SET @RowsLanded=0;
 """, (("MaxStalenessHours", 26, "int"), ("FailOnStaleSource", 1, "int")))
 
 
