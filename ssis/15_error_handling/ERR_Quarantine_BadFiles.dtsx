@@ -279,10 +279,10 @@
           DTS:ExecutableType="Microsoft.FileSystemTask"
           DTS:LocaleID="-1"
           DTS:ObjectName="Move File To Quarantine"
-          DTS:ThreadHint="0">
+          DTS:ThreadHint="0" DTS:DelayValidation="True">
           <DTS:Variables />
           <DTS:ObjectData>
-          <FileSystemData taskOperationType="MoveFile" taskSourceVariable="User::CurrentFilePath" taskDestinationVariable="User::QuarantinePath" taskOperationIsSourceVariable="True" taskOperationIsDestinationVariable="True" xmlns="www.microsoft.com/sqlserver/dts/tasks/filesystemtask" />
+          <FileSystemData TaskOperationType="MoveFile" TaskOverwriteDestFile="True" TaskSourcePath="User::CurrentFilePath" TaskIsSourceVariable="True" TaskDestinationPath="User::QuarantinePath" TaskIsDestinationVariable="True" xmlns="www.microsoft.com/sqlserver/dts/tasks/filesystemtask" />
           </DTS:ObjectData>
         </DTS:Executable>
         <DTS:Executable
@@ -458,7 +458,7 @@
       DTS:From="Package\Count Bad Files"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::BadFileCount] &gt; 0"
       DTS:To="Package\Build Quarantine Path" />
     <DTS:PrecedenceConstraint
@@ -468,7 +468,7 @@
       DTS:From="Package\Count Bad Files"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::BadFileCount] == 0"
       DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint

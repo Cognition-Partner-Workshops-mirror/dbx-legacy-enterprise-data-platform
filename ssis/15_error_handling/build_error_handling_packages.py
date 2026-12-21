@@ -77,7 +77,7 @@ def build_err_handle_packagefailure():
     log_error = pkg.add(ExecuteSql(
         "Log Error",
         CONN_STAGING,
-        "EXEC etl.usp_LogError @BatchId = ?, @PackageName = ?, @ErrorCode = ?, "
+        "EXEC etl.usp_LogError @BatchId = ?, @SourceName = ?, @ErrorCode = ?, "
         "@ErrorDescription = ?, @SourceComponent = N'ERR_Handle_PackageFailure';",
         is_stored_procedure=False,
         parameter_bindings=[
@@ -108,22 +108,19 @@ def build_err_handle_packagefailure():
         "Close Failed Batch Step",
         CONN_STAGING,
         "UPDATE etl.BatchStep "
-        "SET    StepStatus = N'Failed', EndedAtUtc = SYSUTCDATETIME(), "
-        "       IsRetryable = ?, ErrorMessage = ? "
-        "WHERE  BatchId = ? AND StepStatus = N'Running' AND PackageName = ?;",
+        "SET    Status = N'Failed', CompletedAtUtc = SYSUTCDATETIME() "
+        "WHERE  BatchId = ? AND Status = N'Running' AND StepName = ?;",
         parameter_bindings=[
-            ("User::RetryableFlag", 0, "LONG"),
-            ("$Package::FailureMessage", 1, "NVARCHAR"),
-            ("$Package::BatchId", 2, "LONG"),
-            ("$Package::FailedPackage", 3, "NVARCHAR"),
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::FailedPackage", 1, "NVARCHAR"),
         ],
     ))
     close_exec = pkg.add(ExecuteSql(
         "Close Package Execution",
         CONN_STAGING,
         "UPDATE etl.PackageExecution "
-        "SET    ExecutionStatus = N'Failed', EndedAtUtc = SYSUTCDATETIME() "
-        "WHERE  BatchId = ? AND PackageName = ? AND ExecutionStatus = N'Running';",
+        "SET    Status = N'Failed', CompletedAtUtc = SYSUTCDATETIME() "
+        "WHERE  BatchId = ? AND PackageName = ? AND Status = N'Running';",
         parameter_bindings=[
             ("$Package::BatchId", 0, "LONG"),
             ("$Package::FailedPackage", 1, "NVARCHAR"),
@@ -138,8 +135,8 @@ def build_err_handle_packagefailure():
     mark_retryable = pkg.add(ExecuteSql(
         "Mark Batch Retryable",
         CONN_STAGING,
-        "UPDATE etl.Batch SET BatchStatus = N'RetryPending' "
-        "WHERE BatchId = ? AND BatchStatus = N'Running';",
+        "UPDATE etl.Batch SET Notes = CONCAT(ISNULL(Notes + N' | ', N''), N'RetryPending') "
+        "WHERE BatchId = ? AND Status = N'Running';",
         parameter_bindings=[("$Package::BatchId", 0, "LONG")],
     ))
     counts = pkg.add(log_row_count("etl.ErrorLog"))
@@ -308,11 +305,11 @@ def build_err_notify_operations():
         "Assess Batch Outcome",
         CONN_STAGING,
         "SELECT COUNT(*) AS FailedSteps, "
-        "       CASE WHEN SUM(CASE WHEN s.Criticality = N'high' THEN 1 ELSE 0 END) > 0 "
+        "       CASE WHEN SUM(CASE WHEN s.StepGroup IN (N'Extract', N'Dimension', N'Fact') THEN 1 ELSE 0 END) > 0 "
         "            THEN N'CRITICAL' "
         "            WHEN COUNT(*) > 0 THEN N'WARNING' ELSE N'INFO' END AS Severity "
         "FROM   etl.BatchStep AS s "
-        "WHERE  s.BatchId = ? AND s.StepStatus = N'Failed';",
+        "WHERE  s.BatchId = ? AND s.Status = N'Failed';",
         result_type="ResultSetType_SingleRow",
         parameter_bindings=[("$Package::BatchId", 0, "LONG")],
         result_bindings=[("0", "User::FailedStepCount"), ("1", "User::Severity")],
@@ -330,7 +327,7 @@ def build_err_notify_operations():
         ",       CONCAT(N'Failed steps: ',\n"
         "                STUFF((SELECT N', ' + s.StepName\n"
         "                       FROM   etl.BatchStep AS s\n"
-        "                       WHERE  s.BatchId = b.BatchId AND s.StepStatus = N'Failed'\n"
+        "                       WHERE  s.BatchId = b.BatchId AND s.Status = N'Failed'\n"
         "                       FOR XML PATH(N''), TYPE).value(N'.', N'nvarchar(max)'), 1, 2, N''),\n"
         "                N'. Last error: ',\n"
         "                ISNULL((SELECT TOP (1) e.ErrorDescription FROM etl.ErrorLog AS e\n"
@@ -413,7 +410,7 @@ def build_err_retry_failedsteps():
         "Find Retryable Steps",
         CONN_STAGING,
         "SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep "
-        "WHERE BatchId = ? AND StepStatus = N'Failed' AND ISNULL(IsRetryable, 0) = 1 "
+        "WHERE BatchId = ? AND Status = N'Failed' "
         "AND ISNULL(AttemptNumber, 1) < ?;",
         result_type="ResultSetType_SingleRow",
         parameter_bindings=[
@@ -451,9 +448,9 @@ def build_err_retry_failedsteps():
             "Reset Steps For Retry (%s)" % title,
             CONN_STAGING,
             "UPDATE etl.BatchStep "
-            "SET    StepStatus = N'Pending', AttemptNumber = ISNULL(AttemptNumber, 1) + 1, "
-            "       EndedAtUtc = NULL "
-            "WHERE  BatchId = ? AND StepStatus = N'Failed' AND ISNULL(IsRetryable, 0) = 1 "
+            "SET    Status = N'Running', AttemptNumber = ISNULL(AttemptNumber, 1) + 1, "
+            "       CompletedAtUtc = NULL "
+            "WHERE  BatchId = ? AND Status = N'Failed' "
             "AND    ISNULL(AttemptNumber, 1) < ?;",
             parameter_bindings=[
                 ("$Package::BatchId", 0, "LONG"),
@@ -465,18 +462,18 @@ def build_err_retry_failedsteps():
             CONN_STAGING,
             "INSERT INTO etl.BatchStepRerunRequest "
             "    (BatchId, BatchStepId, PackageName, AttemptNumber, RequestedAtUtc, RequestStatus) "
-            "SELECT BatchId, BatchStepId, PackageName, AttemptNumber, SYSUTCDATETIME(), "
+            "SELECT BatchId, BatchStepId, StepName, AttemptNumber, SYSUTCDATETIME(), "
             "       N'Requested' "
             "FROM   etl.BatchStep "
-            "WHERE  BatchId = ? AND StepStatus = N'Pending' AND ISNULL(IsRetryable, 0) = 1;",
+            "WHERE  BatchId = ? AND Status = N'Running' AND AttemptNumber > 1;",
             parameter_bindings=[("$Package::BatchId", 0, "LONG")],
         ))
         recheck = container.add(ExecuteSql(
             "Recheck Retryable Steps (%s)" % title,
             CONN_STAGING,
             "SELECT COUNT(*) AS RetryableSteps FROM etl.BatchStep "
-            "WHERE BatchId = ? AND StepStatus IN (N'Failed', N'Pending') "
-            "AND ISNULL(IsRetryable, 0) = 1 AND ISNULL(AttemptNumber, 1) < ?;",
+            "WHERE BatchId = ? AND Status = N'Failed' "
+            "AND ISNULL(AttemptNumber, 1) < ?;",
             result_type="ResultSetType_SingleRow",
             parameter_bindings=[
                 ("$Package::BatchId", 0, "LONG"),
@@ -501,8 +498,7 @@ def build_err_retry_failedsteps():
         "Record Retry Attempt",
         CONN_STAGING,
         "UPDATE etl.BatchStep SET AttemptNumber = ? "
-        "WHERE BatchId = ? AND StepStatus IN (N'Failed', N'Pending') "
-        "AND ISNULL(IsRetryable, 0) = 1;",
+        "WHERE BatchId = ? AND Status = N'Failed';",
         parameter_bindings=[
             ("User::AttemptNumber", 0, "LONG"),
             ("$Package::BatchId", 1, "LONG"),
@@ -513,10 +509,9 @@ def build_err_retry_failedsteps():
         "Mark Retries Exhausted",
         CONN_STAGING,
         "UPDATE etl.BatchStep "
-        "SET    StepStatus = N'Failed', IsRetryable = 0, "
-        "       ErrorMessage = CONCAT(ISNULL(ErrorMessage, N''), N' | retry limit reached') "
+        "SET    Status = N'Failed', CompletedAtUtc = ISNULL(CompletedAtUtc, SYSUTCDATETIME()) "
         "WHERE  BatchId = ? AND ISNULL(AttemptNumber, 1) >= ? "
-        "AND    StepStatus IN (N'Failed', N'Pending');",
+        "AND    Status IN (N'Failed', N'Running');",
         parameter_bindings=[
             ("$Package::BatchId", 0, "LONG"),
             ("$Package::MaxRetryAttempts", 1, "LONG"),
@@ -526,7 +521,7 @@ def build_err_retry_failedsteps():
         "Count Still Failing Steps",
         CONN_STAGING,
         "SELECT COUNT(*) AS StillFailing FROM etl.BatchStep "
-        "WHERE BatchId = ? AND StepStatus = N'Failed';",
+        "WHERE BatchId = ? AND Status = N'Failed';",
         result_type="ResultSetType_SingleRow",
         parameter_bindings=[("$Package::BatchId", 0, "LONG")],
         result_bindings=[("0", "User::StillFailingCount")],
@@ -696,19 +691,20 @@ def build_err_reconcile_rowcounts():
         "INSERT INTO work.RowCountReconciliation\n"
         "    (BatchId, ObjectName, SourceRowCount, StagingRowCount, TargetRowCount,\n"
         "     RejectedRowCount, TolerancePercent, ExplanationCode)\n"
-        "SELECT  a.BatchId\n"
+        "SELECT  pe.BatchId\n"
         ",       a.ObjectName\n"
-        ",       MAX(CASE WHEN a.CountStage = N'Source'  THEN a.RowCount_ ELSE 0 END)\n"
-        ",       MAX(CASE WHEN a.CountStage = N'Staging' THEN a.RowCount_ ELSE 0 END)\n"
-        ",       MAX(CASE WHEN a.CountStage = N'Target'  THEN a.RowCount_ ELSE 0 END)\n"
+        ",       ISNULL(SUM(a.SourceRowCount), 0)\n"
+        ",       ISNULL(SUM(a.SourceRowCount), 0)\n"
+        ",       ISNULL(SUM(a.TargetRowCount), 0)\n"
         ",       ISNULL((SELECT COUNT(*) FROM etl.RejectedRecord AS r\n"
-        "                WHERE r.BatchId = a.BatchId AND r.ObjectName = a.ObjectName), 0)\n"
+        "                WHERE r.BatchId = pe.BatchId AND r.ObjectName = a.ObjectName), 0)\n"
         ",       ISNULL(t.TolerancePercent, ?)\n"
         ",       t.ExplanationCode\n"
         "FROM    etl.RowCountAudit AS a\n"
+        "INNER JOIN etl.PackageExecution AS pe ON pe.PackageExecutionId = a.PackageExecutionId\n"
         "LEFT OUTER JOIN etl.RowCountTolerance AS t ON t.ObjectName = a.ObjectName\n"
-        "WHERE   a.BatchId = ?\n"
-        "GROUP BY a.BatchId, a.ObjectName, t.TolerancePercent, t.ExplanationCode;",
+        "WHERE   pe.BatchId = ?\n"
+        "GROUP BY pe.BatchId, a.ObjectName, t.TolerancePercent, t.ExplanationCode;",
         parameter_bindings=[
             ("$Package::DefaultTolerancePercent", 0, "LONG"),
             ("$Package::BatchId", 1, "LONG"),
@@ -737,22 +733,34 @@ def build_err_reconcile_rowcounts():
          money_col("DifferencePercent")),
     ])
     flow.derived_column("Evaluate Tolerance", [
-        ("ReconciliationStatus",
-         'ABS(TargetRowCount - (StagingRowCount - RejectedRowCount)) == 0 ? (DT_WSTR,12)"MATCHED" : '
-         '(!ISNULL(ExplanationCode) ? (DT_WSTR,12)"EXPLAINED" : '
+        ("ReconciliationName",
+         '(DT_WSTR,100)"RowCountReconciliation"',
+         str_col("ReconciliationName", 100)),
+        ("VarianceStatus",
+         'ABS(TargetRowCount - (StagingRowCount - RejectedRowCount)) == 0 ? (DT_WSTR,30)"MATCHED" : '
+         '(!ISNULL(ExplanationCode) ? (DT_WSTR,30)"EXPLAINED" : '
          '((StagingRowCount == 0 ? (DT_NUMERIC,18,2)0 : '
          'ABS(TargetRowCount - (StagingRowCount - RejectedRowCount)) * 100 / StagingRowCount) '
-         '<= TolerancePercent ? (DT_WSTR,12)"TOLERATED" : (DT_WSTR,12)"FAILED"))',
-         str_col("ReconciliationStatus", 12)),
+         '<= TolerancePercent ? (DT_WSTR,30)"TOLERATED" : (DT_WSTR,30)"FAILED"))',
+         str_col("VarianceStatus", 30)),
     ])
     flow.conditional_split("Split Reconciliation Outcome", [
-        ("Failed", 'ReconciliationStatus == "FAILED"'),
-        ("Passed", 'ReconciliationStatus != "FAILED"'),
+        ("Failed", 'VarianceStatus == "FAILED"'),
+        ("Passed", 'VarianceStatus != "FAILED"'),
     ])
     flow.multicast("Fan Out Failures", ["Result Output", "Failure Output"])
     flow.row_count("Count Reconciled Objects", "User::RowsRead")
-    flow.oledb_destination("etl ReconciliationResult", CONN_STAGING,
-                           "[etl].[ReconciliationResult]", batch_size=10000)
+    flow.oledb_destination(
+        "etl ReconciliationResult", CONN_STAGING,
+        "[etl].[ReconciliationResult]", batch_size=10000,
+        columns=[
+            Column("BatchId", "i8"),
+            str_col("ReconciliationName", 100),
+            str_col("ObjectName", 200),
+            str_col("VarianceStatus", 30),
+            str_col("ExplanationCode", 50),
+        ],
+    )
     flow.branch_destination("work RowCountFailure", CONN_STAGING, "[work].[RowCountFailure]",
                             "Fan Out Failures", "Failure Output")
     evaluate = pkg.add(DataFlowTask(flow))
@@ -770,7 +778,7 @@ def build_err_reconcile_rowcounts():
     assert_counts = pkg.add(ExecuteSql(
         "Assert Row Count Reconciliation",
         CONN_STAGING,
-        "EXEC etl.usp_AssertRowCountReconciliation @BatchId = ?, @RaiseOnFailure = 1;",
+        "DECLARE @Failed int; EXEC etl.usp_AssertRowCountReconciliation @BatchId = ?, @RaiseOnFailure = 1, @FailedObjectCount = @Failed OUTPUT;",
         parameter_bindings=[("$Package::BatchId", 0, "LONG")],
     ))
     counts = pkg.add(log_row_count("etl.RowCountAudit"))

@@ -2254,7 +2254,7 @@
       DTS:From="Package\Initialise Attempt Counter"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression='@[$Package::RestartFromStep] != ""'
       DTS:To="Package\Restart Recovery" />
     <DTS:PrecedenceConstraint
@@ -2273,7 +2273,7 @@
       DTS:From="Package\Initialise Attempt Counter"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression='@[$Package::RestartFromStep] == "" || @[$Package::RestartFromStep] == "Extract Oracle"'
       DTS:To="Package\Extract Oracle" />
     <DTS:PrecedenceConstraint
@@ -2317,7 +2317,7 @@
       DTS:From="Package\Record Extract Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 8"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::ExtractAttempt] &lt;= @[$Package::MaxExtractAttempts]"
       DTS:To="Package\Extract Retry Driver" />
     <DTS:PrecedenceConstraint
@@ -2327,7 +2327,7 @@
       DTS:From="Package\Record Extract Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 9"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::ExtractAttempt] &gt; @[$Package::MaxExtractAttempts]"
       DTS:To="Package\Failure Handling" />
     <DTS:PrecedenceConstraint
@@ -2389,7 +2389,7 @@
       DTS:From="Package\Extract SQL Server"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 16"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression='@[$Package::RestartFromStep] == "" || @[$Package::RestartFromStep] == "File Screen"'
       DTS:To="Package\File Screen" />
     <DTS:PrecedenceConstraint
@@ -2408,7 +2408,7 @@
       DTS:From="Package\File Screen"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 18"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression='@[$Package::RestartFromStep] == "" || @[$Package::RestartFromStep] == "Stage Load"'
       DTS:To="Package\Stage Load" />
     <DTS:PrecedenceConstraint
