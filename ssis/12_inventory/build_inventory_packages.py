@@ -163,114 +163,114 @@ def build_inv_load_dailysnapshot():
 # ---------------------------------------------------------------------------
 
 
+CYCLE_COUNT_SQL = """
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @BatchId bigint = ?, @Units int = ?, @Value int = ?, @FullHistory bit = ?;
+DECLARE @AsOf date = (
+    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId
+);
+DECLARE @Until date = DATEADD(day, 1, @AsOf);
+
+SELECT v.CycleCountLineID, v.CountReference, v.RegionCode, v.BinCode, v.VarianceQuantity,
+       v.VarianceValue, m.Quantity, m.UnitCost, m.StockMovementID, CONVERT(date, m.MovementWhen) AS MovementDate,
+       TRY_CONVERT(int, m.StockMovementID) AS MovementId, i.[Stock Item Key], s.[Warehouse Site Key],
+       tt.[Transaction Type Key], d.[Date], CASE
+           WHEN m.StockMovementID IS NOT NULL AND (i.[Stock Item Key] IS NULL OR s.[Warehouse Site Key] IS NULL
+                 OR d.[Date] IS NULL OR TRY_CONVERT(int, m.StockMovementID) IS NULL) THEN N'COUNT_LOOKUP'
+           WHEN m.StockMovementID IS NULL AND (ABS(v.VarianceQuantity) > @Units OR ABS(v.VarianceValue) > @Value
+                 OR v.IsRecountDisagreement = 1 OR v.LineStatus = N'VARIANCE') THEN N'COUNT_VARIANCE_HELD'
+       END AS RejectCode
+INTO #Counts
+FROM WideWorldImporters.Warehouse.vw_CycleCountVariance AS v
+JOIN WideWorldImporters.Warehouse.CycleCountLines AS l ON l.CycleCountLineID = v.CycleCountLineID
+LEFT JOIN WideWorldImporters.Warehouse.StockMovementDetails AS m ON m.StockMovementID = l.AdjustmentMovementID
+    AND m.MovementWhen < @Until
+LEFT JOIN Dimension.Date AS d ON d.[Date] = CONVERT(date, m.MovementWhen)
+OUTER APPLY (
+    SELECT TOP (1) i.[Stock Item Key] FROM Dimension.[Stock Item] AS i
+    WHERE i.[WWI Stock Item ID] = v.StockItemID
+      AND m.MovementWhen >= i.[Valid From] AND m.MovementWhen < i.[Valid To]
+    ORDER BY i.[Valid From] DESC, i.[Stock Item Key] DESC
+) AS i
+OUTER APPLY (
+    SELECT TOP (1) s.[Warehouse Site Key] FROM Dimension.[Warehouse Site] AS s
+    WHERE s.[WWI Warehouse Site ID] = v.WarehouseSiteID
+      AND m.MovementWhen >= s.[Valid From] AND m.MovementWhen < s.[Valid To]
+    ORDER BY s.[Valid From] DESC, s.[Warehouse Site Key] DESC
+) AS s
+OUTER APPLY (
+    SELECT TOP (1) t.[Transaction Type Key] FROM Dimension.[Transaction Type] AS t
+    WHERE t.[Transaction Type Code] = N'ADJUST'
+      AND m.MovementWhen >= t.[Valid From] AND m.MovementWhen < t.[Valid To]
+    ORDER BY t.[Valid From] DESC, t.[Transaction Type Key] DESC
+) AS tt
+WHERE v.VarianceQuantity <> 0 AND v.CountStatus <> N'CANCELLED' AND l.CountedWhen < @Until
+  AND (@FullHistory = 1 OR l.CountedWhen >= @AsOf OR m.MovementWhen >= @AsOf);
+
+BEGIN TRANSACTION;
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Warehouse.CycleCountLines', CONVERT(nvarchar(20), CycleCountLineID), RejectCode,
+       CASE WHEN RejectCode = N'COUNT_LOOKUP' THEN N'Posted adjustment has no site, item, date or supported movement ID.'
+            ELSE N'Unposted cycle-count variance requires review.' END, N'Fact'
+FROM #Counts WHERE RejectCode IS NOT NULL;
+DECLARE @Rejected int = @@ROWCOUNT;
+
+INSERT INTO Fact.Movement (
+    [Date Key], [Stock Item Key], [Warehouse Site Key], [Transaction Type Key], [WWI Stock Item Transaction ID],
+    [Quantity], [Lineage Key], [Region Code], [Bin Location], [Movement Reason Code], [Movement Direction],
+    [Quantity Base UOM], [Standard Cost], [Movement Value Reporting], [Stock Take Reference],
+    [Natural Key Hash], [Batch Id], [Load Datetime]
+)
+SELECT c.MovementDate, c.[Stock Item Key], c.[Warehouse Site Key], COALESCE(c.[Transaction Type Key], 0), c.MovementId,
+       CONVERT(int, c.Quantity), 0, c.RegionCode, c.BinCode, N'STKT', CASE WHEN c.Quantity < 0 THEN N'O' ELSE N'I' END,
+       c.Quantity, c.UnitCost, c.Quantity * c.UnitCost, c.CountReference, k.NaturalKey, @BatchId, SYSUTCDATETIME()
+FROM #Counts AS c
+CROSS APPLY (VALUES (HASHBYTES('SHA2_256', CONCAT(N'WWI_WMS|', c.StockMovementID)))) AS k(NaturalKey)
+WHERE c.StockMovementID IS NOT NULL AND c.RejectCode IS NULL
+  AND NOT EXISTS (SELECT 1 FROM Fact.Movement AS f WITH (UPDLOCK, HOLDLOCK)
+                  WHERE f.[Date Key] = c.MovementDate AND f.[Natural Key Hash] = k.NaturalKey);
+DECLARE @Written int = @@ROWCOUNT;
+COMMIT TRANSACTION;
+SELECT @Written, (SELECT COUNT(*) FROM #Counts), @Rejected;
+""".strip()
+
+
 def build_inv_load_cyclecountvariance():
     pkg = new_package(
         "INV_Load_CycleCountVariance",
-        "Posts cycle-count variances as adjustment movements. Counts are matched to the position "
-        "as at the count timestamp, variances inside the item's tolerance are auto-posted, and "
-        "anything larger is held for a supervisor recount. The posting loop is row by row because "
-        "each adjustment needs its own movement number from the sequence.",
+        "Loads posted cycle-count adjustments from the warehouse movement ledger and flags "
+        "unposted count variances requiring a review.",
         source_system="WWIOLTP",
         connections=(CONN_DW,),
-        extra_variables=[("VarianceCount", 0, "int"), ("HeldForRecountCount", 0, "int")],
     )
     pkg.add_parameter("CountToleranceUnits", 2, dtype="int",
-                      description="Absolute unit tolerance auto-posted without supervisor approval.")
+                      description="Absolute unit tolerance for unposted cycle counts.")
     pkg.add_parameter("CountToleranceValue", 50, dtype="int",
-                      description="Absolute value tolerance in reporting currency.")
-
+                      description="Absolute value tolerance for unposted cycle counts.")
     start = pkg.add(log_package_start(pkg))
-    clear = pkg.add(truncate("work.CycleCountVariance"))
-    build = pkg.add(ExecuteSql(
-        "Build Variance Set",
-        CONN_STAGING,
-        "INSERT INTO work.CycleCountVariance\n"
-        "    (CycleCountId, StockItemId, WarehouseSiteCode, BinLocationCode, CountedQuantity,\n"
-        "     SystemQuantity, VarianceQuantity, VarianceValue, CountedAtUtc, CountStatusCode)\n"
-        "SELECT  cc.CycleCountId\n"
-        ",       cc.StockItemId\n"
-        ",       cc.WarehouseSiteCode\n"
-        ",       cc.BinLocationCode\n"
-        ",       cc.CountedQuantity\n"
-        ",       ISNULL(pos.QuantityOnHand, 0)\n"
-        ",       cc.CountedQuantity - ISNULL(pos.QuantityOnHand, 0)\n"
-        ",       (cc.CountedQuantity - ISNULL(pos.QuantityOnHand, 0)) * ISNULL(si.UnitCost, 0)\n"
-        ",       cc.CountedAtUtc\n"
-        ",       CASE WHEN ABS(cc.CountedQuantity - ISNULL(pos.QuantityOnHand, 0)) <= ?\n"
-        "              AND ABS((cc.CountedQuantity - ISNULL(pos.QuantityOnHand, 0))\n"
-        "                      * ISNULL(si.UnitCost, 0)) <= ?\n"
-        "             THEN N'AUTO' ELSE N'HOLD' END\n"
-        "FROM    stg.CycleCount AS cc\n"
-        "LEFT OUTER JOIN work.InventoryPositionDaily AS pos\n"
-        "        ON  pos.StockItemId = cc.StockItemId\n"
-        "        AND pos.WarehouseSiteCode = cc.WarehouseSiteCode\n"
-        "        AND pos.BinLocationCode = cc.BinLocationCode\n"
-        "LEFT OUTER JOIN stg.StockItem AS si ON si.StockItemId = cc.StockItemId\n"
-        "WHERE   cc.LoadBatchId = ?\n"
-        "AND     cc.CountedQuantity <> ISNULL(pos.QuantityOnHand, 0);",
-        parameter_bindings=[
-            ("$Package::CountToleranceUnits", 0, "LONG"),
-            ("$Package::CountToleranceValue", 1, "LONG"),
-            ("$Package::BatchId", 2, "LONG"),
-        ],
-    ))
-    measure = pkg.add(ExecuteSql(
-        "Measure Variances",
-        CONN_STAGING,
-        "SELECT SUM(CASE WHEN CountStatusCode = N'AUTO' THEN 1 ELSE 0 END) AS AutoPost, "
-        "       SUM(CASE WHEN CountStatusCode = N'HOLD' THEN 1 ELSE 0 END) AS HeldForRecount "
-        "FROM work.CycleCountVariance;",
-        result_type="ResultSetType_SingleRow",
-        result_bindings=[("0", "User::VarianceCount"), ("1", "User::HeldForRecountCount")],
-    ))
-    # Adjustment movements are inserted one at a time so that each one takes the
-    # next movement number and writes its own audit row, exactly as the warehouse
-    # system does when an operator posts manually.
     post = pkg.add(ExecuteSql(
-        "Post Adjustment Movements",
+        "Load Posted Cycle Count Adjustments",
         CONN_DW,
-        "DECLARE @CycleCountId int, @StockItemId int, @Site nvarchar(10), @Qty int, @Value decimal(18,2);\n"
-        "DECLARE variance_cur CURSOR LOCAL FAST_FORWARD FOR\n"
-        "    SELECT CycleCountId, StockItemId, WarehouseSiteCode, VarianceQuantity, VarianceValue\n"
-        "    FROM   work.CycleCountVariance\n"
-        "    WHERE  CountStatusCode = N'AUTO'\n"
-        "    ORDER BY CountedAtUtc;\n"
-        "OPEN variance_cur;\n"
-        "FETCH NEXT FROM variance_cur INTO @CycleCountId, @StockItemId, @Site, @Qty, @Value;\n"
-        "WHILE @@FETCH_STATUS = 0\n"
-        "BEGIN\n"
-        "    EXEC Integration.usp_PostInventoryAdjustment\n"
-        "         @StockItemId = @StockItemId, @WarehouseSiteCode = @Site,\n"
-        "         @AdjustmentQuantity = @Qty, @AdjustmentValue = @Value,\n"
-        "         @MovementReasonCode = N'CYCLECOUNT', @SourceReference = @CycleCountId;\n"
-        "    FETCH NEXT FROM variance_cur INTO @CycleCountId, @StockItemId, @Site, @Qty, @Value;\n"
-        "END\n"
-        "CLOSE variance_cur;\n"
-        "DEALLOCATE variance_cur;",
-    ))
-    hold = pkg.add(ExecuteSql(
-        "Queue Recounts",
-        CONN_STAGING,
-        "INSERT INTO etl.RejectedRecord "
-        "    (BatchId, ObjectName, RejectStage, RejectReasonCode, RejectReason, "
-        "     BusinessKey, LoggedAtUtc, IsReprocessed) "
-        "SELECT ?, N'stg.CycleCount', N'Fact', N'COUNT_VARIANCE_HELD', "
-        "       N'Cycle-count variance above tolerance; supervisor recount required', "
-        "       CAST(CycleCountId AS nvarchar(20)), SYSUTCDATETIME(), 0 "
-        "FROM   work.CycleCountVariance WHERE CountStatusCode = N'HOLD';",
-        parameter_bindings=[("$Package::BatchId", 0, "LONG")],
+        CYCLE_COUNT_SQL,
+        result_type="ResultSetType_SingleRow",
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("$Package::CountToleranceUnits", 1, "LONG"),
+            ("$Package::CountToleranceValue", 2, "LONG"),
+            ("$Package::ReloadFullHistory", 3, "BYTE"),
+        ],
+        result_bindings=[
+            ("0", "User::RowsInserted"),
+            ("1", "User::RowsRead"),
+            ("2", "User::RowsRejected"),
+        ],
+        timeout=1800,
     ))
     counts = pkg.add(log_row_count("Fact.Movement"))
     done = pkg.add(log_package_success())
-
-    pkg.link(start, clear)
-    pkg.link(clear, build)
-    pkg.link(build, measure)
-    pkg.link(measure, post, expression="@[User::VarianceCount] > 0")
-    pkg.link(measure, hold, expression="@[User::HeldForRecountCount] > 0")
-    pkg.link(post, counts, value="Completion")
-    pkg.link(hold, counts, value="Completion")
-    pkg.link(counts, done)
+    pkg.chain(start, post, counts, done)
     return pkg
 
 
