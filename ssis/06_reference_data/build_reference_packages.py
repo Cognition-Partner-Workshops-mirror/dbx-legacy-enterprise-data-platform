@@ -443,16 +443,36 @@ SELECT @Rows = COUNT(*) FROM ref.SourceKeyCrosswalk WITH (NOLOCK);""",
 
 
 def ref_load_code_translation():
-    return build_ref_package(
+    pkg = new_package(
         "REF_Load_CodeTranslation",
         "Refresh ref.CodeCrosswalk domains and report unmapped source codes.",
-        "ref.CodeCrosswalk",
-        """EXEC ref.usp_LoadCodeCrosswalk @BatchId = @BatchId, @PackageExecutionId = @ExecId, @CodeDomainCode = N'PAYMENT_METHOD';
+        connections=(CONN_STAGING, CONN_DW, CONN_OLTP),
+    )
+    start = pkg.add(log_package_start(pkg))
+    work = pkg.add(ExecuteSql(
+        "Load ref.CodeCrosswalk",
+        CONN_STAGING,
+        """DECLARE @BatchId bigint = ?;
+DECLARE @ExecId bigint = ?;
+EXEC ref.usp_LoadCodeCrosswalk @BatchId = @BatchId, @PackageExecutionId = @ExecId, @CodeDomainCode = N'PAYMENT_METHOD';
 EXEC ref.usp_LoadCodeCrosswalk @BatchId = @BatchId, @PackageExecutionId = @ExecId, @CodeDomainCode = N'PAYMENT_TERMS';
 EXEC ref.usp_LoadCodeCrosswalk @BatchId = @BatchId, @PackageExecutionId = @ExecId, @CodeDomainCode = N'CARRIER';
 
-SELECT @Rows = COUNT(*) FROM ref.CodeCrosswalk WITH (NOLOCK);""",
-    )
+DECLARE @RowsRead bigint, @RowsInserted bigint, @RowsUpdated bigint, @RowsRejected bigint;
+SELECT @RowsRead = RowsRead, @RowsInserted = RowsInserted,
+       @RowsUpdated = RowsUpdated, @RowsRejected = RowsRejected
+FROM etl.PackageExecution WHERE PackageExecutionId = @ExecId;
+EXEC etl.usp_LogPackageEnd @PackageExecutionId = @ExecId, @Status = N'Succeeded',
+    @RowsRead = @RowsRead, @RowsInserted = @RowsInserted,
+    @RowsUpdated = @RowsUpdated, @RowsRejected = @RowsRejected;""",
+        parameter_bindings=[
+            ("$Package::BatchId", 0, "LONG"),
+            ("User::PackageExecutionId", 1, "LONG"),
+        ],
+        timeout=1800,
+    ))
+    pkg.chain(start, work)
+    return pkg
 
 
 BUILDERS = [
