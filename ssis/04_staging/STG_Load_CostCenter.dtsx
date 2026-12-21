@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{800DE766-19AD-27DE-DE53-302D6BF151C6}"
-  DTS:Description="Conform raw.OracleCostCenter into stg.CostCenter. The parent lookup runs uncached because the hierarchy is loaded in the same pass; orphans keep level three and are reported through err.RejectedLookupFailure instead of being silently re-parented."
+  DTS:Description="Load stg.CostCenter from raw.OracleCostCenter."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -52,18 +52,6 @@
       DTS:Required="False"
       DTS:Sensitive="False">
       <DTS:Property DTS:Name="ParameterValue" DTS:DataType="11" xml:space="preserve">False</DTS:Property>
-    </DTS:PackageParameter>
-    <DTS:PackageParameter
-      DTS:refId="Package.Variables[$Package::SourceSystemCode]"
-      DTS:CreationName=""
-      DTS:DataType="8"
-      DTS:Description="etl.SourceSystem code used for watermark and audit lookups."
-      DTS:DTSID="{5EED5EAD-9785-A8BC-DEB6-89830DAA3041}"
-      DTS:Namespace="Package"
-      DTS:ObjectName="SourceSystemCode"
-      DTS:Required="False"
-      DTS:Sensitive="False">
-      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8" xml:space="preserve">ORA_ERP</DTS:Property>
     </DTS:PackageParameter>
   </DTS:PackageParameters>
   <DTS:Variables>
@@ -167,523 +155,28 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Truncate _stg___CostCenter_"
+      DTS:refId="Package\Load stg_CostCenter"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{F774572F-02D0-BBDC-8C78-FC7E61E68365}"
+      DTS:DTSID="{13997BBF-D728-03BB-25B4-DC0DE41812ED}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Truncate _stg___CostCenter_"
+      DTS:ObjectName="Load stg_CostCenter"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="TRUNCATE TABLE [stg].[CostCenter];"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\DFT Conform Cost Center"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{61047681-C434-0B1E-E091-624DAC661D23}"
-      DTS:ExecutableType="Microsoft.Pipeline"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="DFT Conform Cost Center"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="RAW Oracle Cost Center" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT CC_CODE, CC_NAME, PARENT_CC_CODE, COMPANY_CD, REGION_CD, FUNCTION_CD,
-       ACTIVE_FLG, VALID_FROM_DT
-FROM raw.OracleCostCenter WHERE BatchId = ?;</property>
-              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-              <property dataType="System.String" description="" name="ParameterMapping"></property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_CODE]" dataType="wstr" length="12" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_CODE]" name="CC_CODE" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_NAME]" dataType="wstr" length="80" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[CC_NAME]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_NAME]" name="CC_NAME" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[PARENT_CC_CODE]" dataType="wstr" length="12" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[PARENT_CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[PARENT_CC_CODE]" name="PARENT_CC_CODE" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[COMPANY_CD]" dataType="wstr" length="6" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[COMPANY_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[COMPANY_CD]" name="COMPANY_CD" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[REGION_CD]" dataType="wstr" length="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[REGION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[REGION_CD]" name="REGION_CD" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[FUNCTION_CD]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[FUNCTION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[FUNCTION_CD]" name="FUNCTION_CD" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[ACTIVE_FLG]" dataType="wstr" length="1" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[ACTIVE_FLG]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[ACTIVE_FLG]" name="ACTIVE_FLG" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[VALID_FROM_DT]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[VALID_FROM_DT]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[VALID_FROM_DT]" name="VALID_FROM_DT" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[CC_CODE]" dataType="wstr" length="12" name="CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[CC_NAME]" dataType="wstr" length="80" name="CC_NAME" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[PARENT_CC_CODE]" dataType="wstr" length="12" name="PARENT_CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[COMPANY_CD]" dataType="wstr" length="6" name="COMPANY_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[REGION_CD]" dataType="wstr" length="4" name="REGION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[FUNCTION_CD]" dataType="wstr" length="8" name="FUNCTION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[ACTIVE_FLG]" dataType="wstr" length="1" name="ACTIVE_FLG" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].ExternalColumns[VALID_FROM_DT]" dataType="dbTimeStamp" name="VALID_FROM_DT" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[CC_CODE]" dataType="wstr" length="12" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[CC_CODE]" name="CC_CODE" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[CC_NAME]" dataType="wstr" length="80" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[CC_NAME]" name="CC_NAME" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[PARENT_CC_CODE]" dataType="wstr" length="12" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[PARENT_CC_CODE]" name="PARENT_CC_CODE" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[COMPANY_CD]" dataType="wstr" length="6" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[COMPANY_CD]" name="COMPANY_CD" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[REGION_CD]" dataType="wstr" length="4" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[REGION_CD]" name="REGION_CD" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[FUNCTION_CD]" dataType="wstr" length="8" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[FUNCTION_CD]" name="FUNCTION_CD" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[ACTIVE_FLG]" dataType="wstr" length="1" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[ACTIVE_FLG]" name="ACTIVE_FLG" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[VALID_FROM_DT]" dataType="dbTimeStamp" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[VALID_FROM_DT]" name="VALID_FROM_DT" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\Count Rows Read" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Rows Read">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\Count Rows Read.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\Count Rows Read.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\DFT Conform Cost Center\Count Rows Read.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\Cleanse Cost Center" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Cleanse Cost Center" usesDispositions="true">
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\DFT Conform Cost Center\Cleanse Cost Center.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterCode]" dataType="wstr" length="12" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterCode]" name="CostCenterCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(REPLACE(TRIM(CC_CODE)," ",""))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(REPLACE(TRIM(CC_CODE)," ",""))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterName]" dataType="wstr" length="80" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterName]" name="CostCenterName">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">TRIM(CC_NAME)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">TRIM(CC_NAME)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[ParentCostCenterCode]" dataType="wstr" length="12" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[ParentCostCenterCode]" name="ParentCostCenterCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(PARENT_CC_CODE) || TRIM(PARENT_CC_CODE) == "" ? "ROOT" : UPPER(TRIM(PARENT_CC_CODE))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(PARENT_CC_CODE) || TRIM(PARENT_CC_CODE) == "" ? "ROOT" : UPPER(TRIM(PARENT_CC_CODE))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CompanyCode]" dataType="wstr" length="6" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CompanyCode]" name="CompanyCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(ISNULL(COMPANY_CD) ? "1000" : COMPANY_CD))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM(ISNULL(COMPANY_CD) ? "1000" : COMPANY_CD))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[RegionCode]" dataType="wstr" length="4" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[RegionCode]" name="RegionCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(ISNULL(REGION_CD) ? "NA" : REGION_CD))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM(ISNULL(REGION_CD) ? "NA" : REGION_CD))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[FunctionCode]" dataType="wstr" length="8" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[FunctionCode]" name="FunctionCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(ISNULL(FUNCTION_CD) ? "GEN" : FUNCTION_CD))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM(ISNULL(FUNCTION_CD) ? "GEN" : FUNCTION_CD))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[IsActiveFlag]" dataType="wstr" length="1" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[IsActiveFlag]" name="IsActiveFlag">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(ISNULL(ACTIVE_FLG) ? "Y" : ACTIVE_FLG))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM(ISNULL(ACTIVE_FLG) ? "Y" : ACTIVE_FLG))</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache)" componentClassID="Microsoft.Lookup" description="Lookup" name="Lookup Parent Cost Center (No Cache)" usesDispositions="true" version="6">
-            <properties>
-              <property dataType="System.String" description="The SQL command used to populate the lookup cache." name="SqlCommand">SELECT CostCenterCode AS ParentCostCenterCode, CostCenterName AS ParentCostCenterName,
-       FunctionCode AS ParentFunctionCode
-FROM stg.CostCenter;</property>
-              <property dataType="System.Int32" description="Determines the behaviour when a lookup finds no match." name="NoMatchBehavior">1</property>
-              <property dataType="System.Int32" description="Full cache." name="CacheType">0</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Inputs[Lookup Input]" errorRowDisposition="FailComponent" name="Lookup Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Inputs[Lookup Input].Columns[ParentCostCenterCode]" cachedName="ParentCostCenterCode" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[ParentCostCenterCode]" name="ParentCostCenterCode" />
-                </inputColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output]" name="Lookup Match Output" synchronousInputId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Inputs[Lookup Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentCostCenterName]" dataType="wstr" length="80" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentCostCenterName]" name="ParentCostCenterName" />
-                  <outputColumn refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentFunctionCode]" dataType="wstr" length="8" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentFunctionCode]" name="ParentFunctionCode" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-              <output refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup No Match Output]" name="Lookup No Match Output" synchronousInputId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Inputs[Lookup Input]" />
-              <output refId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Error Output]" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Inputs[Lookup Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\Derive Hierarchy Path" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Hierarchy Path" usesDispositions="true">
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyPath]" dataType="wstr" length="40" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyPath]" name="HierarchyPath">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">CompanyCode + "/" + (ISNULL(ParentCostCenterName) ? "ORPHAN" : ParentCostCenterCode) + "/" + CostCenterCode</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">CompanyCode + "/" + (ISNULL(ParentCostCenterName) ? "ORPHAN" : ParentCostCenterCode) + "/" + CostCenterCode</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyLevel]" dataType="i4" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyLevel]" name="HierarchyLevel">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ParentCostCenterCode == "ROOT" ? 1 : (ISNULL(ParentCostCenterName) ? 3 : 2)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ParentCostCenterCode == "ROOT" ? 1 : (ISNULL(ParentCostCenterName) ? 3 : 2)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[ChangeHash]" dataType="wstr" length="128" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[ChangeHash]" name="ChangeHash">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM((DT_WSTR,60)[CostCenterName])) + "|" + UPPER(TRIM((DT_WSTR,60)[ParentCostCenterCode])) + "|" + UPPER(TRIM((DT_WSTR,60)[FunctionCode])) + "|" + UPPER(TRIM((DT_WSTR,60)[IsActiveFlag]))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM((DT_WSTR,60)[CostCenterName])) + "|" + UPPER(TRIM((DT_WSTR,60)[ParentCostCenterCode])) + "|" + UPPER(TRIM((DT_WSTR,60)[FunctionCode])) + "|" + UPPER(TRIM((DT_WSTR,60)[IsActiveFlag]))</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\Apply Cost Center Rules" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name="Apply Cost Center Rules">
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Inputs[Conditional Split Input]" name="Conditional Split Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Outputs[Active Cost Center]" exclusionGroup="1" name="Active Cost Center" synchronousInputId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">IsActiveFlag == "Y"</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">IsActiveFlag == "Y"</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">0</property>
-                </properties>
-              </output>
-              <output refId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Outputs[Closed Cost Center]" exclusionGroup="1" name="Closed Cost Center" synchronousInputId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">IsActiveFlag == "N" &amp;&amp; HierarchyLevel &gt; 1</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">IsActiveFlag == "N" &amp;&amp; HierarchyLevel &gt; 1</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">1</property>
-                </properties>
-              </output>
-              <output refId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Outputs[Orphan Cost Center]" exclusionGroup="1" isDefaultOut="true" name="Orphan Cost Center" synchronousInputId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Inputs[Conditional Split Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\Count Rows Loaded" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Rows Loaded">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsInserted</property>
-            </properties>
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\Count Rows Loaded.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\Count Rows Loaded.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\DFT Conform Cost Center\Count Rows Loaded.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\STG CostCenter" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="STG CostCenter" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stg].[CostCenter]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Conform Cost Center\STG CostCenter.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[CC_CODE]" cachedDataType="wstr" cachedLength="12" cachedName="CC_CODE" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_CODE]" name="CC_CODE" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[CC_NAME]" cachedDataType="wstr" cachedLength="80" cachedName="CC_NAME" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CC_NAME]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_NAME]" name="CC_NAME" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[PARENT_CC_CODE]" cachedDataType="wstr" cachedLength="12" cachedName="PARENT_CC_CODE" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[PARENT_CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[PARENT_CC_CODE]" name="PARENT_CC_CODE" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[COMPANY_CD]" cachedDataType="wstr" cachedLength="6" cachedName="COMPANY_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[COMPANY_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[COMPANY_CD]" name="COMPANY_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[REGION_CD]" cachedDataType="wstr" cachedLength="4" cachedName="REGION_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[REGION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[REGION_CD]" name="REGION_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[FUNCTION_CD]" cachedDataType="wstr" cachedLength="8" cachedName="FUNCTION_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[FUNCTION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[FUNCTION_CD]" name="FUNCTION_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[ACTIVE_FLG]" cachedDataType="wstr" cachedLength="1" cachedName="ACTIVE_FLG" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ACTIVE_FLG]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[ACTIVE_FLG]" name="ACTIVE_FLG" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[VALID_FROM_DT]" cachedDataType="dbTimeStamp" cachedName="VALID_FROM_DT" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[VALID_FROM_DT]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[VALID_FROM_DT]" name="VALID_FROM_DT" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[CostCenterCode]" cachedDataType="wstr" cachedLength="12" cachedName="CostCenterCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterCode]" name="CostCenterCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[CostCenterName]" cachedDataType="wstr" cachedLength="80" cachedName="CostCenterName" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterName]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterName]" name="CostCenterName" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[ParentCostCenterCode]" cachedDataType="wstr" cachedLength="12" cachedName="ParentCostCenterCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[ParentCostCenterCode]" name="ParentCostCenterCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[CompanyCode]" cachedDataType="wstr" cachedLength="6" cachedName="CompanyCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CompanyCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CompanyCode]" name="CompanyCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[FunctionCode]" cachedDataType="wstr" cachedLength="8" cachedName="FunctionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[FunctionCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[FunctionCode]" name="FunctionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[IsActiveFlag]" cachedDataType="wstr" cachedLength="1" cachedName="IsActiveFlag" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[IsActiveFlag]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[IsActiveFlag]" name="IsActiveFlag" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[ParentCostCenterName]" cachedDataType="wstr" cachedLength="80" cachedName="ParentCostCenterName" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterName]" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentCostCenterName]" name="ParentCostCenterName" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[ParentFunctionCode]" cachedDataType="wstr" cachedLength="8" cachedName="ParentFunctionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ParentFunctionCode]" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentFunctionCode]" name="ParentFunctionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[HierarchyPath]" cachedDataType="wstr" cachedLength="40" cachedName="HierarchyPath" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyPath]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyPath]" name="HierarchyPath" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[HierarchyLevel]" cachedDataType="i4" cachedName="HierarchyLevel" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyLevel]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyLevel]" name="HierarchyLevel" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].Columns[ChangeHash]" cachedDataType="wstr" cachedLength="128" cachedName="ChangeHash" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ChangeHash]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[ChangeHash]" name="ChangeHash" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CC_CODE]" dataType="wstr" length="12" name="CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CC_NAME]" dataType="wstr" length="80" name="CC_NAME" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[PARENT_CC_CODE]" dataType="wstr" length="12" name="PARENT_CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[COMPANY_CD]" dataType="wstr" length="6" name="COMPANY_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[REGION_CD]" dataType="wstr" length="4" name="REGION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[FUNCTION_CD]" dataType="wstr" length="8" name="FUNCTION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ACTIVE_FLG]" dataType="wstr" length="1" name="ACTIVE_FLG" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[VALID_FROM_DT]" dataType="dbTimeStamp" name="VALID_FROM_DT" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterCode]" dataType="wstr" length="12" name="CostCenterCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterName]" dataType="wstr" length="80" name="CostCenterName" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterCode]" dataType="wstr" length="12" name="ParentCostCenterCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[CompanyCode]" dataType="wstr" length="6" name="CompanyCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[FunctionCode]" dataType="wstr" length="8" name="FunctionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[IsActiveFlag]" dataType="wstr" length="1" name="IsActiveFlag" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterName]" dataType="wstr" length="80" name="ParentCostCenterName" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ParentFunctionCode]" dataType="wstr" length="8" name="ParentFunctionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyPath]" dataType="wstr" length="40" name="HierarchyPath" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyLevel]" dataType="i4" name="HierarchyLevel" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input].ExternalColumns[ChangeHash]" dataType="wstr" length="128" name="ChangeHash" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\STG CostCenter.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\STG CostCenter Closed" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="STG CostCenter Closed" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stg].[CostCenter]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[CC_CODE]" cachedDataType="wstr" cachedLength="12" cachedName="CC_CODE" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_CODE]" name="CC_CODE" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[CC_NAME]" cachedDataType="wstr" cachedLength="80" cachedName="CC_NAME" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CC_NAME]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_NAME]" name="CC_NAME" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[PARENT_CC_CODE]" cachedDataType="wstr" cachedLength="12" cachedName="PARENT_CC_CODE" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[PARENT_CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[PARENT_CC_CODE]" name="PARENT_CC_CODE" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[COMPANY_CD]" cachedDataType="wstr" cachedLength="6" cachedName="COMPANY_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[COMPANY_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[COMPANY_CD]" name="COMPANY_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[REGION_CD]" cachedDataType="wstr" cachedLength="4" cachedName="REGION_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[REGION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[REGION_CD]" name="REGION_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[FUNCTION_CD]" cachedDataType="wstr" cachedLength="8" cachedName="FUNCTION_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[FUNCTION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[FUNCTION_CD]" name="FUNCTION_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[ACTIVE_FLG]" cachedDataType="wstr" cachedLength="1" cachedName="ACTIVE_FLG" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ACTIVE_FLG]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[ACTIVE_FLG]" name="ACTIVE_FLG" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[VALID_FROM_DT]" cachedDataType="dbTimeStamp" cachedName="VALID_FROM_DT" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[VALID_FROM_DT]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[VALID_FROM_DT]" name="VALID_FROM_DT" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[CostCenterCode]" cachedDataType="wstr" cachedLength="12" cachedName="CostCenterCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterCode]" name="CostCenterCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[CostCenterName]" cachedDataType="wstr" cachedLength="80" cachedName="CostCenterName" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterName]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterName]" name="CostCenterName" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[ParentCostCenterCode]" cachedDataType="wstr" cachedLength="12" cachedName="ParentCostCenterCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[ParentCostCenterCode]" name="ParentCostCenterCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[CompanyCode]" cachedDataType="wstr" cachedLength="6" cachedName="CompanyCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CompanyCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CompanyCode]" name="CompanyCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[FunctionCode]" cachedDataType="wstr" cachedLength="8" cachedName="FunctionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[FunctionCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[FunctionCode]" name="FunctionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[IsActiveFlag]" cachedDataType="wstr" cachedLength="1" cachedName="IsActiveFlag" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[IsActiveFlag]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[IsActiveFlag]" name="IsActiveFlag" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[ParentCostCenterName]" cachedDataType="wstr" cachedLength="80" cachedName="ParentCostCenterName" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterName]" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentCostCenterName]" name="ParentCostCenterName" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[ParentFunctionCode]" cachedDataType="wstr" cachedLength="8" cachedName="ParentFunctionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ParentFunctionCode]" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentFunctionCode]" name="ParentFunctionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[HierarchyPath]" cachedDataType="wstr" cachedLength="40" cachedName="HierarchyPath" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyPath]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyPath]" name="HierarchyPath" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[HierarchyLevel]" cachedDataType="i4" cachedName="HierarchyLevel" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyLevel]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyLevel]" name="HierarchyLevel" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].Columns[ChangeHash]" cachedDataType="wstr" cachedLength="128" cachedName="ChangeHash" externalMetadataColumnId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ChangeHash]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[ChangeHash]" name="ChangeHash" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CC_CODE]" dataType="wstr" length="12" name="CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CC_NAME]" dataType="wstr" length="80" name="CC_NAME" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[PARENT_CC_CODE]" dataType="wstr" length="12" name="PARENT_CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[COMPANY_CD]" dataType="wstr" length="6" name="COMPANY_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[REGION_CD]" dataType="wstr" length="4" name="REGION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[FUNCTION_CD]" dataType="wstr" length="8" name="FUNCTION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ACTIVE_FLG]" dataType="wstr" length="1" name="ACTIVE_FLG" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[VALID_FROM_DT]" dataType="dbTimeStamp" name="VALID_FROM_DT" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterCode]" dataType="wstr" length="12" name="CostCenterCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterName]" dataType="wstr" length="80" name="CostCenterName" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterCode]" dataType="wstr" length="12" name="ParentCostCenterCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[CompanyCode]" dataType="wstr" length="6" name="CompanyCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[FunctionCode]" dataType="wstr" length="8" name="FunctionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[IsActiveFlag]" dataType="wstr" length="1" name="IsActiveFlag" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterName]" dataType="wstr" length="80" name="ParentCostCenterName" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ParentFunctionCode]" dataType="wstr" length="8" name="ParentFunctionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyPath]" dataType="wstr" length="40" name="HierarchyPath" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyLevel]" dataType="i4" name="HierarchyLevel" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input].ExternalColumns[ChangeHash]" dataType="wstr" length="128" name="ChangeHash" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\STG CostCenter Closed.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="ERR CostCenter Orphan" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[err].[RejectedLookupFailure]</property>
-              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
-              <property dataType="System.String" description="" name="SqlCommand"></property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
-            </properties>
-            <connections>
-              <connection refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[CC_CODE]" cachedDataType="wstr" cachedLength="12" cachedName="CC_CODE" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_CODE]" name="CC_CODE" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[CC_NAME]" cachedDataType="wstr" cachedLength="80" cachedName="CC_NAME" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CC_NAME]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[CC_NAME]" name="CC_NAME" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[PARENT_CC_CODE]" cachedDataType="wstr" cachedLength="12" cachedName="PARENT_CC_CODE" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[PARENT_CC_CODE]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[PARENT_CC_CODE]" name="PARENT_CC_CODE" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[COMPANY_CD]" cachedDataType="wstr" cachedLength="6" cachedName="COMPANY_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[COMPANY_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[COMPANY_CD]" name="COMPANY_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[REGION_CD]" cachedDataType="wstr" cachedLength="4" cachedName="REGION_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[REGION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[REGION_CD]" name="REGION_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[FUNCTION_CD]" cachedDataType="wstr" cachedLength="8" cachedName="FUNCTION_CD" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[FUNCTION_CD]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[FUNCTION_CD]" name="FUNCTION_CD" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[ACTIVE_FLG]" cachedDataType="wstr" cachedLength="1" cachedName="ACTIVE_FLG" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ACTIVE_FLG]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[ACTIVE_FLG]" name="ACTIVE_FLG" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[VALID_FROM_DT]" cachedDataType="dbTimeStamp" cachedName="VALID_FROM_DT" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[VALID_FROM_DT]" lineageId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output].Columns[VALID_FROM_DT]" name="VALID_FROM_DT" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[CostCenterCode]" cachedDataType="wstr" cachedLength="12" cachedName="CostCenterCode" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterCode]" name="CostCenterCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[CostCenterName]" cachedDataType="wstr" cachedLength="80" cachedName="CostCenterName" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterName]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CostCenterName]" name="CostCenterName" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[ParentCostCenterCode]" cachedDataType="wstr" cachedLength="12" cachedName="ParentCostCenterCode" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[ParentCostCenterCode]" name="ParentCostCenterCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[CompanyCode]" cachedDataType="wstr" cachedLength="6" cachedName="CompanyCode" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CompanyCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[CompanyCode]" name="CompanyCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[FunctionCode]" cachedDataType="wstr" cachedLength="8" cachedName="FunctionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[FunctionCode]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[FunctionCode]" name="FunctionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[IsActiveFlag]" cachedDataType="wstr" cachedLength="1" cachedName="IsActiveFlag" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[IsActiveFlag]" lineageId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output].Columns[IsActiveFlag]" name="IsActiveFlag" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[ParentCostCenterName]" cachedDataType="wstr" cachedLength="80" cachedName="ParentCostCenterName" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterName]" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentCostCenterName]" name="ParentCostCenterName" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[ParentFunctionCode]" cachedDataType="wstr" cachedLength="8" cachedName="ParentFunctionCode" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ParentFunctionCode]" lineageId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output].Columns[ParentFunctionCode]" name="ParentFunctionCode" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[HierarchyPath]" cachedDataType="wstr" cachedLength="40" cachedName="HierarchyPath" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyPath]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyPath]" name="HierarchyPath" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[HierarchyLevel]" cachedDataType="i4" cachedName="HierarchyLevel" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyLevel]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[HierarchyLevel]" name="HierarchyLevel" />
-                  <inputColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].Columns[ChangeHash]" cachedDataType="wstr" cachedLength="128" cachedName="ChangeHash" externalMetadataColumnId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ChangeHash]" lineageId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output].Columns[ChangeHash]" name="ChangeHash" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CC_CODE]" dataType="wstr" length="12" name="CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CC_NAME]" dataType="wstr" length="80" name="CC_NAME" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[PARENT_CC_CODE]" dataType="wstr" length="12" name="PARENT_CC_CODE" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[COMPANY_CD]" dataType="wstr" length="6" name="COMPANY_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[REGION_CD]" dataType="wstr" length="4" name="REGION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[FUNCTION_CD]" dataType="wstr" length="8" name="FUNCTION_CD" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ACTIVE_FLG]" dataType="wstr" length="1" name="ACTIVE_FLG" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[VALID_FROM_DT]" dataType="dbTimeStamp" name="VALID_FROM_DT" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterCode]" dataType="wstr" length="12" name="CostCenterCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CostCenterName]" dataType="wstr" length="80" name="CostCenterName" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterCode]" dataType="wstr" length="12" name="ParentCostCenterCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[CompanyCode]" dataType="wstr" length="6" name="CompanyCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[FunctionCode]" dataType="wstr" length="8" name="FunctionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[IsActiveFlag]" dataType="wstr" length="1" name="IsActiveFlag" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ParentCostCenterName]" dataType="wstr" length="80" name="ParentCostCenterName" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ParentFunctionCode]" dataType="wstr" length="8" name="ParentFunctionCode" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyPath]" dataType="wstr" length="40" name="HierarchyPath" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[HierarchyLevel]" dataType="i4" name="HierarchyLevel" />
-                  <externalMetadataColumn refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input].ExternalColumns[ChangeHash]" dataType="wstr" length="128" name="ChangeHash" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\DFT Conform Cost Center.Paths[OLE DB Source Output]" endId="Package\DFT Conform Cost Center\Count Rows Read.Inputs[Row Count Input]" name="OLE DB Source Output" startId="Package\DFT Conform Cost Center\RAW Oracle Cost Center.Outputs[OLE DB Source Output]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Row Count Output]" endId="Package\DFT Conform Cost Center\Cleanse Cost Center.Inputs[Derived Column Input]" name="Row Count Output" startId="Package\DFT Conform Cost Center\Count Rows Read.Outputs[Row Count Output]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Derived Column Output]" endId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Inputs[Lookup Input]" name="Derived Column Output" startId="Package\DFT Conform Cost Center\Cleanse Cost Center.Outputs[Derived Column Output]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Lookup Match Output]" endId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Inputs[Derived Column Input]" name="Lookup Match Output" startId="Package\DFT Conform Cost Center\Lookup Parent Cost Center (No Cache).Outputs[Lookup Match Output]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Derived Column Output 1]" endId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Inputs[Conditional Split Input]" name="Derived Column Output 1" startId="Package\DFT Conform Cost Center\Derive Hierarchy Path.Outputs[Derived Column Output]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Active Cost Center]" endId="Package\DFT Conform Cost Center\Count Rows Loaded.Inputs[Row Count Input]" name="Active Cost Center" startId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Outputs[Active Cost Center]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Row Count Output 1]" endId="Package\DFT Conform Cost Center\STG CostCenter.Inputs[OLE DB Destination Input]" name="Row Count Output 1" startId="Package\DFT Conform Cost Center\Count Rows Loaded.Outputs[Row Count Output]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Closed Cost Center]" endId="Package\DFT Conform Cost Center\STG CostCenter Closed.Inputs[OLE DB Destination Input]" name="Closed Cost Center" startId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Outputs[Closed Cost Center]" />
-          <path refId="Package\DFT Conform Cost Center.Paths[Orphan Cost Center]" endId="Package\DFT Conform Cost Center\ERR CostCenter Orphan.Inputs[OLE DB Destination Input]" name="Orphan Cost Center" startId="Package\DFT Conform Cost Center\Apply Cost Center Rules.Outputs[Orphan Cost Center]" />
-        </paths>
-      </pipeline>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Translate Cost Center Function Codes"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{79F14E31-9767-C826-10CF-A503064E8728}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Translate Cost Center Function Codes"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC stg.usp_TranslateSourceCodes @BatchId = ?, @CodeSetName = N'CC_FUNCTION';"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="True"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Register Rejects - stg_CostCenter"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{7E44E277-2BCA-13BB-65C1-2BDBA521542C}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Register Rejects - stg_CostCenter"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DECLARE @RejectId BIGINT, @Key NVARCHAR(200), @Reason NVARCHAR(50);&#10;DECLARE reject_cur CURSOR LOCAL FAST_FORWARD FOR&#10;    SELECT r.RejectedRowId, r.CostCenterCode, r.RejectReasonCode&#10;    FROM [err].[RejectedLookupFailure] AS r&#10;    WHERE r.BatchId = ? AND r.LoggedToControl = 0;&#10;OPEN reject_cur;&#10;FETCH NEXT FROM reject_cur INTO @RejectId, @Key, @Reason;&#10;WHILE @@FETCH_STATUS = 0&#10;BEGIN&#10;    EXEC etl.usp_LogRejectedRecord @PackageExecutionId = ?, @BatchId = ?, @SourceSystemCode = ?, @ObjectName = N'stg.CostCenter', @BusinessKey = @Key, @RejectReasonCode = @Reason, @RejectStage = N'Stage';&#10;    UPDATE [err].[RejectedLookupFailure] SET LoggedToControl = 1 WHERE RejectedRowId = @RejectId;&#10;    FETCH NEXT FROM reject_cur INTO @RejectId, @Key, @Reason;&#10;END&#10;CLOSE reject_cur;&#10;DEALLOCATE reject_cur;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;DECLARE @Rows int = 0;&#10;&#10;TRUNCATE TABLE stg.CostCenter;&#10;INSERT INTO stg.CostCenter (&#10;    CostCenterBusinessKey, SourceSystemCode, CostCenterCode, CostCenterName,&#10;    RegionCode, IsActive, RowHash, BatchId, PackageExecutionId, LoadedAtUtc&#10;)&#10;SELECT&#10;    N'ORACLE_ERP:' + r.COST_CENTER_CD,&#10;    r.SourceSystemCode,&#10;    r.COST_CENTER_CD,&#10;    r.COST_CENTER_NAME,&#10;    ISNULL(r.REGION_CD, N'NA'),&#10;    1,&#10;    HASHBYTES('SHA2_256', r.COST_CENTER_CD),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME()&#10;FROM raw.OracleCostCenter AS r WITH (NOLOCK);&#10;SET @Rows = @@ROWCOUNT;&#10;&#10;SELECT @Rows AS RowsRead, @Rows AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
         <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
         <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="$Package::SourceSystemCode" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -749,46 +242,22 @@ FROM stg.CostCenter;</property>
       DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Truncate _stg___CostCenter_" />
+      DTS:To="Package\Load stg_CostCenter" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Truncate _stg___CostCenter_"
+      DTS:From="Package\Load stg_CostCenter"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\DFT Conform Cost Center" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\DFT Conform Cost Center"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Translate Cost Center Function Codes" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Translate Cost Center Function Codes"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Register Rejects - stg_CostCenter" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Register Rejects - stg_CostCenter"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
