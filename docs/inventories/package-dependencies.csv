@@ -4,6 +4,7 @@ AGG_Refresh_CustomerRolling12Month,C360_Build_ChurnFlags,data:Aggregate.Customer
 C360_Build_CustomerProfile,C360_Publish_Segments,data:Aggregate.Customer 360,medium
 C360_Build_LoyaltyOverlay,C360_Publish_Segments,data:Aggregate.Customer 360,medium
 C360_Build_RollingMetrics,C360_Build_ChurnFlags,data:Aggregate.Customer Rolling 12 Month,medium
+DIM_Load_StockItem,INV_Load_Replenishment,data:Dimension.Stock Item,medium
 DIM_Rekey_LateArriving,AGG_Refresh_Customer360,data:Fact.*,medium
 DIM_Rekey_LateArriving,AGG_Refresh_CustomerRolling12Month,data:Fact.*,medium
 DIM_Rekey_LateArriving,AGG_Refresh_DailyInventoryHealth,data:Fact.*,medium
@@ -105,43 +106,35 @@ EXT_SQL_WebSessions,STG_Load_WebSession,data:raw.SqlWebSession,high
 FACT_APAC_Load_Sale,C360_Build_CustomerProfile,data:Fact.Sale,medium
 FACT_APAC_Load_Sale,C360_Build_RollingMetrics,data:Fact.Sale,medium
 FACT_APAC_Load_Sale,FACT_Dedup_Sale,data:Fact.Sale,medium
-FACT_APAC_Load_Sale,SLS_Export_PartnerFeed,data:Fact.Sale,medium
 FACT_Apply_Corrections,C360_Build_CustomerProfile,data:Fact.Payment,medium
 FACT_Apply_Corrections,C360_Build_CustomerProfile,data:Fact.Sale,medium
 FACT_Apply_Corrections,C360_Build_RollingMetrics,data:Fact.Sale,medium
 FACT_Apply_Corrections,FACT_Dedup_Sale,data:Fact.Sale,medium
 FACT_Apply_Corrections,FIN_Reconcile_SubledgerToGl,data:Fact.Payment,high
-FACT_Apply_Corrections,SLS_Export_PartnerFeed,data:Fact.Sale,medium
 FACT_Dedup_Sale,C360_Build_CustomerProfile,data:Fact.Sale,medium
 FACT_Dedup_Sale,C360_Build_RollingMetrics,data:Fact.Sale,medium
-FACT_Dedup_Sale,SLS_Export_PartnerFeed,data:Fact.Sale,medium
 FACT_EU_Load_Sale,C360_Build_CustomerProfile,data:Fact.Sale,medium
 FACT_EU_Load_Sale,C360_Build_RollingMetrics,data:Fact.Sale,medium
 FACT_EU_Load_Sale,FACT_Dedup_Sale,data:Fact.Sale,medium
-FACT_EU_Load_Sale,SLS_Export_PartnerFeed,data:Fact.Sale,medium
+FACT_Load_DailyInventorySnapshot,INV_Load_Replenishment,data:Fact.Daily Inventory Snapshot,medium
 FACT_Load_GLPosting,FIN_Reconcile_SubledgerToGl,data:Fact.GL Posting,high
 FACT_Load_LoyaltyPoints,C360_Build_LoyaltyOverlay,data:Fact.Loyalty Points,medium
 FACT_Load_Payment,C360_Build_CustomerProfile,data:Fact.Payment,medium
 FACT_Load_Payment,FIN_Reconcile_SubledgerToGl,data:Fact.Payment,high
 FACT_Load_StockHolding,INV_Reconcile_OnHand,data:Fact.Stock Holding,medium
-FACT_Load_SupplierTransaction,PRC_Export_SupplierStatement,data:Fact.Supplier Transaction,medium
 FACT_NA_Load_Sale,C360_Build_CustomerProfile,data:Fact.Sale,medium
 FACT_NA_Load_Sale,C360_Build_RollingMetrics,data:Fact.Sale,medium
 FACT_NA_Load_Sale,FACT_Dedup_Sale,data:Fact.Sale,medium
-FACT_NA_Load_Sale,SLS_Export_PartnerFeed,data:Fact.Sale,medium
-FIN_Currency_Revaluation,C360_Build_CustomerProfile,data:Fact.Payment,medium
-FIN_Currency_Revaluation,FIN_Reconcile_SubledgerToGl,data:Fact.Payment,high
 FIN_Load_ApAging,C360_Build_CustomerProfile,data:Fact.Payment,medium
 FIN_Load_ApAging,FIN_Reconcile_SubledgerToGl,data:Fact.Payment,high
 FIN_Load_GlPostings,FIN_Reconcile_SubledgerToGl,data:Fact.GL Posting,high
-FIN_Load_WithholdingTax,C360_Build_CustomerProfile,data:Fact.Payment,medium
-FIN_Load_WithholdingTax,FIN_Reconcile_SubledgerToGl,data:Fact.Payment,high
 ING_FILE_PartnerSales_APAC,DQ_File_Screen,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_APAC,STG_Load_PartnerSale,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_EU,DQ_File_Screen,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_EU,STG_Load_PartnerSale,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_NA,DQ_File_Screen,data:raw.FilePartnerSales,high
 ING_FILE_PartnerSales_NA,STG_Load_PartnerSale,data:raw.FilePartnerSales,high
+INV_Load_DailySnapshot,INV_Load_Replenishment,data:Fact.Daily Inventory Snapshot,medium
 MNT_Archive_ProcessedFiles,MNT_Check_DiskSpace,data:etl.*,low
 MNT_Archive_ProcessedFiles,MNT_Purge_ControlHistory,data:etl.*,low
 MNT_Archive_ProcessedFiles,MNT_Purge_StagingHistory,data:etl.*,low
@@ -295,17 +288,10 @@ Master_Daily_ETL,INV_Load_DailySnapshot,executes,medium
 Master_Daily_ETL,INV_Load_Replenishment,executes,medium
 Master_Daily_ETL,INV_Load_StockTransfer,executes,medium
 Master_Daily_ETL,INV_Reconcile_OnHand,executes,medium
-Master_Daily_ETL,PRC_Export_SupplierStatement,executes,medium
-Master_Daily_ETL,PRC_Load_ContractCompliance,executes,medium
 Master_Daily_ETL,PRC_Load_PurchaseSpend,executes,medium
-Master_Daily_ETL,PRC_Load_ReceiptMatching,executes,medium
 Master_Daily_ETL,PRC_Load_SupplierScorecard,executes,medium
-Master_Daily_ETL,SLS_APAC_Load_Commission,executes,medium
-Master_Daily_ETL,SLS_EU_Load_Commission,executes,medium
-Master_Daily_ETL,SLS_Export_PartnerFeed,executes,medium
 Master_Daily_ETL,SLS_Load_PromotionRedemption,executes,medium
 Master_Daily_ETL,SLS_Load_QuotaAttainment,executes,medium
-Master_Daily_ETL,SLS_NA_Load_Commission,executes,medium
 Master_Daily_ETL,STG_Load_ApInvoice,executes,high
 Master_Daily_ETL,STG_Load_CostCenter,executes,medium
 Master_Daily_ETL,STG_Load_Currency,executes,medium
@@ -334,12 +320,8 @@ Master_Daily_ETL,STG_Work_CustomerDedup,executes,medium
 Master_Daily_ETL,STG_Work_InventoryPosition,executes,medium
 Master_Daily_ETL,STG_Work_PaymentMatch,executes,medium
 Master_Daily_ETL,STG_Work_ProductCrosswalk,executes,medium
-Master_Finance_Close,FIN_Close_PeriodLock,executes,high
-Master_Finance_Close,FIN_Currency_Revaluation,executes,high
 Master_Finance_Close,FIN_Load_ApAging,executes,high
-Master_Finance_Close,FIN_Load_CostAllocation,executes,high
 Master_Finance_Close,FIN_Load_GlPostings,executes,high
-Master_Finance_Close,FIN_Load_WithholdingTax,executes,high
 Master_Finance_Close,FIN_Reconcile_SubledgerToGl,executes,high
 Master_Hourly_Incremental,ING_FILE_CarrierScan,executes,medium
 Master_Hourly_Incremental,ING_FILE_FxOverride,executes,medium
@@ -380,7 +362,6 @@ Master_Weekly_Reference_Load,REF_Load_SalesChannel,executes,medium
 Master_Weekly_Reference_Load,REF_Load_TransactionType,executes,medium
 Master_Weekly_Reference_Load,REF_Load_UnknownMembers,executes,high
 Master_Weekly_Reference_Load,REF_Load_WarehouseSite,executes,medium
-REF_Load_CodeTranslation,FIN_Close_PeriodLock,data:etl.Configuration,high
 REF_Load_UnknownMembers,AGG_Refresh_Customer360,data:Dimension.*,medium
 REF_Load_UnknownMembers,AGG_Refresh_CustomerRolling12Month,data:Dimension.*,medium
 REF_Load_UnknownMembers,AGG_Refresh_DailyInventoryHealth,data:Dimension.*,medium
@@ -393,23 +374,8 @@ REF_Load_UnknownMembers,AGG_Refresh_ProductPerformance,data:Dimension.*,medium
 REF_Load_UnknownMembers,AGG_Refresh_PromotionEffectiveness,data:Dimension.*,medium
 REF_Load_UnknownMembers,AGG_Refresh_RegionalSalesPerformance,data:Dimension.*,medium
 REF_Load_UnknownMembers,AGG_Refresh_SupplierPerformance,data:Dimension.*,medium
-SLS_APAC_Load_Commission,C360_Build_CustomerProfile,data:Fact.Sale,medium
-SLS_APAC_Load_Commission,C360_Build_RollingMetrics,data:Fact.Sale,medium
-SLS_APAC_Load_Commission,FACT_Dedup_Sale,data:Fact.Sale,medium
-SLS_APAC_Load_Commission,SLS_Export_PartnerFeed,data:Fact.Sale,medium
-SLS_EU_Load_Commission,C360_Build_CustomerProfile,data:Fact.Sale,medium
-SLS_EU_Load_Commission,C360_Build_RollingMetrics,data:Fact.Sale,medium
-SLS_EU_Load_Commission,FACT_Dedup_Sale,data:Fact.Sale,medium
-SLS_EU_Load_Commission,SLS_Export_PartnerFeed,data:Fact.Sale,medium
-SLS_NA_Load_Commission,C360_Build_CustomerProfile,data:Fact.Sale,medium
-SLS_NA_Load_Commission,C360_Build_RollingMetrics,data:Fact.Sale,medium
-SLS_NA_Load_Commission,FACT_Dedup_Sale,data:Fact.Sale,medium
-SLS_NA_Load_Commission,SLS_Export_PartnerFeed,data:Fact.Sale,medium
 STG_Load_ApInvoice,FIN_Load_ApAging,data:stg.ApInvoice,high
-STG_Load_ApInvoice,FIN_Load_WithholdingTax,data:stg.ApInvoiceLine,high
 STG_Load_ApInvoice,STG_Work_PaymentMatch,data:stg.ApInvoice,medium
-STG_Load_CostCenter,FIN_Load_CostAllocation,data:stg.CostCenter,high
-STG_Load_Currency,FIN_Currency_Revaluation,data:stg.FxRate,high
 STG_Load_Customer,DIM_APAC_Load_Customer,data:stg.Customer,high
 STG_Load_Customer,DIM_EU_Load_Customer,data:stg.Customer,high
 STG_Load_Customer,DIM_NA_Load_Customer,data:stg.Customer,high
@@ -437,13 +403,9 @@ STG_Load_Sale,DQ_Referential_Screen,data:stg.SaleLine,high
 STG_Load_Sale,FACT_APAC_Load_Sale,data:stg.SaleLine,high
 STG_Load_Sale,FACT_EU_Load_Sale,data:stg.SaleLine,high
 STG_Load_Sale,FACT_NA_Load_Sale,data:stg.SaleLine,high
-STG_Load_Sale,SLS_APAC_Load_Commission,data:stg.SaleLine,medium
-STG_Load_Sale,SLS_EU_Load_Commission,data:stg.SaleLine,medium
 STG_Load_Sale,SLS_Load_QuotaAttainment,data:stg.SaleLine,medium
-STG_Load_Sale,SLS_NA_Load_Commission,data:stg.SaleLine,medium
 STG_Load_Shipment,FACT_Load_Shipment,data:stg.Shipment,medium
 STG_Load_StockItem,DIM_Load_StockItem,data:stg.StockItem,high
-STG_Load_StockItem,INV_Load_Replenishment,data:stg.StockItem,medium
 STG_Load_StockItem,STG_Work_ProductCrosswalk,data:stg.StockItem,medium
 STG_Load_StockMovement,INV_Load_CycleCountVariance,data:stg.StockMovement,medium
 STG_Load_StockMovement,INV_Load_StockTransfer,data:stg.StockMovement,medium
@@ -452,6 +414,5 @@ STG_Load_Supplier,DIM_Load_Supplier,data:stg.Supplier,high
 STG_Load_Supplier,DQ_Supplier_Screen,data:stg.Supplier,high
 STG_Load_Supplier,PRC_Load_SupplierScorecard,data:stg.Supplier,medium
 STG_Load_VendorContract,DIM_Load_VendorContract,data:stg.VendorContract,high
-STG_Load_VendorContract,PRC_Load_ContractCompliance,data:stg.VendorContract,medium
 STG_Load_WebSession,FACT_Load_WebSession,data:stg.WebSession,high
 STG_Work_InventoryPosition,INV_Load_DailySnapshot,data:work.InventoryPositionDaily,medium

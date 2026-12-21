@@ -557,17 +557,13 @@ def build_master_daily_etl():
     aggregates = phase(pkg, "Aggregates", 80, GROUP_AGGREGATE,
                        ["AGG_Refresh_DailySalesSummary", "AGG_Refresh_DailyInventoryHealth"], streams=2)
     sales_mart = phase(pkg, "Sales Mart", 90, GROUP_MART,
-                       ["SLS_NA_Load_Commission", "SLS_EU_Load_Commission", "SLS_APAC_Load_Commission",
-                        "SLS_Load_QuotaAttainment", "SLS_Load_PromotionRedemption",
-                        "SLS_Export_PartnerFeed"], streams=3)
+                       ["SLS_Load_QuotaAttainment", "SLS_Load_PromotionRedemption"], streams=2)
     inventory_mart = phase(pkg, "Inventory Mart", 91, GROUP_MART,
                            ["INV_Load_DailySnapshot", "INV_Load_StockTransfer",
                             "INV_Load_CycleCountVariance", "INV_Load_Replenishment",
                             "INV_Reconcile_OnHand"], streams=2)
     procurement_mart = phase(pkg, "Procurement Mart", 92, GROUP_MART,
-                             ["PRC_Load_PurchaseSpend", "PRC_Load_ReceiptMatching",
-                              "PRC_Load_ContractCompliance", "PRC_Load_SupplierScorecard",
-                              "PRC_Export_SupplierStatement"], streams=2)
+                             ["PRC_Load_PurchaseSpend", "PRC_Load_SupplierScorecard"], serialise=True)
     # Customer 360 produce/consume split: everything that writes the aggregate
     # runs in the build container, and the publish that reads it runs behind a
     # Success constraint in its own container.
@@ -737,9 +733,9 @@ def build_master_hourly_incremental():
 def build_master_finance_close():
     pkg = master_package(
         "Master_Finance_Close",
-        "Month-end finance close sequence. Gated on the accounting period being open, runs the "
-        "subledger loads, revalues open items at the month-end rate, ties the subledger to the GL "
-        "and only then locks the period.",
+        "Month-end finance reporting sequence. Gated on the accounting period being open, runs "
+        "AP aging and GL loads, compares subledger and GL balances, and refreshes close aggregates. "
+        "This sequence does not lock the period.",
         connections=(CONN_DW,),
         extra_parameters=[
             ("AccountingPeriod", "1900-01", "string", False, False,
@@ -754,26 +750,24 @@ def build_master_finance_close():
     period_check = pkg.add(ExecuteSql(
         "Read Period Status",
         CONN_STAGING,
-        "SELECT TOP (1) ConfigurationValue AS PeriodStatus FROM etl.Configuration "
+        "SELECT ISNULL(("
+        "SELECT TOP (1) ConfigurationValue FROM etl.Configuration "
         "WHERE ConfigurationKey = N'Finance.PeriodStatus' "
-        "AND EnvironmentCode IN (?, N'ALL') ORDER BY EnvironmentCode DESC;",
+        "AND EnvironmentCode IN (?, N'ALL') ORDER BY EnvironmentCode DESC"
+        "), N'Open') AS PeriodStatus;",
         result_type="ResultSetType_SingleRow",
         parameter_bindings=[("$Package::EnvironmentCode", 0, "NVARCHAR")],
         result_bindings=[("0", "User::PeriodStatus")],
     ))
     pkg.link(begin, period_check)
 
-    subledger = phase(pkg, "Subledger Loads", 10, GROUP_MART,
-                      ["FIN_Load_ApAging", "FIN_Load_WithholdingTax", "FIN_Load_CostAllocation"],
-                      streams=2)
-    revalue = phase(pkg, "FX Revaluation", 20, GROUP_MART, ["FIN_Currency_Revaluation"], serialise=True)
+    subledger = phase(pkg, "Subledger Loads", 10, GROUP_MART, ["FIN_Load_ApAging"], serialise=True)
     gl = phase(pkg, "General Ledger", 30, GROUP_MART, ["FIN_Load_GlPostings"], serialise=True)
     tie_out = phase(pkg, "Subledger Tie Out", 40, GROUP_MART,
                     ["FIN_Reconcile_SubledgerToGl"], serialise=True)
     close_summary = phase(pkg, "Close Aggregates", 50, GROUP_AGGREGATE,
                           ["AGG_Refresh_FinanceCloseSummary", "AGG_Refresh_MonthlyMarginAnalysis"],
                           streams=2)
-    lock = phase(pkg, "Period Lock", 60, GROUP_MART, ["FIN_Close_PeriodLock"], serialise=True)
     escalate = phase(pkg, "Close Escalation", 90, GROUP_MAINTENANCE,
                      ["ERR_Notify_Operations", "ERR_Reconcile_RowCounts"], serialise=True)
 
@@ -794,16 +788,14 @@ def build_master_finance_close():
 
     pkg.link(period_check, subledger, expression='@[User::PeriodStatus] != "Closed"')
     pkg.link(period_check, escalate, expression='@[User::PeriodStatus] == "Closed"')
-    pkg.link(subledger, revalue)
-    pkg.link(revalue, gl)
+    pkg.link(subledger, gl)
     pkg.link(gl, tie_out)
     pkg.link(tie_out, read_variance, value="Completion")
     pkg.link(read_variance, close_summary,
              expression="@[User::SubledgerVariance] == 0 || @[$Package::AllowCloseWithVariance]")
     pkg.link(read_variance, escalate,
              expression="@[User::SubledgerVariance] != 0 && !@[$Package::AllowCloseWithVariance]")
-    pkg.link(close_summary, lock)
-    pkg.link(lock, reconcile)
+    pkg.link(close_summary, reconcile)
     pkg.link(reconcile, close)
     pkg.link(escalate, hold)
     return pkg

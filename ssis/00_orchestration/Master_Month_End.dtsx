@@ -1010,7 +1010,7 @@
       DTS:From="Package\Count Pending Corrections"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::CorrectionCount] &gt; 0"
       DTS:To="Package\Fact Corrections" />
     <DTS:PrecedenceConstraint
@@ -1020,7 +1020,7 @@
       DTS:From="Package\Count Pending Corrections"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::CorrectionCount] == 0"
       DTS:To="Package\Sales Aggregates" />
     <DTS:PrecedenceConstraint

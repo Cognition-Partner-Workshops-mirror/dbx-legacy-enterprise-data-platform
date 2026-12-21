@@ -221,7 +221,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="INSERT INTO etl.ReconciliationResult&#10;    (BatchId, ReconciliationName, ObjectName, SourceKey, SourceAmount, TargetAmount,&#10;     VarianceAmount, VarianceStatus, EvaluatedAtUtc)&#10;SELECT  ?&#10;,       N'DW on-hand vs operational on-hand'&#10;,       N'Fact.Stock Holding'&#10;,       CONCAT(pos.WarehouseSiteCode, N'|', CAST(pos.StockItemId AS nvarchar(20)))&#10;,       ISNULL(pos.QuantityOnHand, 0)&#10;,       ISNULL(dw.[Quantity On Hand], 0)&#10;,       ISNULL(pos.QuantityOnHand, 0) - ISNULL(dw.[Quantity On Hand], 0)&#10;,       CASE&#10;            WHEN ISNULL(pos.QuantityOnHand, 0) = ISNULL(dw.[Quantity On Hand], 0)&#10;                THEN N'Matched'&#10;            WHEN EXISTS (SELECT 1 FROM stg.StockMovement AS m&#10;                         WHERE m.StockItemId = pos.StockItemId&#10;                           AND m.WarehouseSiteCode = pos.WarehouseSiteCode&#10;                           AND m.MovementAtUtc &gt;= DATEADD(MINUTE, -?, SYSUTCDATETIME()))&#10;                THEN N'Timing'&#10;            WHEN ISNULL(pos.QuantityOnHand, 0) &lt; 0 THEN N'Negative on hand'&#10;            ELSE N'Variance'&#10;        END&#10;,       SYSUTCDATETIME()&#10;FROM    work.InventoryPositionDaily AS pos&#10;FULL OUTER JOIN Fact.[Stock Holding] AS dw&#10;        ON  dw.[WWI Stock Item ID] = pos.StockItemId&#10;        AND dw.[Warehouse Site Code] = pos.WarehouseSiteCode&#10;WHERE   ? = N'ALL' OR pos.WarehouseSiteCode = ?;"
+        SQLTask:SqlStatementSource="WITH position AS (&#10;    SELECT p.StockItemBusinessKey, p.WarehouseCode, p.ClosingQuantity,&#10;           ROW_NUMBER() OVER (PARTITION BY p.StockItemBusinessKey, p.WarehouseCode&#10;                              ORDER BY p.PositionDate DESC, p.WorkRowId DESC) AS rn&#10;    FROM WideWorldImporters_Staging.work.InventoryPositionDaily AS p&#10;), operational AS (&#10;    SELECT s.OltpStockItemId AS StockItemId, p.WarehouseCode, p.ClosingQuantity, p.StockItemBusinessKey&#10;    FROM position AS p&#10;    CROSS APPLY (SELECT TOP (1) si.OltpStockItemId&#10;                 FROM WideWorldImporters_Staging.stg.StockItem AS si&#10;                 WHERE si.StockItemBusinessKey = p.StockItemBusinessKey&#10;                 ORDER BY si.StagingStockItemId DESC) AS s&#10;    WHERE p.rn = 1&#10;), warehouse AS (&#10;    SELECT item.[WWI Stock Item ID] AS StockItemId, site.[Warehouse Site Code] AS WarehouseCode,&#10;           SUM(h.[Quantity On Hand]) AS QuantityOnHand&#10;    FROM Fact.[Stock Holding] AS h&#10;    JOIN Dimension.[Stock Item] AS item ON item.[Stock Item Key] = h.[Stock Item Key]&#10;    LEFT JOIN Dimension.[Warehouse Site] AS site ON site.[Warehouse Site Key] = h.[Warehouse Site Key]&#10;    GROUP BY item.[WWI Stock Item ID], site.[Warehouse Site Code]&#10;)&#10;INSERT INTO WideWorldImporters_Staging.etl.ReconciliationResult&#10;    (BatchId, ReconciliationName, ObjectName, SourceKey, SourceAmount, TargetAmount,&#10;     VarianceAmount, VarianceStatus, EvaluatedAtUtc)&#10;SELECT  ?&#10;,       N'DW on-hand vs operational on-hand'&#10;,       N'Fact.Stock Holding'&#10;,       CONCAT(COALESCE(pos.WarehouseCode COLLATE DATABASE_DEFAULT, dw.WarehouseCode), N'|', COALESCE(pos.StockItemId, dw.StockItemId))&#10;,       ISNULL(pos.ClosingQuantity, 0)&#10;,       ISNULL(dw.QuantityOnHand, 0)&#10;,       ISNULL(pos.ClosingQuantity, 0) - ISNULL(dw.QuantityOnHand, 0)&#10;,       CASE&#10;            WHEN ISNULL(pos.ClosingQuantity, 0) = ISNULL(dw.QuantityOnHand, 0)&#10;                THEN N'Matched'&#10;            WHEN EXISTS (SELECT 1 FROM WideWorldImporters_Staging.stg.StockMovement AS m&#10;                         WHERE m.StockItemBusinessKey = pos.StockItemBusinessKey&#10;                           AND m.WarehouseCode = pos.WarehouseCode&#10;                           AND m.MovementDateTimeUtc &gt;= DATEADD(MINUTE, -?, SYSUTCDATETIME()))&#10;                THEN N'Timing'&#10;            WHEN pos.ClosingQuantity &lt; 0 THEN N'Negative on hand'&#10;            ELSE N'Variance'&#10;        END&#10;,       SYSUTCDATETIME()&#10;FROM    operational AS pos&#10;FULL OUTER JOIN warehouse AS dw ON dw.StockItemId = pos.StockItemId&#10;                               AND dw.WarehouseCode = pos.WarehouseCode COLLATE DATABASE_DEFAULT&#10;WHERE   ? = N'ALL' OR COALESCE(pos.WarehouseCode COLLATE DATABASE_DEFAULT, dw.WarehouseCode) = ?;"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -246,8 +246,8 @@
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
-        SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="SELECT SUM(CASE WHEN VarianceStatus = N'Variance' THEN 1 ELSE 0 END) AS GenuineDifferences,        SUM(CASE WHEN VarianceStatus = N'Timing' THEN 1 ELSE 0 END) AS TimingDifferences FROM etl.ReconciliationResult WHERE BatchId = ? AND ObjectName = N'Fact.Stock Holding';"
+        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
+        SQLTask:SqlStatementSource="SELECT COUNT(CASE WHEN VarianceStatus = N'Variance' THEN 1 END) AS GenuineDifferences,        COUNT(CASE WHEN VarianceStatus = N'Timing' THEN 1 END) AS TimingDifferences FROM etl.ReconciliationResult WHERE BatchId = ? AND ObjectName = N'Fact.Stock Holding';"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -361,7 +361,7 @@
       DTS:From="Package\Classify Differences"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::GenuineDifferenceCount] &gt; 0"
       DTS:To="Package\Escalate Genuine Differences" />
     <DTS:PrecedenceConstraint
@@ -369,9 +369,9 @@
       DTS:CreationName=""
       DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
       DTS:From="Package\Classify Differences"
-      DTS:LogicalAnd="True"
+      DTS:LogicalAnd="False"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::GenuineDifferenceCount] == 0"
       DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
@@ -379,7 +379,7 @@
       DTS:CreationName=""
       DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
       DTS:From="Package\Escalate Genuine Differences"
-      DTS:LogicalAnd="True"
+      DTS:LogicalAnd="False"
       DTS:ObjectName="Constraint 4"
       DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint

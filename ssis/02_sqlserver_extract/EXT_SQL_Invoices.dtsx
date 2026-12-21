@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{90B87E2A-0887-2ACF-5FB5-6F2C89EB0CC1}"
-  DTS:Description="Numeric-key incremental invoice header extract over Sales.vw_InvoiceExtract. The tax treatment is resolved from the delivery geography - sales tax for NA, VAT with the customer registration number for EU, GST for APAC - because the OLTP schema stores one TaxRate column for all three."
+  DTS:Description="Numeric-key incremental invoice header extract from Sales.Invoices into raw.SqlInvoice."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -139,31 +139,8 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::CreditNoteCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{C8AA4136-D9BE-BB31-69AB-18AD4FF798F7}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="CreditNoteCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
-    <DTS:Executable
-      DTS:refId="Package\Init Batch Variables"
-      DTS:CreationName="Microsoft.ExpressionTask"
-      DTS:Description="Expression Task"
-      DTS:DTSID="{647AE7A9-EE4E-0DAF-FBD6-04CEA9DB74E4}"
-      DTS:ExecutableType="Microsoft.ExpressionTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Init Batch Variables"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <ExpressionTask Expression="@[User::CreditNoteCount] = 0" />
-      </DTS:ObjectData>
-    </DTS:Executable>
     <DTS:Executable
       DTS:refId="Package\Log Package Start"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
@@ -228,7 +205,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}"
-        SQLTask:SqlStatementSource="SELECT ISNULL(MAX(InvoiceID), 0) AS MaxKey FROM Sales.Invoices WITH (NOLOCK);"
+        SQLTask:SqlStatementSource="SELECT CAST(ISNULL(MAX(InvoiceID), 0) AS nvarchar(64)) AS MaxKey FROM Sales.Invoices WITH (NOLOCK);"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="300"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -239,353 +216,32 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Extract Invoices"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{2F4787CE-A949-B69D-3082-BC5BD620780D}"
-      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:refId="Package\Extract Sales_Invoices"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{31BBC2D0-4690-D7C4-7A84-395E4DD7E155}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Extract Invoices"
+      DTS:ObjectName="Extract Sales_Invoices"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Extract Invoices\OLTP vw_InvoiceExtract" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="OLTP vw_InvoiceExtract" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">3600</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  i.InvoiceID,
-        i.CustomerID,
-        i.BillToCustomerID,
-        i.OrderID,
-        i.DeliveryMethodID,
-        i.ContactPersonID,
-        i.SalespersonPersonID,
-        i.InvoiceDate,
-        i.CustomerPurchaseOrderNumber,
-        i.IsCreditNote,
-        i.CreditNoteReason,
-        i.TotalExcludingTax,
-        i.TotalTaxAmount,
-        i.TotalIncludingTax,
-        i.RegionCode,
-        CASE i.RegionCode
-            WHEN N'NA'   THEN N'SALESTAX'
-            WHEN N'EU'   THEN N'VAT'
-            WHEN N'APAC' THEN N'GST'
-            ELSE N'NONE'
-        END                                     AS TaxTreatmentCode,
-        CASE WHEN i.RegionCode = N'EU' THEN i.CustomerTaxRegistrationNumber ELSE NULL END
-                                                AS CustomerTaxRegistrationNumber,
-        i.ConfirmedDeliveryTime,
-        i.LastEditedWhen
-FROM    Sales.vw_InvoiceExtract AS i WITH (NOLOCK)
-WHERE   i.InvoiceID &gt; ?
-  AND   i.InvoiceID &lt;= ?
-ORDER BY i.InvoiceID;</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[BillToCustomerID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[BillToCustomerID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[BillToCustomerID]" name="BillToCustomerID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[OrderID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[OrderID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[OrderID]" name="OrderID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[DeliveryMethodID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" name="DeliveryMethodID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ContactPersonID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[ContactPersonID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ContactPersonID]" name="ContactPersonID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[SalespersonPersonID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[SalespersonPersonID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[SalespersonPersonID]" name="SalespersonPersonID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceDate]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceDate]" name="InvoiceDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerPurchaseOrderNumber]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerPurchaseOrderNumber]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerPurchaseOrderNumber]" name="CustomerPurchaseOrderNumber" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[IsCreditNote]" dataType="bool" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[IsCreditNote]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[IsCreditNote]" name="IsCreditNote" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CreditNoteReason]" dataType="wstr" length="200" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteReason]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CreditNoteReason]" name="CreditNoteReason" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalExcludingTax]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TotalExcludingTax]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalExcludingTax]" name="TotalExcludingTax" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalTaxAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TotalTaxAmount]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalTaxAmount]" name="TotalTaxAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalIncludingTax]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TotalIncludingTax]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalIncludingTax]" name="TotalIncludingTax" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TaxTreatmentCode]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerTaxRegistrationNumber]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerTaxRegistrationNumber]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerTaxRegistrationNumber]" name="CustomerTaxRegistrationNumber" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ConfirmedDeliveryTime]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[ConfirmedDeliveryTime]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ConfirmedDeliveryTime]" name="ConfirmedDeliveryTime" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[BillToCustomerID]" dataType="i4" name="BillToCustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[OrderID]" dataType="i4" name="OrderID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[DeliveryMethodID]" dataType="i4" name="DeliveryMethodID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[ContactPersonID]" dataType="i4" name="ContactPersonID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[SalespersonPersonID]" dataType="i4" name="SalespersonPersonID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceDate]" dataType="dbTimeStamp" name="InvoiceDate" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerPurchaseOrderNumber]" dataType="wstr" length="20" name="CustomerPurchaseOrderNumber" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[IsCreditNote]" dataType="bool" name="IsCreditNote" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CreditNoteReason]" dataType="wstr" length="200" name="CreditNoteReason" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TotalExcludingTax]" dataType="numeric" precision="18" scale="2" name="TotalExcludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TotalTaxAmount]" dataType="numeric" precision="18" scale="2" name="TotalTaxAmount" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TotalIncludingTax]" dataType="numeric" precision="18" scale="2" name="TotalIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[TaxTreatmentCode]" dataType="wstr" length="8" name="TaxTreatmentCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerTaxRegistrationNumber]" dataType="wstr" length="30" name="CustomerTaxRegistrationNumber" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[ConfirmedDeliveryTime]" dataType="dbTimeStamp" name="ConfirmedDeliveryTime" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[BillToCustomerID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[BillToCustomerID]" name="BillToCustomerID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[OrderID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[OrderID]" name="OrderID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[DeliveryMethodID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[DeliveryMethodID]" name="DeliveryMethodID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ContactPersonID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ContactPersonID]" name="ContactPersonID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[SalespersonPersonID]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[SalespersonPersonID]" name="SalespersonPersonID" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceDate]" dataType="dbTimeStamp" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceDate]" name="InvoiceDate" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CustomerPurchaseOrderNumber]" dataType="wstr" length="20" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CustomerPurchaseOrderNumber]" name="CustomerPurchaseOrderNumber" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[IsCreditNote]" dataType="bool" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[IsCreditNote]" name="IsCreditNote" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteReason]" dataType="wstr" length="200" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CreditNoteReason]" name="CreditNoteReason" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TotalExcludingTax]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TotalExcludingTax]" name="TotalExcludingTax" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TotalTaxAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TotalTaxAmount]" name="TotalTaxAmount" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TotalIncludingTax]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TotalIncludingTax]" name="TotalIncludingTax" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="8" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TaxTreatmentCode]" dataType="wstr" length="8" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CustomerTaxRegistrationNumber]" dataType="wstr" length="30" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[CustomerTaxRegistrationNumber]" name="CustomerTaxRegistrationNumber" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ConfirmedDeliveryTime]" dataType="dbTimeStamp" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ConfirmedDeliveryTime]" name="ConfirmedDeliveryTime" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Extract Invoices\Derive Tax Attributes" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Tax Attributes" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Extract Invoices\Derive Tax Attributes.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Extract Invoices\Derive Tax Attributes.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[EffectiveTaxRate]" dataType="numeric" precision="9" scale="4" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[EffectiveTaxRate]" name="EffectiveTaxRate">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">TotalExcludingTax == 0 ? (DT_NUMERIC,9,4)0 : (DT_NUMERIC,9,4)(TotalTaxAmount / TotalExcludingTax)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">TotalExcludingTax == 0 ? (DT_NUMERIC,9,4)0 : (DT_NUMERIC,9,4)(TotalTaxAmount / TotalExcludingTax)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SignedTotalIncludingTax]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SignedTotalIncludingTax]" name="SignedTotalIncludingTax">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">IsCreditNote ? -TotalIncludingTax : TotalIncludingTax</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">IsCreditNote ? -TotalIncludingTax : TotalIncludingTax</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"WWI_OLTP"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"WWI_OLTP"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Extract Invoices\Count Invoices Read" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Invoices Read">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Extract Invoices\Count Invoices Read.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Invoices\Count Invoices Read.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Extract Invoices\Count Invoices Read.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Invoices\Split Credit Notes" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split" name="Split Credit Notes">
-            <inputs>
-              <input refId="Package\Extract Invoices\Split Credit Notes.Inputs[Conditional Split Input]" name="Conditional Split Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Invoices\Split Credit Notes.Outputs[Invoices]" exclusionGroup="1" name="Invoices" synchronousInputId="Package\Extract Invoices\Split Credit Notes.Inputs[Conditional Split Input]">
-                <properties>
-                  <property dataType="System.String" description="The condition for this output." name="Expression">IsCreditNote == FALSE</property>
-                  <property dataType="System.String" description="The condition as displayed." name="FriendlyExpression">IsCreditNote == FALSE</property>
-                  <property dataType="System.Int32" description="Evaluation order." name="EvaluationOrder">0</property>
-                </properties>
-              </output>
-              <output refId="Package\Extract Invoices\Split Credit Notes.Outputs[Credit Notes]" exclusionGroup="1" isDefaultOut="true" name="Credit Notes" synchronousInputId="Package\Extract Invoices\Split Credit Notes.Inputs[Conditional Split Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Invoices\raw SqlInvoice" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlInvoice" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlInvoice</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">100000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Invoices\raw SqlInvoice.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="RedirectRow" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[InvoiceID]" cachedDataType="i4" cachedName="InvoiceID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[BillToCustomerID]" cachedDataType="i4" cachedName="BillToCustomerID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[BillToCustomerID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[BillToCustomerID]" name="BillToCustomerID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[OrderID]" cachedDataType="i4" cachedName="OrderID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[OrderID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[OrderID]" name="OrderID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[DeliveryMethodID]" cachedDataType="i4" cachedName="DeliveryMethodID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" name="DeliveryMethodID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[ContactPersonID]" cachedDataType="i4" cachedName="ContactPersonID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[ContactPersonID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ContactPersonID]" name="ContactPersonID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[SalespersonPersonID]" cachedDataType="i4" cachedName="SalespersonPersonID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[SalespersonPersonID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[SalespersonPersonID]" name="SalespersonPersonID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[InvoiceDate]" cachedDataType="dbTimeStamp" cachedName="InvoiceDate" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceDate]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceDate]" name="InvoiceDate" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[CustomerPurchaseOrderNumber]" cachedDataType="wstr" cachedLength="20" cachedName="CustomerPurchaseOrderNumber" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CustomerPurchaseOrderNumber]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerPurchaseOrderNumber]" name="CustomerPurchaseOrderNumber" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[IsCreditNote]" cachedDataType="bool" cachedName="IsCreditNote" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[IsCreditNote]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[IsCreditNote]" name="IsCreditNote" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[CreditNoteReason]" cachedDataType="wstr" cachedLength="200" cachedName="CreditNoteReason" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteReason]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CreditNoteReason]" name="CreditNoteReason" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[TotalExcludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="TotalExcludingTax" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TotalExcludingTax]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalExcludingTax]" name="TotalExcludingTax" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[TotalTaxAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="TotalTaxAmount" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TotalTaxAmount]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalTaxAmount]" name="TotalTaxAmount" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[TotalIncludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="TotalIncludingTax" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TotalIncludingTax]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalIncludingTax]" name="TotalIncludingTax" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[TaxTreatmentCode]" cachedDataType="wstr" cachedLength="8" cachedName="TaxTreatmentCode" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[CustomerTaxRegistrationNumber]" cachedDataType="wstr" cachedLength="30" cachedName="CustomerTaxRegistrationNumber" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CustomerTaxRegistrationNumber]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerTaxRegistrationNumber]" name="CustomerTaxRegistrationNumber" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[ConfirmedDeliveryTime]" cachedDataType="dbTimeStamp" cachedName="ConfirmedDeliveryTime" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[ConfirmedDeliveryTime]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ConfirmedDeliveryTime]" name="ConfirmedDeliveryTime" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[EffectiveTaxRate]" cachedDataType="numeric" cachedPrecision="9" cachedScale="4" cachedName="EffectiveTaxRate" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[EffectiveTaxRate]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[EffectiveTaxRate]" name="EffectiveTaxRate" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[SignedTotalIncludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="SignedTotalIncludingTax" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[SignedTotalIncludingTax]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SignedTotalIncludingTax]" name="SignedTotalIncludingTax" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[BillToCustomerID]" dataType="i4" name="BillToCustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[OrderID]" dataType="i4" name="OrderID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodID]" dataType="i4" name="DeliveryMethodID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[ContactPersonID]" dataType="i4" name="ContactPersonID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[SalespersonPersonID]" dataType="i4" name="SalespersonPersonID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceDate]" dataType="dbTimeStamp" name="InvoiceDate" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CustomerPurchaseOrderNumber]" dataType="wstr" length="20" name="CustomerPurchaseOrderNumber" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[IsCreditNote]" dataType="bool" name="IsCreditNote" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteReason]" dataType="wstr" length="200" name="CreditNoteReason" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TotalExcludingTax]" dataType="numeric" precision="18" scale="2" name="TotalExcludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TotalTaxAmount]" dataType="numeric" precision="18" scale="2" name="TotalTaxAmount" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TotalIncludingTax]" dataType="numeric" precision="18" scale="2" name="TotalIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" dataType="wstr" length="8" name="TaxTreatmentCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[CustomerTaxRegistrationNumber]" dataType="wstr" length="30" name="CustomerTaxRegistrationNumber" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[ConfirmedDeliveryTime]" dataType="dbTimeStamp" name="ConfirmedDeliveryTime" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[EffectiveTaxRate]" dataType="numeric" precision="9" scale="4" name="EffectiveTaxRate" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[SignedTotalIncludingTax]" dataType="numeric" precision="18" scale="2" name="SignedTotalIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Invoices\raw SqlInvoice.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Invoices\raw SqlInvoice Credit Notes" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlInvoice Credit Notes" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlInvoice</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[InvoiceID]" cachedDataType="i4" cachedName="InvoiceID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[BillToCustomerID]" cachedDataType="i4" cachedName="BillToCustomerID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[BillToCustomerID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[BillToCustomerID]" name="BillToCustomerID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[OrderID]" cachedDataType="i4" cachedName="OrderID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[OrderID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[OrderID]" name="OrderID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[DeliveryMethodID]" cachedDataType="i4" cachedName="DeliveryMethodID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" name="DeliveryMethodID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[ContactPersonID]" cachedDataType="i4" cachedName="ContactPersonID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[ContactPersonID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ContactPersonID]" name="ContactPersonID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[SalespersonPersonID]" cachedDataType="i4" cachedName="SalespersonPersonID" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[SalespersonPersonID]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[SalespersonPersonID]" name="SalespersonPersonID" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[InvoiceDate]" cachedDataType="dbTimeStamp" cachedName="InvoiceDate" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceDate]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[InvoiceDate]" name="InvoiceDate" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[CustomerPurchaseOrderNumber]" cachedDataType="wstr" cachedLength="20" cachedName="CustomerPurchaseOrderNumber" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CustomerPurchaseOrderNumber]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerPurchaseOrderNumber]" name="CustomerPurchaseOrderNumber" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[IsCreditNote]" cachedDataType="bool" cachedName="IsCreditNote" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[IsCreditNote]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[IsCreditNote]" name="IsCreditNote" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[CreditNoteReason]" cachedDataType="wstr" cachedLength="200" cachedName="CreditNoteReason" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteReason]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CreditNoteReason]" name="CreditNoteReason" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[TotalExcludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="TotalExcludingTax" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TotalExcludingTax]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalExcludingTax]" name="TotalExcludingTax" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[TotalTaxAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="TotalTaxAmount" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TotalTaxAmount]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalTaxAmount]" name="TotalTaxAmount" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[TotalIncludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="TotalIncludingTax" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TotalIncludingTax]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TotalIncludingTax]" name="TotalIncludingTax" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[TaxTreatmentCode]" cachedDataType="wstr" cachedLength="8" cachedName="TaxTreatmentCode" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[TaxTreatmentCode]" name="TaxTreatmentCode" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[CustomerTaxRegistrationNumber]" cachedDataType="wstr" cachedLength="30" cachedName="CustomerTaxRegistrationNumber" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CustomerTaxRegistrationNumber]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[CustomerTaxRegistrationNumber]" name="CustomerTaxRegistrationNumber" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[ConfirmedDeliveryTime]" cachedDataType="dbTimeStamp" cachedName="ConfirmedDeliveryTime" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[ConfirmedDeliveryTime]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[ConfirmedDeliveryTime]" name="ConfirmedDeliveryTime" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[EffectiveTaxRate]" cachedDataType="numeric" cachedPrecision="9" cachedScale="4" cachedName="EffectiveTaxRate" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[EffectiveTaxRate]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[EffectiveTaxRate]" name="EffectiveTaxRate" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[SignedTotalIncludingTax]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="SignedTotalIncludingTax" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[SignedTotalIncludingTax]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SignedTotalIncludingTax]" name="SignedTotalIncludingTax" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[BillToCustomerID]" dataType="i4" name="BillToCustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[OrderID]" dataType="i4" name="OrderID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodID]" dataType="i4" name="DeliveryMethodID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[ContactPersonID]" dataType="i4" name="ContactPersonID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[SalespersonPersonID]" dataType="i4" name="SalespersonPersonID" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceDate]" dataType="dbTimeStamp" name="InvoiceDate" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CustomerPurchaseOrderNumber]" dataType="wstr" length="20" name="CustomerPurchaseOrderNumber" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[IsCreditNote]" dataType="bool" name="IsCreditNote" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CreditNoteReason]" dataType="wstr" length="200" name="CreditNoteReason" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TotalExcludingTax]" dataType="numeric" precision="18" scale="2" name="TotalExcludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TotalTaxAmount]" dataType="numeric" precision="18" scale="2" name="TotalTaxAmount" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TotalIncludingTax]" dataType="numeric" precision="18" scale="2" name="TotalIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[TaxTreatmentCode]" dataType="wstr" length="8" name="TaxTreatmentCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[CustomerTaxRegistrationNumber]" dataType="wstr" length="30" name="CustomerTaxRegistrationNumber" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[ConfirmedDeliveryTime]" dataType="dbTimeStamp" name="ConfirmedDeliveryTime" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[EffectiveTaxRate]" dataType="numeric" precision="9" scale="4" name="EffectiveTaxRate" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[SignedTotalIncludingTax]" dataType="numeric" precision="18" scale="2" name="SignedTotalIncludingTax" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Extract Invoices.Paths[OLE DB Source Output]" endId="Package\Extract Invoices\Derive Tax Attributes.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Extract Invoices\OLTP vw_InvoiceExtract.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Extract Invoices.Paths[Derived Column Output]" endId="Package\Extract Invoices\Count Invoices Read.Inputs[Row Count Input]" name="Derived Column Output" startId="Package\Extract Invoices\Derive Tax Attributes.Outputs[Derived Column Output]" />
-          <path refId="Package\Extract Invoices.Paths[Row Count Output]" endId="Package\Extract Invoices\Split Credit Notes.Inputs[Conditional Split Input]" name="Row Count Output" startId="Package\Extract Invoices\Count Invoices Read.Outputs[Row Count Output]" />
-          <path refId="Package\Extract Invoices.Paths[Invoices]" endId="Package\Extract Invoices\raw SqlInvoice.Inputs[OLE DB Destination Input]" name="Invoices" startId="Package\Extract Invoices\Split Credit Notes.Outputs[Invoices]" />
-          <path refId="Package\Extract Invoices.Paths[Credit Notes]" endId="Package\Extract Invoices\raw SqlInvoice Credit Notes.Inputs[OLE DB Destination Input]" name="Credit Notes" startId="Package\Extract Invoices\Split Credit Notes.Outputs[Credit Notes]" />
-        </paths>
-      </pipeline>
+      <SQLTask:SqlTaskData
+        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;DECLARE @FromKey bigint = ISNULL(TRY_CAST(? AS bigint), 0);&#10;DECLARE @ToKey bigint = ISNULL(TRY_CAST(? AS bigint), 0);&#10;DECLARE @Reload bit = ?;&#10;&#10;IF @Reload = 1&#10;    SET @FromKey = 0;&#10;&#10;IF @FromKey = 0&#10;    DELETE FROM raw.SqlInvoice WHERE SourceSystemCode = N'WWI_OLTP';&#10;&#10;INSERT INTO raw.SqlInvoice (&#10;    InvoiceID, CustomerID, BillToCustomerID, OrderID, DeliveryMethodID,&#10;    ContactPersonID, AccountsPersonID, SalespersonPersonID, PackedByPersonID,&#10;    InvoiceDate, CustomerPurchaseOrderNumber, IsCreditNote, CreditNoteReason,&#10;    TotalDryItems, TotalChillerItems, DeliveryRun, RunPosition, CurrencyCode,&#10;    ConfirmedDeliveryTime, ConfirmedReceivedBy, LastEditedBy, LastEditedWhen,&#10;    BatchId, PackageExecutionId, LoadedAtUtc, SourceSystemCode, SourceRowNumber&#10;)&#10;SELECT&#10;    CAST(i.InvoiceID AS nvarchar(64)),&#10;    CAST(i.CustomerID AS nvarchar(64)),&#10;    CAST(i.BillToCustomerID AS nvarchar(64)),&#10;    CAST(i.OrderID AS nvarchar(64)),&#10;    CAST(i.DeliveryMethodID AS nvarchar(64)),&#10;    CAST(i.ContactPersonID AS nvarchar(64)),&#10;    CAST(i.AccountsPersonID AS nvarchar(64)),&#10;    CAST(i.SalespersonPersonID AS nvarchar(64)),&#10;    CAST(i.PackedByPersonID AS nvarchar(64)),&#10;    CONVERT(nvarchar(30), i.InvoiceDate, 23),&#10;    i.CustomerPurchaseOrderNumber,&#10;    CAST(i.IsCreditNote AS nvarchar(10)),&#10;    i.CreditNoteReason,&#10;    CAST(i.TotalDryItems AS nvarchar(64)),&#10;    CAST(i.TotalChillerItems AS nvarchar(64)),&#10;    i.DeliveryRun,&#10;    i.RunPosition,&#10;    ISNULL(RTRIM(i.CurrencyCode), N'USD'),&#10;    CONVERT(nvarchar(30), i.ConfirmedDeliveryTime, 126),&#10;    i.ConfirmedReceivedBy,&#10;    CAST(i.LastEditedBy AS nvarchar(64)),&#10;    CONVERT(nvarchar(30), i.LastEditedWhen, 126),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME(),&#10;    N'WWI_OLTP',&#10;    ROW_NUMBER() OVER (ORDER BY i.InvoiceID)&#10;FROM WideWorldImporters.Sales.Invoices AS i WITH (NOLOCK)&#10;WHERE i.InvoiceID &gt; @FromKey AND i.InvoiceID &lt;= @ToKey;&#10;&#10;DECLARE @cnt int = @@ROWCOUNT;&#10;SELECT @cnt AS RowsRead, @cnt AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
+        SQLTask:SqlStmtSourceType="DirectInput"
+        SQLTask:IsStoredProc="False"
+        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="User::WatermarkFrom" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="User::WatermarkTo" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="4" SQLTask:DtsVariableName="$Package::ReloadFullHistory" SQLTask:ParameterDirection="Input" SQLTask:DataType="17" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
+      </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
@@ -672,57 +328,49 @@ ORDER BY i.InvoiceID;</property>
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
       DTS:DTSID="{6D77F5A9-0525-BBBD-494A-136BE9C5FA87}"
-      DTS:From="Package\Init Batch Variables"
+      DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Log Package Start" />
+      DTS:To="Package\Get Watermark" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Log Package Start"
+      DTS:From="Package\Get Watermark"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Get Watermark" />
+      DTS:To="Package\Read Source Max InvoiceID" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Get Watermark"
+      DTS:From="Package\Read Source Max InvoiceID"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Read Source Max InvoiceID" />
+      DTS:To="Package\Extract Sales_Invoices" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
       DTS:CreationName=""
       DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Read Source Max InvoiceID"
+      DTS:From="Package\Extract Sales_Invoices"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Extract Invoices" />
+      DTS:To="Package\Set Watermark" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
       DTS:CreationName=""
       DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Extract Invoices"
+      DTS:From="Package\Set Watermark"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Set Watermark" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
       DTS:CreationName=""
       DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
-      DTS:From="Package\Set Watermark"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 6]"
-      DTS:CreationName=""
-      DTS:DTSID="{58F3CD31-28FB-C976-F52A-57F58EEC490F}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 6"
+      DTS:ObjectName="Constraint 5"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>

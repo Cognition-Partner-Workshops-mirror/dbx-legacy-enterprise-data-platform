@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{A4532798-09FF-78CF-B9DD-438C9C7F4F42}"
-  DTS:Description="Full reload of Sales.Promotions with promotion lines and redemption counts aggregated in the source query. Regional promotions differ in mechanic (percentage off in NA, VAT-inclusive price points in EU, bundle quantities in APAC) so the mechanic code is carried through untranslated."
+  DTS:Description="Full extract of Sales.Promotions into raw.SqlOrder (tagged WWI_OLTP_PROMO)."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -142,20 +142,6 @@
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
-      DTS:refId="Package\Init Batch Variables"
-      DTS:CreationName="Microsoft.ExpressionTask"
-      DTS:Description="Expression Task"
-      DTS:DTSID="{647AE7A9-EE4E-0DAF-FBD6-04CEA9DB74E4}"
-      DTS:ExecutableType="Microsoft.ExpressionTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Init Batch Variables"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <ExpressionTask Expression="@[User::RowsRejected] = 0" />
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
       DTS:refId="Package\Log Package Start"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
@@ -181,256 +167,29 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Delete Promotion Rows"
+      DTS:refId="Package\Load Promotions"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{2E73DF04-0670-6F47-3972-CE359D007C65}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Delete Promotion Rows"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="DELETE FROM raw.SqlOrder WHERE RecordKind = N'PROMOTION';"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load Promotions"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
       DTS:DTSID="{163B8823-BBDC-2DB0-387C-5F4BB5589C0D}"
-      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
       DTS:ObjectName="Load Promotions"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Load Promotions\OLTP Sales_Promotions" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="OLTP Sales_Promotions" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">900</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  p.PromotionID,
-        p.PromotionCode,
-        p.PromotionName,
-        p.PromotionMechanicCode,
-        p.RegionCode,
-        p.DiscountPercentage,
-        p.DiscountAmount,
-        p.BundleQuantity,
-        ISNULL(pl.PromotionLineCount, 0)    AS PromotionLineCount,
-        ISNULL(pr.RedemptionCount, 0)       AS RedemptionCount,
-        ISNULL(pr.RedeemedValue, 0.00)      AS RedeemedValue,
-        p.StartDate,
-        p.EndDate,
-        CASE WHEN SYSDATETIME() BETWEEN p.StartDate AND p.EndDate THEN 1 ELSE 0 END AS IsActive
-FROM    Sales.Promotions AS p WITH (NOLOCK)
-        LEFT OUTER JOIN (
-            SELECT PromotionID, COUNT(*) AS PromotionLineCount
-            FROM   Sales.PromotionLines WITH (NOLOCK)
-            GROUP BY PromotionID
-        ) AS pl ON pl.PromotionID = p.PromotionID
-        LEFT OUTER JOIN (
-            SELECT PromotionID, COUNT(*) AS RedemptionCount, SUM(RedeemedValue) AS RedeemedValue
-            FROM   Sales.PromotionRedemptions WITH (NOLOCK)
-            GROUP BY PromotionID
-        ) AS pr ON pr.PromotionID = p.PromotionID;</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Promotions\OLTP Sales_Promotions.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionID]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionID]" name="PromotionID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionCode]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionCode]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionCode]" name="PromotionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionName]" dataType="wstr" length="100" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionName]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionName]" name="PromotionName" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionMechanicCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionMechanicCode]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionMechanicCode]" name="PromotionMechanicCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[DiscountPercentage]" dataType="numeric" precision="9" scale="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[DiscountPercentage]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[DiscountPercentage]" name="DiscountPercentage" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[DiscountAmount]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[DiscountAmount]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[DiscountAmount]" name="DiscountAmount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[BundleQuantity]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[BundleQuantity]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[BundleQuantity]" name="BundleQuantity" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionLineCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionLineCount]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionLineCount]" name="PromotionLineCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RedemptionCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[RedemptionCount]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RedemptionCount]" name="RedemptionCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RedeemedValue]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[RedeemedValue]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RedeemedValue]" name="RedeemedValue" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[StartDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[StartDate]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[StartDate]" name="StartDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[EndDate]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[EndDate]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[EndDate]" name="EndDate" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[IsActive]" dataType="bool" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[IsActive]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[IsActive]" name="IsActive" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionID]" dataType="i4" name="PromotionID" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionCode]" dataType="wstr" length="20" name="PromotionCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionName]" dataType="wstr" length="100" name="PromotionName" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionMechanicCode]" dataType="wstr" length="10" name="PromotionMechanicCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[DiscountPercentage]" dataType="numeric" precision="9" scale="4" name="DiscountPercentage" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[DiscountAmount]" dataType="numeric" precision="18" scale="2" name="DiscountAmount" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[BundleQuantity]" dataType="i4" name="BundleQuantity" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[PromotionLineCount]" dataType="i4" name="PromotionLineCount" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[RedemptionCount]" dataType="i4" name="RedemptionCount" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[RedeemedValue]" dataType="numeric" precision="18" scale="2" name="RedeemedValue" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[StartDate]" dataType="dbTimeStamp" name="StartDate" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[EndDate]" dataType="dbTimeStamp" name="EndDate" />
-                  <externalMetadataColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].ExternalColumns[IsActive]" dataType="bool" name="IsActive" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionID]" dataType="i4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionID]" name="PromotionID" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionCode]" dataType="wstr" length="20" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionCode]" name="PromotionCode" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionName]" dataType="wstr" length="100" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionName]" name="PromotionName" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionMechanicCode]" dataType="wstr" length="10" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionMechanicCode]" name="PromotionMechanicCode" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="8" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[DiscountPercentage]" dataType="numeric" precision="9" scale="4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[DiscountPercentage]" name="DiscountPercentage" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[DiscountAmount]" dataType="numeric" precision="18" scale="2" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[DiscountAmount]" name="DiscountAmount" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[BundleQuantity]" dataType="i4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[BundleQuantity]" name="BundleQuantity" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionLineCount]" dataType="i4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[PromotionLineCount]" name="PromotionLineCount" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[RedemptionCount]" dataType="i4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[RedemptionCount]" name="RedemptionCount" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[RedeemedValue]" dataType="numeric" precision="18" scale="2" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[RedeemedValue]" name="RedeemedValue" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[StartDate]" dataType="dbTimeStamp" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[StartDate]" name="StartDate" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[EndDate]" dataType="dbTimeStamp" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[EndDate]" name="EndDate" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[IsActive]" dataType="bool" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[IsActive]" name="IsActive" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Promotions\Derive Promotion Attributes" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Promotion Attributes" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Load Promotions\Derive Promotion Attributes.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Load Promotions\Derive Promotion Attributes.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[RecordKind]" dataType="wstr" length="12" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[RecordKind]" name="RecordKind">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"PROMOTION"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"PROMOTION"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[RedemptionRatePct]" dataType="numeric" precision="9" scale="4" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[RedemptionRatePct]" name="RedemptionRatePct">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">PromotionLineCount == 0 ? (DT_NUMERIC,9,4)0 : (DT_NUMERIC,9,4)((DT_NUMERIC,18,4)RedemptionCount / PromotionLineCount)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">PromotionLineCount == 0 ? (DT_NUMERIC,9,4)0 : (DT_NUMERIC,9,4)((DT_NUMERIC,18,4)RedemptionCount / PromotionLineCount)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"WWI_OLTP"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"WWI_OLTP"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Load Promotions\Count Promotions" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Promotions">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Load Promotions\Count Promotions.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Promotions\Count Promotions.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Load Promotions\Count Promotions.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Load Promotions\raw SqlOrder Promotions" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlOrder Promotions" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlOrder</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">5000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Load Promotions\raw SqlOrder Promotions.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[PromotionID]" cachedDataType="i4" cachedName="PromotionID" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionID]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionID]" name="PromotionID" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[PromotionCode]" cachedDataType="wstr" cachedLength="20" cachedName="PromotionCode" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionCode]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionCode]" name="PromotionCode" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[PromotionName]" cachedDataType="wstr" cachedLength="100" cachedName="PromotionName" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionName]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionName]" name="PromotionName" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[PromotionMechanicCode]" cachedDataType="wstr" cachedLength="10" cachedName="PromotionMechanicCode" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionMechanicCode]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionMechanicCode]" name="PromotionMechanicCode" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[DiscountPercentage]" cachedDataType="numeric" cachedPrecision="9" cachedScale="4" cachedName="DiscountPercentage" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[DiscountPercentage]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[DiscountPercentage]" name="DiscountPercentage" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[DiscountAmount]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="DiscountAmount" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[DiscountAmount]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[DiscountAmount]" name="DiscountAmount" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[BundleQuantity]" cachedDataType="i4" cachedName="BundleQuantity" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[BundleQuantity]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[BundleQuantity]" name="BundleQuantity" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[PromotionLineCount]" cachedDataType="i4" cachedName="PromotionLineCount" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionLineCount]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[PromotionLineCount]" name="PromotionLineCount" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[RedemptionCount]" cachedDataType="i4" cachedName="RedemptionCount" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RedemptionCount]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RedemptionCount]" name="RedemptionCount" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[RedeemedValue]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="RedeemedValue" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RedeemedValue]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[RedeemedValue]" name="RedeemedValue" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[StartDate]" cachedDataType="dbTimeStamp" cachedName="StartDate" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[StartDate]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[StartDate]" name="StartDate" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[EndDate]" cachedDataType="dbTimeStamp" cachedName="EndDate" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[EndDate]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[EndDate]" name="EndDate" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[IsActive]" cachedDataType="bool" cachedName="IsActive" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[IsActive]" lineageId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output].Columns[IsActive]" name="IsActive" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[RecordKind]" cachedDataType="wstr" cachedLength="12" cachedName="RecordKind" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RecordKind]" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[RecordKind]" name="RecordKind" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[RedemptionRatePct]" cachedDataType="numeric" cachedPrecision="9" cachedScale="4" cachedName="RedemptionRatePct" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RedemptionRatePct]" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[RedemptionRatePct]" name="RedemptionRatePct" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionID]" dataType="i4" name="PromotionID" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionCode]" dataType="wstr" length="20" name="PromotionCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionName]" dataType="wstr" length="100" name="PromotionName" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionMechanicCode]" dataType="wstr" length="10" name="PromotionMechanicCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[DiscountPercentage]" dataType="numeric" precision="9" scale="4" name="DiscountPercentage" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[DiscountAmount]" dataType="numeric" precision="18" scale="2" name="DiscountAmount" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[BundleQuantity]" dataType="i4" name="BundleQuantity" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PromotionLineCount]" dataType="i4" name="PromotionLineCount" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RedemptionCount]" dataType="i4" name="RedemptionCount" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RedeemedValue]" dataType="numeric" precision="18" scale="2" name="RedeemedValue" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[StartDate]" dataType="dbTimeStamp" name="StartDate" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[EndDate]" dataType="dbTimeStamp" name="EndDate" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[IsActive]" dataType="bool" name="IsActive" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RecordKind]" dataType="wstr" length="12" name="RecordKind" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[RedemptionRatePct]" dataType="numeric" precision="9" scale="4" name="RedemptionRatePct" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Load Promotions\raw SqlOrder Promotions.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Load Promotions.Paths[OLE DB Source Output]" endId="Package\Load Promotions\Derive Promotion Attributes.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Load Promotions\OLTP Sales_Promotions.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Load Promotions.Paths[Derived Column Output]" endId="Package\Load Promotions\Count Promotions.Inputs[Row Count Input]" name="Derived Column Output" startId="Package\Load Promotions\Derive Promotion Attributes.Outputs[Derived Column Output]" />
-          <path refId="Package\Load Promotions.Paths[Row Count Output]" endId="Package\Load Promotions\raw SqlOrder Promotions.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Load Promotions\Count Promotions.Outputs[Row Count Output]" />
-        </paths>
-      </pipeline>
+      <SQLTask:SqlTaskData
+        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;&#10;DELETE FROM raw.SqlOrder WHERE SourceSystemCode = N'WWI_OLTP_PROMO';&#10;&#10;INSERT INTO raw.SqlOrder (&#10;    OrderID, PromotionCode, OrderDate, ExpectedDeliveryDate, OrderStatusCode,&#10;    CurrencyCode, Comments, LastEditedBy, LastEditedWhen,&#10;    BatchId, PackageExecutionId, LoadedAtUtc, SourceSystemCode, SourceRowNumber&#10;)&#10;SELECT&#10;    CAST(p.PromotionID AS nvarchar(64)),&#10;    p.PromotionCode,&#10;    CONVERT(nvarchar(30), p.StartDate, 23),&#10;    CONVERT(nvarchar(30), p.EndDate, 23),&#10;    p.PromotionStatus,&#10;    RTRIM(p.BudgetCurrencyCode),&#10;    p.PromotionName,&#10;    CAST(p.LastEditedBy AS nvarchar(64)),&#10;    CONVERT(nvarchar(30), p.LastEditedWhen, 126),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME(),&#10;    N'WWI_OLTP_PROMO',&#10;    ROW_NUMBER() OVER (ORDER BY p.PromotionID)&#10;FROM WideWorldImporters.Sales.Promotions AS p WITH (NOLOCK);&#10;&#10;DECLARE @cnt int = @@ROWCOUNT;&#10;SELECT @cnt AS RowsRead, @cnt AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
+        SQLTask:SqlStmtSourceType="DirectInput"
+        SQLTask:IsStoredProc="False"
+        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
+      </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
@@ -492,41 +251,25 @@ FROM    Sales.Promotions AS p WITH (NOLOCK)
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
       DTS:DTSID="{6D77F5A9-0525-BBBD-494A-136BE9C5FA87}"
-      DTS:From="Package\Init Batch Variables"
+      DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Log Package Start" />
+      DTS:To="Package\Load Promotions" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Log Package Start"
+      DTS:From="Package\Load Promotions"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Delete Promotion Rows" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Delete Promotion Rows"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Load Promotions" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Load Promotions"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>

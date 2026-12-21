@@ -218,7 +218,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS FailedSteps,        CASE WHEN SUM(CASE WHEN s.Criticality = N'high' THEN 1 ELSE 0 END) &gt; 0             THEN N'CRITICAL'             WHEN COUNT(*) &gt; 0 THEN N'WARNING' ELSE N'INFO' END AS Severity FROM   etl.BatchStep AS s WHERE  s.BatchId = ? AND s.StepStatus = N'Failed';"
+        SQLTask:SqlStatementSource="SELECT COUNT(*) AS FailedSteps,        CASE WHEN SUM(CASE WHEN s.StepGroup IN (N'Extract', N'Dimension', N'Fact') THEN 1 ELSE 0 END) &gt; 0             THEN N'CRITICAL'             WHEN COUNT(*) &gt; 0 THEN N'WARNING' ELSE N'INFO' END AS Severity FROM   etl.BatchStep AS s WHERE  s.BatchId = ? AND s.Status = N'Failed';"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -243,7 +243,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="INSERT INTO etl.OperatorNotification&#10;    (BatchId, NotificationTypeCode, Severity, Subject, Body, RaisedAtUtc, IsAcknowledged)&#10;SELECT  b.BatchId&#10;,       N'BATCH_FAILURE'&#10;,       ?&#10;,       CONCAT(N'[', ?, N'] Batch ', CAST(b.BatchId AS nvarchar(20)),&#10;                N' (', b.BatchType, N') failed')&#10;,       CONCAT(N'Failed steps: ',&#10;                STUFF((SELECT N', ' + s.StepName&#10;                       FROM   etl.BatchStep AS s&#10;                       WHERE  s.BatchId = b.BatchId AND s.StepStatus = N'Failed'&#10;                       FOR XML PATH(N''), TYPE).value(N'.', N'nvarchar(max)'), 1, 2, N''),&#10;                N'. Last error: ',&#10;                ISNULL((SELECT TOP (1) e.ErrorDescription FROM etl.ErrorLog AS e&#10;                        WHERE e.BatchId = b.BatchId ORDER BY e.LoggedAtUtc DESC),&#10;                       N'none recorded'))&#10;,       SYSUTCDATETIME()&#10;,       0&#10;FROM    etl.Batch AS b&#10;WHERE   b.BatchId = ?&#10;AND     NOT EXISTS (SELECT 1 FROM etl.OperatorNotification AS n&#10;                    WHERE n.BatchId = b.BatchId&#10;                      AND n.NotificationTypeCode = N'BATCH_FAILURE');"
+        SQLTask:SqlStatementSource="INSERT INTO etl.OperatorNotification&#10;    (BatchId, NotificationTypeCode, Severity, Subject, Body, RaisedAtUtc, IsAcknowledged)&#10;SELECT  b.BatchId&#10;,       N'BATCH_FAILURE'&#10;,       ?&#10;,       CONCAT(N'[', ?, N'] Batch ', CAST(b.BatchId AS nvarchar(20)),&#10;                N' (', b.BatchType, N') failed')&#10;,       CONCAT(N'Failed steps: ',&#10;                STUFF((SELECT N', ' + s.StepName&#10;                       FROM   etl.BatchStep AS s&#10;                       WHERE  s.BatchId = b.BatchId AND s.Status = N'Failed'&#10;                       FOR XML PATH(N''), TYPE).value(N'.', N'nvarchar(max)'), 1, 2, N''),&#10;                N'. Last error: ',&#10;                ISNULL((SELECT TOP (1) e.ErrorDescription FROM etl.ErrorLog AS e&#10;                        WHERE e.BatchId = b.BatchId ORDER BY e.LoggedAtUtc DESC),&#10;                       N'none recorded'))&#10;,       SYSUTCDATETIME()&#10;,       0&#10;FROM    etl.Batch AS b&#10;WHERE   b.BatchId = ?&#10;AND     NOT EXISTS (SELECT 1 FROM etl.OperatorNotification AS n&#10;                    WHERE n.BatchId = b.BatchId&#10;                      AND n.NotificationTypeCode = N'BATCH_FAILURE');"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -373,7 +373,7 @@
       DTS:From="Package\Assess Batch Outcome"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::FailedStepCount] &gt; 0"
       DTS:To="Package\Raise Operator Notification" />
     <DTS:PrecedenceConstraint
@@ -383,7 +383,7 @@
       DTS:From="Package\Assess Batch Outcome"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::FailedStepCount] == 0 &amp;&amp; @[$Package::NotifyOnWarnings]"
       DTS:To="Package\Raise Warning Notification" />
     <DTS:PrecedenceConstraint
@@ -393,7 +393,7 @@
       DTS:From="Package\Assess Batch Outcome"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::FailedStepCount] == 0 &amp;&amp; !@[$Package::NotifyOnWarnings]"
       DTS:To="Package\Count Notifications" />
     <DTS:PrecedenceConstraint

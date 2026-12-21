@@ -1286,12 +1286,8 @@ ssis/09_aggregates/WWI_Aggregates.dtproj,ssis,dtproj,382,24197,WP09_ssis_dimensi
 ssis/09_aggregates/WWI_DW_Destination_DB.conmgr,ssis,conmgr,12,1031,WP09_ssis_dimensions_facts
 ssis/09_aggregates/WWI_Staging_DB.conmgr,ssis,conmgr,12,1063,WP09_ssis_dimensions_facts
 ssis/09_aggregates/build_aggregate_packages.py,ssis,py,1719,82080,WP09_ssis_dimensions_facts
-ssis/10_finance/FIN_Close_PeriodLock.dtsx,ssis,dtsx,532,27849,WP10_ssis_domain_orchestration
-ssis/10_finance/FIN_Currency_Revaluation.dtsx,ssis,dtsx,687,50096,WP10_ssis_domain_orchestration
 ssis/10_finance/FIN_Load_ApAging.dtsx,ssis,dtsx,817,89984,WP10_ssis_domain_orchestration
-ssis/10_finance/FIN_Load_CostAllocation.dtsx,ssis,dtsx,660,49945,WP10_ssis_domain_orchestration
 ssis/10_finance/FIN_Load_GlPostings.dtsx,ssis,dtsx,752,84476,WP10_ssis_domain_orchestration
-ssis/10_finance/FIN_Load_WithholdingTax.dtsx,ssis,dtsx,736,77138,WP10_ssis_domain_orchestration
 ssis/10_finance/FIN_Reconcile_SubledgerToGl.dtsx,ssis,dtsx,503,28441,WP10_ssis_domain_orchestration
 ssis/10_finance/Project.params,ssis,params,265,14815,WP10_ssis_domain_orchestration
 ssis/10_finance/WWI_DW_Destination_DB.conmgr,ssis,conmgr,12,1031,WP10_ssis_domain_orchestration
@@ -1300,12 +1296,8 @@ ssis/10_finance/WWI_Reject_Files.conmgr,ssis,conmgr,12,512,WP10_ssis_domain_orch
 ssis/10_finance/WWI_Staging_DB.conmgr,ssis,conmgr,12,1063,WP10_ssis_domain_orchestration
 ssis/10_finance/build_finance_packages.py,ssis,py,885,41240,WP10_ssis_domain_orchestration
 ssis/11_sales/Project.params,ssis,params,265,14815,WP10_ssis_domain_orchestration
-ssis/11_sales/SLS_APAC_Load_Commission.dtsx,ssis,dtsx,859,97953,WP10_ssis_domain_orchestration
-ssis/11_sales/SLS_EU_Load_Commission.dtsx,ssis,dtsx,858,96947,WP10_ssis_domain_orchestration
-ssis/11_sales/SLS_Export_PartnerFeed.dtsx,ssis,dtsx,685,51957,WP10_ssis_domain_orchestration
 ssis/11_sales/SLS_Load_PromotionRedemption.dtsx,ssis,dtsx,789,81069,WP10_ssis_domain_orchestration
 ssis/11_sales/SLS_Load_QuotaAttainment.dtsx,ssis,dtsx,608,49955,WP10_ssis_domain_orchestration
-ssis/11_sales/SLS_NA_Load_Commission.dtsx,ssis,dtsx,762,79866,WP10_ssis_domain_orchestration
 ssis/11_sales/WWI_Archive_Files.conmgr,ssis,conmgr,12,527,WP10_ssis_domain_orchestration
 ssis/11_sales/WWI_DW_Destination_DB.conmgr,ssis,conmgr,12,1031,WP10_ssis_domain_orchestration
 ssis/11_sales/WWI_Reject_Files.conmgr,ssis,conmgr,12,512,WP10_ssis_domain_orchestration
@@ -1323,10 +1315,7 @@ ssis/12_inventory/WWI_Inventory.dtproj,ssis,dtproj,267,15670,WP10_ssis_domain_or
 ssis/12_inventory/WWI_Reject_Files.conmgr,ssis,conmgr,12,512,WP10_ssis_domain_orchestration
 ssis/12_inventory/WWI_Staging_DB.conmgr,ssis,conmgr,12,1063,WP10_ssis_domain_orchestration
 ssis/12_inventory/build_inventory_packages.py,ssis,py,652,31145,WP10_ssis_domain_orchestration
-ssis/13_procurement/PRC_Export_SupplierStatement.dtsx,ssis,dtsx,683,60592,WP10_ssis_domain_orchestration
-ssis/13_procurement/PRC_Load_ContractCompliance.dtsx,ssis,dtsx,528,29796,WP10_ssis_domain_orchestration
 ssis/13_procurement/PRC_Load_PurchaseSpend.dtsx,ssis,dtsx,846,101895,WP10_ssis_domain_orchestration
-ssis/13_procurement/PRC_Load_ReceiptMatching.dtsx,ssis,dtsx,919,111994,WP10_ssis_domain_orchestration
 ssis/13_procurement/PRC_Load_SupplierScorecard.dtsx,ssis,dtsx,706,68048,WP10_ssis_domain_orchestration
 ssis/13_procurement/Project.params,ssis,params,265,14815,WP10_ssis_domain_orchestration
 ssis/13_procurement/WWI_Archive_Files.conmgr,ssis,conmgr,12,527,WP10_ssis_domain_orchestration

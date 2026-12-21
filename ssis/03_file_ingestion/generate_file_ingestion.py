@@ -30,6 +30,7 @@ Run:  python3 ssis/03_file_ingestion/generate_file_ingestion.py
 
 from __future__ import annotations
 
+import ntpath
 import os
 import sys
 
@@ -138,7 +139,7 @@ def feed_loop(name, package_name, description):
         name,
         kind="foreach",
         enumerator={
-            "folder": os.path.join(literal_root, *tail.split("/")) if tail else literal_root,
+            "folder": ntpath.join(literal_root, *tail.split("/")) if tail else literal_root,
             "file_spec": spec["file_spec"],
         },
         folder_expression=expression,

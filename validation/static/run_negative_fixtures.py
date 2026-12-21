@@ -248,9 +248,9 @@ def mutate_sql_duplicate_when_matched(text):
 
 # (label, artifact glob root, extension, expected check, mutation)
 FIXTURES = (
-    ("duplicate pipeline refId", "ssis/07_dimensions", ".dtsx", "dtsx-pipeline",
+    ("duplicate pipeline refId", "ssis/03_file_ingestion", ".dtsx", "dtsx-pipeline",
      mutate_dtsx_duplicate_refid),
-    ("data-flow path to nowhere", "ssis/07_dimensions", ".dtsx", "dtsx-pipeline",
+    ("data-flow path to nowhere", "ssis/03_file_ingestion", ".dtsx", "dtsx-pipeline",
      mutate_dtsx_dangling_path),
     ("wrong package root element", "ssis/00_orchestration", ".dtsx", "dtsx-structure",
      mutate_dtsx_root),
@@ -276,7 +276,7 @@ FIXTURES = (
      "file-locality", mutate_dtsx_unbound_flatfile),
     ("package connection addressed by DTSID", "ssis/03_file_ingestion", ".dtsx",
      "dtsx-connection-refs", mutate_dtsx_cm_id_by_dtsid),
-    ("component connection nothing declares", "ssis/07_dimensions", ".dtsx",
+    ("component connection nothing declares", "ssis/03_file_ingestion", ".dtsx",
      "dtsx-connection-refs", mutate_dtsx_cm_id_unknown),
     ("Execute SQL marker with no binding", "ssis/00_orchestration", ".dtsx",
      "execute-sql-parameters", mutate_dtsx_drop_parameter_binding),

@@ -57,6 +57,7 @@ BEGIN
 
     DECLARE @ObjectName   NVARCHAR(200) = N'ref.CodeCrosswalk';
     DECLARE @SourceRows   BIGINT = 0;
+    DECLARE @TargetRows   BIGINT = 0;
     DECLARE @InsertedRows BIGINT = 0;
     DECLARE @UpdatedRows  BIGINT = 0;
     DECLARE @ClosedRows   BIGINT = 0;
@@ -364,15 +365,28 @@ BEGIN
 
         SET @InsertedRows = @@ROWCOUNT;
 
+        SELECT @TargetRows = COUNT_BIG(*)
+        FROM #CrosswalkScope AS g
+        WHERE EXISTS
+              (
+                  SELECT 1
+                  FROM ref.CodeCrosswalk AS x
+                  WHERE x.CodeDomainCode   = g.CodeDomainCode
+                    AND x.SourceSystemCode = g.SourceSystemCode
+                    AND x.SourceCodeValue  = g.SourceCodeValue
+                    AND ISNULL(x.RegionCode, N'*') = ISNULL(g.RegionCode, N'*')
+                    AND x.ConformedCodeValue = g.ConformedCodeValue
+                    AND x.EffectiveToDate IS NULL
+              );
+
         COMMIT TRANSACTION;
 
-        DECLARE @TargetRowCountValue BIGINT = @InsertedRows + @UpdatedRows;
         DECLARE @UpdateRowCountValue BIGINT = @UpdatedRows + @ClosedRows;
         EXEC etl.usp_LogRowCount
             @PackageExecutionId = @PackageExecutionId,
             @ObjectName         = @ObjectName,
             @SourceRowCount     = @SourceRows,
-            @TargetRowCount     = @TargetRowCountValue,
+            @TargetRowCount     = @TargetRows,
             @InsertRowCount     = @InsertedRows,
             @UpdateRowCount     = @UpdateRowCountValue,
             @RejectRowCount     = @RejectedRows;

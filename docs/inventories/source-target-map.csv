@@ -150,12 +150,8 @@ FACT_Load_SupplierTransaction,08_facts,SQL Server Staging,stg.SupplierTransactio
 FACT_Load_Transaction,08_facts,SQL Server Staging,stg.Transaction,SQL Server DW,Fact.Transaction,incremental_fact
 FACT_Load_WebSession,08_facts,SQL Server Staging,stg.WebSession,SQL Server DW,Fact.Web Session,incremental_fact
 FACT_NA_Load_Sale,08_facts,SQL Server Staging,stg.SaleLine,SQL Server DW,Fact.Sale,incremental_fact
-FIN_Close_PeriodLock,10_finance,SQL Server DW,etl.Configuration,SQL Server DW,etl.Batch,business_rule
-FIN_Currency_Revaluation,10_finance,SQL Server Staging,stg.FxRate,SQL Server DW,Fact.Payment,business_rule
 FIN_Load_ApAging,10_finance,SQL Server Staging,stg.ApInvoice,SQL Server DW,Fact.Payment,business_rule
-FIN_Load_CostAllocation,10_finance,SQL Server Staging,stg.CostCenter,SQL Server DW,Aggregate.Finance Close Summary,business_rule
 FIN_Load_GlPostings,10_finance,SQL Server Staging,stg.GlJournalLine,SQL Server DW,Fact.GL Posting,business_rule
-FIN_Load_WithholdingTax,10_finance,SQL Server Staging,stg.ApInvoiceLine,SQL Server DW,Fact.Payment,business_rule
 FIN_Reconcile_SubledgerToGl,10_finance,SQL Server DW,Fact.GL Posting,SQL Server DW,etl.ReconciliationResult,business_rule
 FIN_Reconcile_SubledgerToGl,10_finance,SQL Server DW,Fact.Payment,SQL Server DW,etl.ReconciliationResult,business_rule
 ING_FILE_CarrierScan,03_file_ingestion,File share,carrier_scan_*.csv,SQL Server Staging,raw.FileCarrierScan,file_ingest
@@ -167,7 +163,8 @@ ING_FILE_QuarantineMalformed,03_file_ingestion,File share,quarantine/*,SQL Serve
 ING_FILE_SupplierCatalog,03_file_ingestion,File share,supplier_catalog_*.psv,SQL Server Staging,raw.FileSupplierCatalog,file_ingest
 INV_Load_CycleCountVariance,12_inventory,SQL Server Staging,stg.StockMovement,SQL Server DW,Fact.Movement,business_rule
 INV_Load_DailySnapshot,12_inventory,SQL Server DW,work.InventoryPositionDaily,SQL Server DW,Fact.Daily Inventory Snapshot,business_rule
-INV_Load_Replenishment,12_inventory,SQL Server Staging,stg.StockItem,SQL Server DW,Aggregate.Daily Inventory Health,business_rule
+INV_Load_Replenishment,12_inventory,SQL Server DW,Dimension.Stock Item,SQL Server DW,work.ReplenishmentSuggestion,business_rule
+INV_Load_Replenishment,12_inventory,SQL Server DW,Fact.Daily Inventory Snapshot,SQL Server DW,work.ReplenishmentSuggestion,business_rule
 INV_Load_StockTransfer,12_inventory,SQL Server Staging,stg.StockMovement,SQL Server DW,Fact.Movement,business_rule
 INV_Reconcile_OnHand,12_inventory,SQL Server DW,Fact.Stock Holding,SQL Server DW,etl.ReconciliationResult,business_rule
 MNT_Archive_ProcessedFiles,99_maintenance,SQL Server DW,etl.*,SQL Server DW,etl.*,utility
@@ -177,10 +174,7 @@ MNT_Purge_StagingHistory,99_maintenance,SQL Server DW,etl.*,SQL Server DW,etl.*,
 MNT_Rebuild_Indexes,99_maintenance,SQL Server DW,etl.*,SQL Server DW,etl.*,utility
 MNT_Update_Statistics,99_maintenance,SQL Server DW,etl.*,SQL Server DW,etl.*,utility
 MNT_Validate_Configuration,99_maintenance,SQL Server DW,etl.*,SQL Server DW,etl.*,utility
-PRC_Export_SupplierStatement,13_procurement,SQL Server DW,Fact.Supplier Transaction,SQL Server DW,file:supplier_statement.csv,business_rule
-PRC_Load_ContractCompliance,13_procurement,SQL Server Staging,stg.VendorContract,SQL Server DW,Aggregate.Supplier Performance,business_rule
 PRC_Load_PurchaseSpend,13_procurement,SQL Server Staging,stg.PurchaseOrderLine,SQL Server DW,Fact.Purchase,business_rule
-PRC_Load_ReceiptMatching,13_procurement,SQL Server Staging,stg.Receipt,SQL Server DW,Fact.Purchase Receipt,business_rule
 PRC_Load_SupplierScorecard,13_procurement,SQL Server Staging,stg.Supplier,SQL Server DW,Aggregate.Supplier Performance,business_rule
 REF_Load_Carrier,06_reference_data,SQL Server Staging,stg.*,SQL Server DW,Dimension.Carrier,full_refresh
 REF_Load_CodeTranslation,06_reference_data,SQL Server Staging,stg.*,SQL Server DW,etl.Configuration,full_refresh
@@ -196,12 +190,8 @@ REF_Load_SalesChannel,06_reference_data,SQL Server Staging,stg.*,SQL Server DW,D
 REF_Load_TransactionType,06_reference_data,SQL Server Staging,stg.*,SQL Server DW,Dimension.Transaction Type,full_refresh
 REF_Load_UnknownMembers,06_reference_data,SQL Server Staging,stg.*,SQL Server DW,Dimension.*,full_refresh
 REF_Load_WarehouseSite,06_reference_data,SQL Server Staging,stg.*,SQL Server DW,Dimension.Warehouse Site,full_refresh
-SLS_APAC_Load_Commission,11_sales,SQL Server Staging,stg.SaleLine,SQL Server DW,Fact.Sale,business_rule
-SLS_EU_Load_Commission,11_sales,SQL Server Staging,stg.SaleLine,SQL Server DW,Fact.Sale,business_rule
-SLS_Export_PartnerFeed,11_sales,SQL Server DW,Fact.Sale,SQL Server DW,file:partner_feed.csv,business_rule
 SLS_Load_PromotionRedemption,11_sales,SQL Server Staging,stg.Promotion,SQL Server DW,Aggregate.Promotion Effectiveness,business_rule
 SLS_Load_QuotaAttainment,11_sales,SQL Server Staging,stg.SaleLine,SQL Server DW,Aggregate.Regional Sales Performance,business_rule
-SLS_NA_Load_Commission,11_sales,SQL Server Staging,stg.SaleLine,SQL Server DW,Fact.Sale,business_rule
 STG_Load_ApInvoice,04_staging,SQL Server Staging (raw),raw.OracleApInvoiceHdr,SQL Server Staging,stg.ApInvoice,incremental_append
 STG_Load_ApInvoice,04_staging,SQL Server Staging (raw),raw.OracleApInvoiceHdr,SQL Server Staging,stg.ApInvoiceLine,incremental_append
 STG_Load_ApInvoice,04_staging,SQL Server Staging (raw),raw.OracleApInvoiceLine,SQL Server Staging,stg.ApInvoice,incremental_append

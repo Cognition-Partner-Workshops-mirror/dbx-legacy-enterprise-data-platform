@@ -10,6 +10,7 @@ Run:  python3 ssis/99_maintenance/build_maintenance_packages.py
 
 from __future__ import annotations
 
+import ntpath
 import os
 import sys
 
@@ -187,13 +188,13 @@ def build_mnt_purge_controlhistory():
         CONN_STAGING,
         "INSERT INTO etl.BatchArchive (BatchId, BatchType, BatchStatus, StartedAtUtc, EndedAtUtc, "
         "                              StepCount, FailedStepCount, ArchivedAtUtc) "
-        "SELECT b.BatchId, b.BatchType, b.BatchStatus, b.StartedAtUtc, b.EndedAtUtc, "
+        "SELECT b.BatchId, b.BatchType, b.Status, b.StartedAtUtc, b.CompletedAtUtc, "
         "       (SELECT COUNT(*) FROM etl.BatchStep AS s WHERE s.BatchId = b.BatchId), "
         "       (SELECT COUNT(*) FROM etl.BatchStep AS s WHERE s.BatchId = b.BatchId "
-        "        AND s.StepStatus = N'Failed'), "
+        "        AND s.Status = N'Failed'), "
         "       SYSUTCDATETIME() "
         "FROM   etl.Batch AS b "
-        "WHERE  b.EndedAtUtc < DATEADD(DAY, -1 * ?, SYSUTCDATETIME()) "
+        "WHERE  b.CompletedAtUtc < DATEADD(DAY, -1 * ?, SYSUTCDATETIME()) "
         "AND    NOT EXISTS (SELECT 1 FROM etl.BatchArchive AS a WHERE a.BatchId = b.BatchId);",
         parameter_bindings=[("$Package::BatchRetentionDays", 0, "LONG")],
     ))
@@ -208,7 +209,7 @@ def build_mnt_purge_controlhistory():
         CONN_STAGING,
         "DELETE b FROM etl.Batch AS b "
         "INNER JOIN etl.BatchArchive AS a ON a.BatchId = b.BatchId "
-        "WHERE b.BatchStatus <> N'Running';",
+        "WHERE b.Status <> N'Running';",
     ))
     purge_errors = pkg.add(ExecuteSql(
         "Purge Error Log",
@@ -222,7 +223,7 @@ def build_mnt_purge_controlhistory():
         CONN_STAGING,
         "DELETE FROM etl.RejectedRecord "
         "WHERE IsReprocessed = 1 "
-        "AND   RejectedAtUtc < DATEADD(DAY, -1 * ?, SYSUTCDATETIME());",
+        "AND   LoggedAtUtc < DATEADD(DAY, -1 * ?, SYSUTCDATETIME());",
         parameter_bindings=[("$Package::RejectRetentionDays", 0, "LONG")],
     ))
     purge_exec = pkg.add(exec_proc(
@@ -356,16 +357,25 @@ def build_mnt_rebuild_indexes():
     ))
     columnstore = pkg.add(exec_proc(
         "Rebuild Columnstore Indexes",
-        "EXEC Integration.RebuildColumnstoreIndexes @MaxDurationMinutes = ?;",
+        "DECLARE @DwBatchId BIGINT; "
+        "EXEC etl.usp_StartBatch @BatchName = N'MNT_Rebuild_Indexes', "
+        "@BatchType = N'Maintenance', "
+        "@Notes = N'MNT_Rebuild_Indexes', @BatchId = @DwBatchId OUTPUT; "
+        "EXEC Integration.usp_RebuildColumnstoreIndexes @BatchId = @DwBatchId, "
+        "@ReorganiseThreshold = ?, @RebuildThreshold = ?; "
+        "EXEC etl.usp_EndBatch @BatchId = @DwBatchId;",
         connection=CONN_DW,
-        parameter_bindings=[("$Package::MaxDurationMinutes", 0, "LONG")],
+        parameter_bindings=[
+            ("$Package::ReorganiseThresholdPercent", 0, "LONG"),
+            ("$Package::RebuildThresholdPercent", 1, "LONG"),
+        ],
     ))
     measure = pkg.add(ExecuteSql(
         "Measure Index Actions",
         CONN_DW,
         "SELECT COUNT(*) AS PlannedActions, "
-        "       SUM(CASE WHEN PlannedAction = N'REBUILD' THEN 1 ELSE 0 END) AS Rebuilt, "
-        "       SUM(CASE WHEN PlannedAction = N'REORGANIZE' THEN 1 ELSE 0 END) AS Reorganised "
+        "       ISNULL(SUM(CASE WHEN PlannedAction = N'REBUILD' THEN 1 ELSE 0 END), 0) AS Rebuilt, "
+        "       ISNULL(SUM(CASE WHEN PlannedAction = N'REORGANIZE' THEN 1 ELSE 0 END), 0) AS Reorganised "
         "FROM   work.IndexMaintenancePlan WHERE PlannedAction <> N'NONE';",
         result_type="ResultSetType_SingleRow",
         result_bindings=[("0", "User::IndexActionCount"), ("1", "User::RebuiltCount"),
@@ -453,7 +463,7 @@ def build_mnt_update_statistics():
         "Measure Statistics Refresh",
         CONN_DW,
         "SELECT COUNT(*) AS Refreshed, "
-        "       SUM(CASE WHEN RefreshMode = N'FULLSCAN' THEN 1 ELSE 0 END) AS FullScans "
+        "       ISNULL(SUM(CASE WHEN RefreshMode = N'FULLSCAN' THEN 1 ELSE 0 END), 0) AS FullScans "
         "FROM   work.StatisticsRefreshPlan;",
         result_type="ResultSetType_SingleRow",
         result_bindings=[("0", "User::StatisticsUpdatedCount"), ("1", "User::FullScanCount")],
@@ -509,6 +519,7 @@ def build_mnt_archive_processedfiles():
     select_files = pkg.add(ExecuteSql(
         "Select Processed Files",
         CONN_STAGING,
+        "TRUNCATE TABLE work.FileArchiveQueue;\n"
         "INSERT INTO work.FileArchiveQueue (FileName, FilePath, FeedCode, ProcessedAtUtc)\n"
         "SELECT  f.FileName, f.FilePath, f.FeedCode, f.ProcessedAtUtc\n"
         "FROM    etl.InboundFileRegister AS f\n"
@@ -517,12 +528,19 @@ def build_mnt_archive_processedfiles():
         "AND     f.ProcessedAtUtc < DATEADD(HOUR, -1 * ?, SYSUTCDATETIME());",
         parameter_bindings=[("$Package::MinimumFileAgeHours", 0, "LONG")],
     ))
+    count_queued = pkg.add(ExecuteSql(
+        "Count Queued Files",
+        CONN_STAGING,
+        "SELECT COUNT(*) AS QueuedFiles FROM work.FileArchiveQueue;",
+        result_type="ResultSetType_SingleRow",
+        result_bindings=[("0", "User::ArchivedFileCount")],
+    ))
 
     move_loop = Container(
         "Archive Each File",
         kind="foreach",
         enumerator={
-            "folder": os.path.join(project.INBOUND_ROOT, "processed"),
+            "folder": ntpath.join(project.INBOUND_ROOT, "processed"),
             "file_spec": "*.*",
         },
         folder_expression='@[$Project::InboundFileRoot] + "\\\\processed"',
@@ -573,7 +591,9 @@ def build_mnt_archive_processedfiles():
 
     pkg.link(start, build_root)
     pkg.link(build_root, select_files)
-    pkg.link(select_files, loop)
+    pkg.link(select_files, count_queued)
+    pkg.link(count_queued, loop, expression="@[User::ArchivedFileCount] > 0")
+    pkg.link(count_queued, expired, expression="@[User::ArchivedFileCount] == 0")
     pkg.link(loop, expired, value="Completion")
     pkg.link(expired, measure)
     pkg.link(measure, counts)
@@ -688,11 +708,11 @@ def build_mnt_validate_configuration():
     measure = pkg.add(ExecuteSql(
         "Measure Configuration Defects",
         CONN_STAGING,
-        "SELECT SUM(CASE WHEN CheckStatus IN (N'MISSING', N'EMPTY') THEN 1 ELSE 0 END) AS Missing, "
-        "       SUM(CASE WHEN CheckStatus = N'SUSPECT' THEN 1 ELSE 0 END) AS Suspect, "
-        "       CASE WHEN SUM(CASE WHEN CheckStatus IN (N'MISSING', N'EMPTY') "
-        "                          THEN 1 ELSE 0 END) > 0 THEN N'DEFECTIVE' "
-        "            WHEN SUM(CASE WHEN CheckStatus = N'SUSPECT' THEN 1 ELSE 0 END) > 0 "
+        "SELECT ISNULL(SUM(CASE WHEN CheckStatus IN (N'MISSING', N'EMPTY') THEN 1 ELSE 0 END), 0) AS Missing, "
+        "       ISNULL(SUM(CASE WHEN CheckStatus = N'SUSPECT' THEN 1 ELSE 0 END), 0) AS Suspect, "
+        "       CASE WHEN ISNULL(SUM(CASE WHEN CheckStatus IN (N'MISSING', N'EMPTY') "
+        "                          THEN 1 ELSE 0 END), 0) > 0 THEN N'DEFECTIVE' "
+        "            WHEN ISNULL(SUM(CASE WHEN CheckStatus = N'SUSPECT' THEN 1 ELSE 0 END), 0) > 0 "
         "                 THEN N'SUSPECT' ELSE N'OK' END AS ConfigurationStatus "
         "FROM   work.ConfigurationValidation;",
         result_type="ResultSetType_SingleRow",
@@ -705,7 +725,7 @@ def build_mnt_validate_configuration():
         "EXEC etl.usp_LogError @BatchId = ?, @ErrorSeverity = N'Error', @ErrorCode = 50011, "
         "@ErrorDescription = N'Mandatory configuration keys are missing for this environment.', "
         "@SourceName = N'MNT_Validate_Configuration';",
-        is_stored_procedure=True,
+        is_stored_procedure=False,
         parameter_bindings=[("$Package::BatchId", 0, "LONG")],
     ))
     warn = pkg.add(ExecuteSql(
@@ -825,6 +845,18 @@ def build_mnt_check_diskspace():
          '(DT_WSTR,10)"OK")',
          str_col("SeverityCode", 10)),
         ("HeadroomGb", "AvailableGb - ProjectedGb", int_col("HeadroomGb")),
+        ("CheckName",
+         '(DT_WSTR,100)LEFT("VOLUME_" + DatabaseName + "_" + FileTypeCode, 100)',
+         str_col("CheckName", 100)),
+        ("CheckStatus",
+         'FreePercent < (@[$Package::MinimumFreePercent] / 2) ? (DT_WSTR,20)"FAILED" : '
+         '(FreePercent < @[$Package::MinimumFreePercent] ? (DT_WSTR,20)"WARNING" : '
+         '(DT_WSTR,20)"OK")',
+         str_col("CheckStatus", 20)),
+        ("DetailText",
+         '(DT_WSTR,2000)(VolumeMountPoint + " free%=" + (DT_WSTR,10)FreePercent + '
+         '" availGB=" + (DT_WSTR,10)AvailableGb)',
+         str_col("DetailText", 2000)),
     ])
     flow.conditional_split("Split Shortfalls", [
         ("Shortfall", "HasShortfall == (DT_BOOL)1"),
@@ -832,8 +864,15 @@ def build_mnt_check_diskspace():
     ])
     flow.multicast("Fan Out Shortfalls", ["Result Output", "Shortfall Output"])
     flow.row_count("Count Volumes", "User::RowsRead")
-    flow.oledb_destination("etl PreflightResult", CONN_STAGING, "[etl].[PreflightResult]",
-                           batch_size=1000)
+    flow.oledb_destination(
+        "etl PreflightResult", CONN_STAGING, "[etl].[PreflightResult]",
+        batch_size=1000,
+        columns=[
+            str_col("CheckName", 100),
+            str_col("CheckStatus", 20),
+            str_col("DetailText", 2000),
+        ],
+    )
     flow.branch_destination("work VolumeShortfall", CONN_STAGING, "[work].[VolumeShortfall]",
                             "Fan Out Shortfalls", "Shortfall Output")
     evaluate = pkg.add(DataFlowTask(flow))
@@ -863,7 +902,7 @@ def build_mnt_check_diskspace():
     ))
     tempdb = pkg.add(ExecuteSql(
         "Check Tempdb Headroom",
-        CONN_DW,
+        CONN_STAGING,
         "INSERT INTO etl.PreflightResult (CheckName, CheckStatus, DetailText, CheckedAtUtc) "
         "SELECT N'TEMPDB_HEADROOM', "
         "       CASE WHEN SUM(vs.available_bytes) / 1073741824 < ? THEN N'FAILED' ELSE N'OK' END, "

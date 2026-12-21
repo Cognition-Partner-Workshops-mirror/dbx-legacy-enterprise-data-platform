@@ -1097,7 +1097,7 @@
       DTS:From="Package\Increment Extract Attempt"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::ExtractAttempt] &lt;= @[$Package::MaxExtractAttempts]"
       DTS:To="Package\Customer Extract Retry" />
     <DTS:PrecedenceConstraint
@@ -1157,7 +1157,7 @@
       DTS:From="Package\Count Merge Candidates"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 9"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::DedupeCandidateCount] &gt; 500"
       DTS:To="Package\Customer Sync Escalation" />
     <DTS:PrecedenceConstraint

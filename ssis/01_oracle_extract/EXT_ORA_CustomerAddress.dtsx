@@ -232,6 +232,7 @@
             <properties>
               <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">1800</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
               <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  a.ADDRESS_ID,
         a.CUST_ID,
         a.ADDRESS_TYPE_CD,
@@ -254,8 +255,11 @@ FROM    WWI_MDM.V_CUSTOMER_ADDRESS_CURRENT a
 WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
   AND   a.LAST_UPDATE_DT &lt;  TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
   AND   a.ADDRESS_TYPE_CD IN ('BILL', 'SHIP', 'STMT')</property>
+              <property dataType="System.String" description="" name="SqlCommandVariable"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
               <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
+              <property dataType="System.String" description="" name="ParameterMapping"></property>
             </properties>
             <connections>
               <connection refId="Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Connections[OleDbConnection]" connectionManagerID="{219914C8-6320-598D-C999-94A3821DDB9A}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Oracle_ERP]" description="The connection used to access the source." name="OleDbConnection" />
@@ -317,47 +321,61 @@ WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
           </component>
           <component refId="Package\Extract Customer Addresses\Standardise Address" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Standardise Address" usesDispositions="true">
             <inputs>
-              <input refId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input]" name="Derived Column Input" />
+              <input refId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input]" name="Derived Column Input">
+                <inputColumns>
+                  <inputColumn refId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input].Columns[ADDRESS_LINE_1]" cachedDataType="wstr" cachedLength="120" cachedName="ADDRESS_LINE_1" lineageId="Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[ADDRESS_LINE_1]" name="ADDRESS_LINE_1" usageType="readOnly" />
+                  <inputColumn refId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input].Columns[CITY_NAME]" cachedDataType="wstr" cachedLength="80" cachedName="CITY_NAME" lineageId="Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[CITY_NAME]" name="CITY_NAME" usageType="readOnly" />
+                  <inputColumn refId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input].Columns[REGION_CD]" cachedDataType="wstr" cachedLength="8" cachedName="REGION_CD" lineageId="Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[REGION_CD]" name="REGION_CD" usageType="readOnly" />
+                  <inputColumn refId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input].Columns[POSTAL_CD]" cachedDataType="wstr" cachedLength="16" cachedName="POSTAL_CD" lineageId="Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[POSTAL_CD]" name="POSTAL_CD" usageType="readOnly" />
+                </inputColumns>
+              </input>
             </inputs>
             <outputs>
               <output refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input]">
                 <outputColumns>
-                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[AddressLine1Std]" dataType="wstr" length="120" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[AddressLine1Std]" name="AddressLine1Std">
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[AddressLine1Std]" dataType="wstr" length="120" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[AddressLine1Std]" name="AddressLine1Std" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(ADDRESS_LINE_1))</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(#{Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[ADDRESS_LINE_1]}))</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM(ADDRESS_LINE_1))</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[CityNameStd]" dataType="wstr" length="80" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[CityNameStd]" name="CityNameStd">
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[CityNameStd]" dataType="wstr" length="80" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[CityNameStd]" name="CityNameStd" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(CITY_NAME))</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">UPPER(TRIM(#{Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[CITY_NAME]}))</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">UPPER(TRIM(CITY_NAME))</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PostalCdStd]" dataType="wstr" length="16" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PostalCdStd]" name="PostalCdStd">
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PostalCdStd]" dataType="wstr" length="16" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PostalCdStd]" name="PostalCdStd" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">REGION_CD == "EU" ? UPPER(REPLACE(POSTAL_CD, " ", "")) : TRIM(POSTAL_CD)</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">#{Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[REGION_CD]} == "EU" ? UPPER(REPLACE(#{Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[POSTAL_CD]}, " ", "")) : TRIM(#{Package\Extract Customer Addresses\ORA V_CUSTOMER_ADDRESS_CURRENT.Outputs[OLE DB Source Output].Columns[POSTAL_CD]})</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">REGION_CD == "EU" ? UPPER(REPLACE(POSTAL_CD, " ", "")) : TRIM(POSTAL_CD)</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"ORA_ERP"</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">"ORA_ERP"</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"ORA_ERP"</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
                     </properties>
                   </outputColumn>
-                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" truncationRowDisposition="FailComponent">
                     <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
+                      <property containsID="true" dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
                       <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
                     </properties>
                   </outputColumn>
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
+              <output refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Error Output]" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Extract Customer Addresses\Standardise Address.Inputs[Derived Column Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Extract Customer Addresses\Standardise Address.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
                 </outputColumns>
                 <externalMetadataColumns />
               </output>
@@ -406,11 +424,15 @@ WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.OracleCustomerAddress</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">20000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -464,18 +486,28 @@ WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
               </input>
             </inputs>
             <outputs>
-              <output refId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
+              <output refId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Inputs[OLE DB Destination Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Extract Customer Addresses\raw OracleCustomerAddress.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
             </outputs>
           </component>
           <component refId="Package\Extract Customer Addresses\err RejectedLookupFailure" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="err RejectedLookupFailure" usesDispositions="true" version="4">
             <properties>
               <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
               <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">err.RejectedLookupFailure</property>
+              <property dataType="System.String" description="" name="OpenRowsetVariable"></property>
+              <property dataType="System.String" description="" name="SqlCommand"></property>
               <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
               <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
+              <property dataType="System.Boolean" description="" name="FastLoadKeepNulls">false</property>
               <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
               <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">10000</property>
               <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
+              <property dataType="System.Boolean" description="" name="AlwaysUseDefaultCodePage">false</property>
             </properties>
             <connections>
               <connection refId="Package\Extract Customer Addresses\err RejectedLookupFailure.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
@@ -527,7 +559,13 @@ WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
               </input>
             </inputs>
             <outputs>
-              <output refId="Package\Extract Customer Addresses\err RejectedLookupFailure.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
+              <output refId="Package\Extract Customer Addresses\err RejectedLookupFailure.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Extract Customer Addresses\err RejectedLookupFailure.Inputs[OLE DB Destination Input]">
+                <outputColumns>
+                  <outputColumn refId="Package\Extract Customer Addresses\err RejectedLookupFailure.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Extract Customer Addresses\err RejectedLookupFailure.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                  <outputColumn refId="Package\Extract Customer Addresses\err RejectedLookupFailure.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Extract Customer Addresses\err RejectedLookupFailure.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                </outputColumns>
+                <externalMetadataColumns />
+              </output>
             </outputs>
           </component>
         </components>
@@ -677,7 +715,7 @@ WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
       DTS:From="Package\Extract Customer Addresses"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::RowsRejected] &gt; 0"
       DTS:To="Package\Log Unmatched Geography" />
     <DTS:PrecedenceConstraint
@@ -687,7 +725,7 @@ WHERE   a.LAST_UPDATE_DT &gt;= TO_DATE(?, 'YYYY-MM-DD HH24:MI:SS')
       DTS:From="Package\Extract Customer Addresses"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::RowsRejected] == 0"
       DTS:To="Package\Set Watermark" />
     <DTS:PrecedenceConstraint

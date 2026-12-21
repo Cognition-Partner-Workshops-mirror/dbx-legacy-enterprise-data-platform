@@ -345,6 +345,7 @@ sqlserver_staging:
       - PurchaseLineEnriched
       - PaymentMatched
       - InventoryPositionDaily
+      - ReplenishmentSuggestion
       - CurrencyConversionScratch
       - LateArrivingDimensionQueue
       - FactRekeyQueue
@@ -2643,97 +2644,6 @@ ssis:
       procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
       criticality: high
       notes: "Subledger vs GL tie-out"
-    - package: FIN_Close_PeriodLock
-      project: WWI_Finance
-      folder: 10_finance
-      domain: finance
-      source_system: SQL Server DW
-      source_objects: [etl.Configuration]
-      target_system: SQL Server DW
-      target_objects: [etl.Batch]
-      load_type: business_rule
-      parent: Master_Finance_Close
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: high
-      notes: Locks the period once close completes
-    - package: FIN_Load_CostAllocation
-      project: WWI_Finance
-      folder: 10_finance
-      domain: finance
-      source_system: SQL Server Staging
-      source_objects: [stg.CostCenter]
-      target_system: SQL Server DW
-      target_objects: [Aggregate.Finance Close Summary]
-      load_type: business_rule
-      parent: Master_Finance_Close
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: high
-      notes: "Cost-centre allocation rules"
-    - package: FIN_Currency_Revaluation
-      project: WWI_Finance
-      folder: 10_finance
-      domain: finance
-      source_system: SQL Server Staging
-      source_objects: [stg.FxRate]
-      target_system: SQL Server DW
-      target_objects: [Fact.Payment]
-      load_type: business_rule
-      parent: Master_Finance_Close
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: high
-      notes: "Month-end FX revaluation of open items"
-    - package: FIN_Load_WithholdingTax
-      project: WWI_Finance
-      folder: 10_finance
-      domain: finance
-      source_system: SQL Server Staging
-      source_objects: [stg.ApInvoiceLine]
-      target_system: SQL Server DW
-      target_objects: [Fact.Payment]
-      load_type: business_rule
-      parent: Master_Finance_Close
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: high
-      notes: Withholding tax split by jurisdiction
-    - package: SLS_NA_Load_Commission
-      project: WWI_Sales
-      folder: 11_sales
-      domain: sales
-      source_system: SQL Server Staging
-      source_objects: [stg.SaleLine]
-      target_system: SQL Server DW
-      target_objects: [Fact.Sale]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: "US commission plan, USD only"
-    - package: SLS_EU_Load_Commission
-      project: WWI_Sales
-      folder: 11_sales
-      domain: sales
-      source_system: SQL Server Staging
-      source_objects: [stg.SaleLine]
-      target_system: SQL Server DW
-      target_objects: [Fact.Sale]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: "EU commission plan with VAT-exclusive amounts"
-    - package: SLS_APAC_Load_Commission
-      project: WWI_Sales
-      folder: 11_sales
-      domain: sales
-      source_system: SQL Server Staging
-      source_objects: [stg.SaleLine]
-      target_system: SQL Server DW
-      target_objects: [Fact.Sale]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: "APAC plan on a 4-4-5 reporting calendar"
     - package: SLS_Load_QuotaAttainment
       project: WWI_Sales
       folder: 11_sales
@@ -2760,19 +2670,6 @@ ssis:
       procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
       criticality: medium
       notes: Promotion redemption attribution
-    - package: SLS_Export_PartnerFeed
-      project: WWI_Sales
-      folder: 11_sales
-      domain: sales
-      source_system: SQL Server DW
-      source_objects: [Fact.Sale]
-      target_system: SQL Server DW
-      target_objects: ["file:partner_feed.csv"]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: Outbound partner sales feed
     - package: INV_Load_DailySnapshot
       project: WWI_Inventory
       folder: 12_inventory
@@ -2803,10 +2700,10 @@ ssis:
       project: WWI_Inventory
       folder: 12_inventory
       domain: inventory
-      source_system: SQL Server Staging
-      source_objects: [stg.StockItem]
+      source_system: SQL Server DW
+      source_objects: [Fact.Daily Inventory Snapshot, Dimension.Stock Item]
       target_system: SQL Server DW
-      target_objects: [Aggregate.Daily Inventory Health]
+      target_objects: [work.ReplenishmentSuggestion]
       load_type: business_rule
       parent: Master_Daily_ETL
       procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
@@ -2851,19 +2748,6 @@ ssis:
       procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
       criticality: medium
       notes: Spend cube load with contract linkage
-    - package: PRC_Load_ReceiptMatching
-      project: WWI_Procurement
-      folder: 13_procurement
-      domain: procurement
-      source_system: SQL Server Staging
-      source_objects: [stg.Receipt]
-      target_system: SQL Server DW
-      target_objects: [Fact.Purchase Receipt]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: "Three-way match variance"
     - package: PRC_Load_SupplierScorecard
       project: WWI_Procurement
       folder: 13_procurement
@@ -2877,32 +2761,6 @@ ssis:
       procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
       criticality: medium
       notes: Scorecard refresh
-    - package: PRC_Load_ContractCompliance
-      project: WWI_Procurement
-      folder: 13_procurement
-      domain: procurement
-      source_system: SQL Server Staging
-      source_objects: [stg.VendorContract]
-      target_system: SQL Server DW
-      target_objects: [Aggregate.Supplier Performance]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: "Off-contract spend detection"
-    - package: PRC_Export_SupplierStatement
-      project: WWI_Procurement
-      folder: 13_procurement
-      domain: procurement
-      source_system: SQL Server DW
-      source_objects: [Fact.Supplier Transaction]
-      target_system: SQL Server DW
-      target_objects: ["file:supplier_statement.csv"]
-      load_type: business_rule
-      parent: Master_Daily_ETL
-      procs: [etl.usp_LogPackageStart, etl.usp_LogRowCount]
-      criticality: medium
-      notes: Supplier statement extract
     - package: C360_Build_CustomerProfile
       project: WWI_Customer360
       folder: 14_customer_360

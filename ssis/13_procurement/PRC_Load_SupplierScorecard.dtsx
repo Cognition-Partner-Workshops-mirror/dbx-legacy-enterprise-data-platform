@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{3FA57A21-35C1-97E5-0365-38CC3A664AFC}"
-  DTS:Description="Rebuilds the supplier scorecard: on-time delivery, quantity accuracy, price adherence, quality rejections and invoice accuracy, weighted into a single score band. The weights live in etl.Configuration because procurement changes them every couple of years, and suppliers with too few orders in the window are scored as 'insufficient data' rather than badly."
+  DTS:Description="Refreshes supplier and category scorecards from observed purchase and receipt facts. A supplier without sufficient orders or complete scoring measures is not rated."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -163,24 +163,6 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::ScoredSupplierCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{033FB484-2872-470C-A4C9-93819C4BE265}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="ScoredSupplierCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::InsufficientDataCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{A4293596-D221-122C-2FDA-FBB7EB7DADA5}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="InsufficientDataCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
@@ -209,314 +191,29 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Truncate work_SupplierScorecard"
+      DTS:refId="Package\Refresh Supplier Scorecard"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{A59E5C07-0272-2596-BE18-C86FB8CB80A0}"
+      DTS:DTSID="{EEE9963E-FC37-1444-894B-576A1E6348DB}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Truncate work_SupplierScorecard"
+      DTS:ObjectName="Refresh Supplier Scorecard"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="TRUNCATE TABLE work.SupplierScorecard;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Build Scorecard Measures"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{B42E5C70-DDD5-0609-7D60-F08B2CDC28F4}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Build Scorecard Measures"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="INSERT INTO work.SupplierScorecard&#10;    (SupplierId, RegionCode, OrderCount, OnTimeCount, QuantityAccurateCount,&#10;     PriceAdherentCount, QualityRejectCount, InvoiceExceptionCount, WindowDays)&#10;SELECT  s.SupplierId&#10;,       s.RegionCode&#10;,       COUNT(DISTINCT r.PurchaseOrderNumber)&#10;,       SUM(CASE WHEN r.ReceivedAtUtc &lt;= pol.PromisedDate THEN 1 ELSE 0 END)&#10;,       SUM(CASE WHEN r.ReceivedOuters = pol.OrderedOuters THEN 1 ELSE 0 END)&#10;,       SUM(CASE WHEN ABS(ISNULL(ail.InvoicedUnitPrice, pol.ExpectedUnitPricePerOuter)&#10;                          - pol.ExpectedUnitPricePerOuter) &lt; 0.005 THEN 1 ELSE 0 END)&#10;,       SUM(CASE WHEN r.QualityStatusCode = N'REJECT' THEN 1 ELSE 0 END)&#10;,       SUM(CASE WHEN ail.ApInvoiceNumber IS NULL THEN 1 ELSE 0 END)&#10;,       ?&#10;FROM    stg.Supplier AS s&#10;INNER JOIN stg.PurchaseOrderHeader AS poh ON poh.SupplierId = s.SupplierId&#10;INNER JOIN stg.PurchaseOrderLine AS pol&#10;        ON  pol.PurchaseOrderNumber = poh.PurchaseOrderNumber&#10;LEFT OUTER JOIN stg.Receipt AS r&#10;        ON  r.PurchaseOrderNumber = pol.PurchaseOrderNumber&#10;        AND r.LineNumber = pol.LineNumber&#10;LEFT OUTER JOIN stg.ApInvoiceLine AS ail&#10;        ON  ail.PurchaseOrderNumber = pol.PurchaseOrderNumber&#10;        AND ail.PurchaseOrderLineNumber = pol.LineNumber&#10;WHERE   poh.OrderDate &gt;= DATEADD(DAY, -?, CAST(SYSDATETIME() AS date))&#10;GROUP BY s.SupplierId, s.RegionCode;"
-        SQLTask:ResultType="ResultSetType_None"
-        SQLTask:TimeOut="0"
-        SQLTask:SqlStmtSourceType="DirectInput"
-        SQLTask:IsStoredProc="False"
-        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::ScoringWindowDays" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::ScoringWindowDays" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-      </SQLTask:SqlTaskData>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Score Suppliers"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{854FA3BA-46EA-3178-546A-CA634A56FB90}"
-      DTS:ExecutableType="Microsoft.Pipeline"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Score Suppliers"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Score Suppliers\work SupplierScorecard" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="work SupplierScorecard" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">900</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT SupplierId, RegionCode, OrderCount, OnTimeCount, QuantityAccurateCount, PriceAdherentCount, QualityRejectCount, InvoiceExceptionCount, WindowDays FROM work.SupplierScorecard;</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Score Suppliers\work SupplierScorecard.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[SupplierId]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[SupplierId]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[SupplierId]" name="SupplierId" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[OrderCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[OrderCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[OrderCount]" name="OrderCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[OnTimeCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[OnTimeCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[OnTimeCount]" name="OnTimeCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[QuantityAccurateCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[QuantityAccurateCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[QuantityAccurateCount]" name="QuantityAccurateCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[PriceAdherentCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[PriceAdherentCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[PriceAdherentCount]" name="PriceAdherentCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[QualityRejectCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[QualityRejectCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[QualityRejectCount]" name="QualityRejectCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[InvoiceExceptionCount]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[InvoiceExceptionCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[InvoiceExceptionCount]" name="InvoiceExceptionCount" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[WindowDays]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[WindowDays]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[WindowDays]" name="WindowDays" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[SupplierId]" dataType="i4" name="SupplierId" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[OrderCount]" dataType="i4" name="OrderCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[OnTimeCount]" dataType="i4" name="OnTimeCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[QuantityAccurateCount]" dataType="i4" name="QuantityAccurateCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[PriceAdherentCount]" dataType="i4" name="PriceAdherentCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[QualityRejectCount]" dataType="i4" name="QualityRejectCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[InvoiceExceptionCount]" dataType="i4" name="InvoiceExceptionCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].ExternalColumns[WindowDays]" dataType="i4" name="WindowDays" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[SupplierId]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[SupplierId]" name="SupplierId" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[OrderCount]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[OrderCount]" name="OrderCount" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[OnTimeCount]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[OnTimeCount]" name="OnTimeCount" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[QuantityAccurateCount]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[QuantityAccurateCount]" name="QuantityAccurateCount" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[PriceAdherentCount]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[PriceAdherentCount]" name="PriceAdherentCount" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[QualityRejectCount]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[QualityRejectCount]" name="QualityRejectCount" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[InvoiceExceptionCount]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[InvoiceExceptionCount]" name="InvoiceExceptionCount" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[WindowDays]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[WindowDays]" name="WindowDays" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Score Suppliers\Lookup Scoring Weights" componentClassID="Microsoft.Lookup" description="Lookup" name="Lookup Scoring Weights" usesDispositions="true" version="6">
-            <properties>
-              <property dataType="System.String" description="The SQL command used to populate the lookup cache." name="SqlCommand">SELECT RegionCode, OnTimeWeight, AccuracyWeight, PriceWeight, QualityWeight FROM etl.SupplierScoringWeight;</property>
-              <property dataType="System.Int32" description="Determines the behaviour when a lookup finds no match." name="NoMatchBehavior">1</property>
-              <property dataType="System.Int32" description="Full cache." name="CacheType">0</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Score Suppliers\Lookup Scoring Weights.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Score Suppliers\Lookup Scoring Weights.Inputs[Lookup Input]" errorRowDisposition="FailComponent" name="Lookup Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Score Suppliers\Lookup Scoring Weights.Inputs[Lookup Input].Columns[RegionCode]" cachedName="RegionCode" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                </inputColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output]" name="Lookup Match Output" synchronousInputId="Package\Score Suppliers\Lookup Scoring Weights.Inputs[Lookup Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[OnTimeWeight]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[OnTimeWeight]" name="OnTimeWeight" />
-                  <outputColumn refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[AccuracyWeight]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[AccuracyWeight]" name="AccuracyWeight" />
-                  <outputColumn refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[PriceWeight]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[PriceWeight]" name="PriceWeight" />
-                  <outputColumn refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[QualityWeight]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[QualityWeight]" name="QualityWeight" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-              <output refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup No Match Output]" name="Lookup No Match Output" synchronousInputId="Package\Score Suppliers\Lookup Scoring Weights.Inputs[Lookup Input]" />
-              <output refId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Error Output]" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Score Suppliers\Lookup Scoring Weights.Inputs[Lookup Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Score Suppliers\Derive Component Scores" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Component Scores" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Score Suppliers\Derive Component Scores.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Score Suppliers\Derive Component Scores.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[OnTimePercent]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[OnTimePercent]" name="OnTimePercent">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : OnTimeCount * 100 / OrderCount</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : OnTimeCount * 100 / OrderCount</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[AccuracyPercent]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[AccuracyPercent]" name="AccuracyPercent">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : QuantityAccurateCount * 100 / OrderCount</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : QuantityAccurateCount * 100 / OrderCount</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[PricePercent]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[PricePercent]" name="PricePercent">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : PriceAdherentCount * 100 / OrderCount</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : PriceAdherentCount * 100 / OrderCount</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[QualityPercent]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[QualityPercent]" name="QualityPercent">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : (OrderCount - QualityRejectCount) * 100 / OrderCount</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">OrderCount == 0 ? (DT_NUMERIC,18,2)0 : (OrderCount - QualityRejectCount) * 100 / OrderCount</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Score Suppliers\Derive Weighted Score" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Weighted Score" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Score Suppliers\Derive Weighted Score.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Score Suppliers\Derive Weighted Score.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output].Columns[SupplierScore]" dataType="numeric" precision="18" scale="2" lineageId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output].Columns[SupplierScore]" name="SupplierScore">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">(OnTimePercent * ISNULL(OnTimeWeight) ? 0.4 : OnTimeWeight) + (AccuracyPercent * (ISNULL(AccuracyWeight) ? 0.2 : AccuracyWeight)) + (PricePercent * (ISNULL(PriceWeight) ? 0.2 : PriceWeight)) + (QualityPercent * (ISNULL(QualityWeight) ? 0.2 : QualityWeight))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">(OnTimePercent * ISNULL(OnTimeWeight) ? 0.4 : OnTimeWeight) + (AccuracyPercent * (ISNULL(AccuracyWeight) ? 0.2 : AccuracyWeight)) + (PricePercent * (ISNULL(PriceWeight) ? 0.2 : PriceWeight)) + (QualityPercent * (ISNULL(QualityWeight) ? 0.2 : QualityWeight))</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output].Columns[ScoreBandCode]" dataType="wstr" length="8" lineageId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output].Columns[ScoreBandCode]" name="ScoreBandCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">OrderCount &lt; @[$Package::MinimumOrdersForScore] ? (DT_WSTR,8)"NODATA" : (OnTimePercent &gt;= 95 ? (DT_WSTR,8)"A" : (OnTimePercent &gt;= 85 ? (DT_WSTR,8)"B" : (OnTimePercent &gt;= 70 ? (DT_WSTR,8)"C" : (DT_WSTR,8)"D")))</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">OrderCount &lt; @[$Package::MinimumOrdersForScore] ? (DT_WSTR,8)"NODATA" : (OnTimePercent &gt;= 95 ? (DT_WSTR,8)"A" : (OnTimePercent &gt;= 85 ? (DT_WSTR,8)"B" : (OnTimePercent &gt;= 70 ? (DT_WSTR,8)"C" : (DT_WSTR,8)"D")))</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Score Suppliers\Count Scored Suppliers" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Scored Suppliers">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsInserted</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Score Suppliers\Count Scored Suppliers.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Score Suppliers\Count Scored Suppliers.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Score Suppliers\Count Scored Suppliers.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Score Suppliers\Aggregate Supplier Performance" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="Aggregate Supplier Performance" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[Aggregate].[Supplier Performance]</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">20000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Score Suppliers\Aggregate Supplier Performance.Connections[OleDbConnection]" connectionManagerID="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_DW_Destination_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[SupplierId]" cachedDataType="i4" cachedName="SupplierId" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[SupplierId]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[SupplierId]" name="SupplierId" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="4" cachedName="RegionCode" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[OrderCount]" cachedDataType="i4" cachedName="OrderCount" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OrderCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[OrderCount]" name="OrderCount" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[OnTimeCount]" cachedDataType="i4" cachedName="OnTimeCount" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OnTimeCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[OnTimeCount]" name="OnTimeCount" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[QuantityAccurateCount]" cachedDataType="i4" cachedName="QuantityAccurateCount" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QuantityAccurateCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[QuantityAccurateCount]" name="QuantityAccurateCount" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[PriceAdherentCount]" cachedDataType="i4" cachedName="PriceAdherentCount" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[PriceAdherentCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[PriceAdherentCount]" name="PriceAdherentCount" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[QualityRejectCount]" cachedDataType="i4" cachedName="QualityRejectCount" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QualityRejectCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[QualityRejectCount]" name="QualityRejectCount" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[InvoiceExceptionCount]" cachedDataType="i4" cachedName="InvoiceExceptionCount" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceExceptionCount]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[InvoiceExceptionCount]" name="InvoiceExceptionCount" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[WindowDays]" cachedDataType="i4" cachedName="WindowDays" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[WindowDays]" lineageId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output].Columns[WindowDays]" name="WindowDays" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[OnTimeWeight]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="OnTimeWeight" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OnTimeWeight]" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[OnTimeWeight]" name="OnTimeWeight" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[AccuracyWeight]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="AccuracyWeight" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[AccuracyWeight]" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[AccuracyWeight]" name="AccuracyWeight" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[PriceWeight]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="PriceWeight" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[PriceWeight]" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[PriceWeight]" name="PriceWeight" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[QualityWeight]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="QualityWeight" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QualityWeight]" lineageId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output].Columns[QualityWeight]" name="QualityWeight" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[OnTimePercent]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="OnTimePercent" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OnTimePercent]" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[OnTimePercent]" name="OnTimePercent" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[AccuracyPercent]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="AccuracyPercent" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[AccuracyPercent]" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[AccuracyPercent]" name="AccuracyPercent" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[PricePercent]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="PricePercent" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[PricePercent]" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[PricePercent]" name="PricePercent" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[QualityPercent]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="QualityPercent" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QualityPercent]" lineageId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output].Columns[QualityPercent]" name="QualityPercent" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[SupplierScore]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="SupplierScore" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[SupplierScore]" lineageId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output].Columns[SupplierScore]" name="SupplierScore" />
-                  <inputColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].Columns[ScoreBandCode]" cachedDataType="wstr" cachedLength="8" cachedName="ScoreBandCode" externalMetadataColumnId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[ScoreBandCode]" lineageId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output].Columns[ScoreBandCode]" name="ScoreBandCode" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[SupplierId]" dataType="i4" name="SupplierId" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="4" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OrderCount]" dataType="i4" name="OrderCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OnTimeCount]" dataType="i4" name="OnTimeCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QuantityAccurateCount]" dataType="i4" name="QuantityAccurateCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[PriceAdherentCount]" dataType="i4" name="PriceAdherentCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QualityRejectCount]" dataType="i4" name="QualityRejectCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceExceptionCount]" dataType="i4" name="InvoiceExceptionCount" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[WindowDays]" dataType="i4" name="WindowDays" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OnTimeWeight]" dataType="numeric" precision="18" scale="2" name="OnTimeWeight" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[AccuracyWeight]" dataType="numeric" precision="18" scale="2" name="AccuracyWeight" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[PriceWeight]" dataType="numeric" precision="18" scale="2" name="PriceWeight" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QualityWeight]" dataType="numeric" precision="18" scale="2" name="QualityWeight" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[OnTimePercent]" dataType="numeric" precision="18" scale="2" name="OnTimePercent" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[AccuracyPercent]" dataType="numeric" precision="18" scale="2" name="AccuracyPercent" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[PricePercent]" dataType="numeric" precision="18" scale="2" name="PricePercent" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[QualityPercent]" dataType="numeric" precision="18" scale="2" name="QualityPercent" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[SupplierScore]" dataType="numeric" precision="18" scale="2" name="SupplierScore" />
-                  <externalMetadataColumn refId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input].ExternalColumns[ScoreBandCode]" dataType="wstr" length="8" name="ScoreBandCode" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Score Suppliers\Aggregate Supplier Performance.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Score Suppliers.Paths[OLE DB Source Output]" endId="Package\Score Suppliers\Lookup Scoring Weights.Inputs[Lookup Input]" name="OLE DB Source Output" startId="Package\Score Suppliers\work SupplierScorecard.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Score Suppliers.Paths[Lookup Match Output]" endId="Package\Score Suppliers\Derive Component Scores.Inputs[Derived Column Input]" name="Lookup Match Output" startId="Package\Score Suppliers\Lookup Scoring Weights.Outputs[Lookup Match Output]" />
-          <path refId="Package\Score Suppliers.Paths[Derived Column Output]" endId="Package\Score Suppliers\Derive Weighted Score.Inputs[Derived Column Input]" name="Derived Column Output" startId="Package\Score Suppliers\Derive Component Scores.Outputs[Derived Column Output]" />
-          <path refId="Package\Score Suppliers.Paths[Derived Column Output 1]" endId="Package\Score Suppliers\Count Scored Suppliers.Inputs[Row Count Input]" name="Derived Column Output 1" startId="Package\Score Suppliers\Derive Weighted Score.Outputs[Derived Column Output]" />
-          <path refId="Package\Score Suppliers.Paths[Row Count Output]" endId="Package\Score Suppliers\Aggregate Supplier Performance.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Score Suppliers\Count Scored Suppliers.Outputs[Row Count Output]" />
-        </paths>
-      </pipeline>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Count Unscored Suppliers"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:Description="Execute SQL Task"
-      DTS:DTSID="{C3502BE1-3AFE-BCBC-574C-5C2E94E6F061}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Count Unscored Suppliers"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <SQLTask:SqlTaskData
-        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS InsufficientData FROM work.SupplierScorecard WHERE OrderCount &lt; ?;"
+        SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
+        SQLTask:SqlStatementSource="SET NOCOUNT ON;&#10;SET XACT_ABORT ON;&#10;&#10;DECLARE @BatchId bigint = ?, @WindowDays int = ?, @MinimumOrders int = ?;&#10;DECLARE @AsOf date = (&#10;    SELECT BusinessDate FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId&#10;);&#10;DECLARE @From date = DATEADD(day, 1 - @WindowDays, @AsOf);&#10;DECLARE @Month date = DATEFROMPARTS(YEAR(@AsOf), MONTH(@AsOf), 1);&#10;DECLARE @RowsInserted int;&#10;&#10;WITH purchases AS (&#10;    SELECT p.[Supplier Key] AS SupplierKey, i.[Product Category Key] AS CategoryKey,&#10;           COALESCE(p.[Region Code], s.[Region Code], N'UNKN') AS RegionCode,&#10;           p.[Vendor Contract Key] AS ContractKey,&#10;           COALESCE(p.[Purchase Order Number], CONVERT(nvarchar(20), p.[WWI Purchase Order ID])) AS OrderNumber,&#10;           p.[Purchase Order Line Number] AS LineNumber, p.[Landed Cost Reporting] AS Spend&#10;    FROM Fact.Purchase AS p&#10;    JOIN Dimension.Supplier AS s ON s.[Supplier Key] = p.[Supplier Key]&#10;    LEFT JOIN Dimension.[Stock Item] AS i ON i.[Stock Item Key] = p.[Stock Item Key]&#10;    WHERE p.[Date Key] BETWEEN @From AND @AsOf&#10;), spend AS (&#10;    SELECT SupplierKey, CategoryKey,&#10;           CASE WHEN COUNT(DISTINCT RegionCode) = 1 THEN MAX(RegionCode) ELSE N'UNKN' END AS RegionCode,&#10;           CASE WHEN COUNT(DISTINCT ContractKey) = 1 AND COUNT(ContractKey) = COUNT(*)&#10;                THEN MAX(ContractKey) END AS ContractKey,&#10;           COUNT(DISTINCT OrderNumber) AS Orders, COUNT(*) AS Lines, SUM(Spend) AS Committed,&#10;           SUM(CASE WHEN ContractKey &gt; 0 THEN Spend END) AS ContractSpend,&#10;           SUM(CASE WHEN COALESCE(ContractKey, 0) &lt;= 0 THEN Spend END) AS MaverickSpend&#10;    FROM purchases&#10;    GROUP BY SupplierKey, CategoryKey&#10;), receipts AS (&#10;    SELECT p.SupplierKey, p.CategoryKey, COUNT(*) AS Receipts,&#10;           SUM(CONVERT(int, r.[On Time Flag])) AS OnTime,&#10;           AVG(CONVERT(decimal(12,4), r.[On Time Flag]) * 100) AS OnTimePct,&#10;           AVG(CONVERT(decimal(12,4), r.[In Full Flag]) * 100) AS AccuracyPct,&#10;           AVG(CASE WHEN r.[Price Variance Amount] IS NULL THEN NULL&#10;                    WHEN ABS(r.[Price Variance Amount]) &lt; 0.005 THEN 100.0 ELSE 0.0 END) AS PricePct,&#10;           100.0 * SUM(r.[Quantity Rejected Base UOM]) / NULLIF(SUM(r.[Quantity Received Base UOM]), 0) AS RejectPct,&#10;           SUM(r.[Quantity Rejected Base UOM]) AS Rejected,&#10;           SUM(r.[Price Variance Amount]) AS PriceVariance,&#10;           SUM(r.[Receipt Value Reporting]) AS Recognised&#10;    FROM Fact.[Purchase Receipt] AS r&#10;    CROSS APPLY (&#10;        SELECT TOP (1) p.SupplierKey, p.CategoryKey FROM purchases AS p&#10;        WHERE p.SupplierKey = r.[Supplier Key] AND p.OrderNumber = r.[Purchase Order Number]&#10;          AND p.LineNumber = r.[Purchase Order Line Number]&#10;        GROUP BY p.SupplierKey, p.CategoryKey&#10;        HAVING (SELECT COUNT(*) FROM purchases AS x&#10;                WHERE x.SupplierKey = r.[Supplier Key] AND x.OrderNumber = r.[Purchase Order Number]&#10;                  AND x.LineNumber = r.[Purchase Order Line Number]) = 1&#10;    ) AS p&#10;    WHERE r.[Receipt Date Key] BETWEEN @From AND @AsOf&#10;    GROUP BY p.SupplierKey, p.CategoryKey&#10;)&#10;SELECT s.*, r.Receipts, r.OnTime, r.OnTimePct, r.AccuracyPct, r.RejectPct,&#10;       r.Rejected, r.PriceVariance, r.Recognised,&#10;       CASE WHEN s.Orders &gt;= @MinimumOrders THEN&#10;           r.OnTimePct * COALESCE(w.OnTimeWeight, 0.4)&#10;           + r.AccuracyPct * COALESCE(w.AccuracyWeight, 0.2)&#10;           + r.PricePct * COALESCE(w.PriceWeight, 0.2)&#10;           + (100 - r.RejectPct) * COALESCE(w.QualityWeight, 0.2) END AS Score&#10;INTO #Scorecard&#10;FROM spend AS s&#10;LEFT JOIN receipts AS r ON r.SupplierKey = s.SupplierKey&#10;    AND (r.CategoryKey = s.CategoryKey OR (r.CategoryKey IS NULL AND s.CategoryKey IS NULL))&#10;LEFT JOIN WideWorldImporters_Staging.etl.SupplierScoringWeight AS w&#10;    ON w.RegionCode COLLATE DATABASE_DEFAULT = s.RegionCode AND w.EffectiveFrom &lt;= @AsOf;&#10;&#10;BEGIN TRANSACTION;&#10;DELETE FROM Aggregate.[Supplier Performance] WHERE [Calendar Month] = @Month;&#10;&#10;INSERT INTO Aggregate.[Supplier Performance] (&#10;    [Calendar Month], [Supplier Key], [Product Category Key], [Region Code], [Vendor Contract Key],&#10;    [Purchase Order Count], [Purchase Line Count], [Receipt Count], [Committed Spend Reporting],&#10;    [Recognised Spend Reporting], [Contract Covered Spend], [Maverick Spend Reporting],&#10;    [On Time Receipt Count], [On Time Percent], [In Full Percent], [Quality Reject Rate Percent],&#10;    [Rejected Quantity], [Price Variance Reporting], [Scorecard Rating Code], [Refresh Batch Id], [Refreshed Datetime]&#10;)&#10;SELECT @Month, SupplierKey, CategoryKey, RegionCode, ContractKey, Orders, Lines, COALESCE(Receipts, 0),&#10;       Committed, Recognised, ContractSpend, MaverickSpend, OnTime, OnTimePct, AccuracyPct, RejectPct,&#10;       Rejected, PriceVariance,&#10;       CASE WHEN Score IS NULL THEN N'NR' WHEN Score &gt;= 95 THEN N'A'&#10;            WHEN Score &gt;= 85 THEN N'B' WHEN Score &gt;= 70 THEN N'C' ELSE N'D' END,&#10;       @BatchId, SYSUTCDATETIME()&#10;FROM #Scorecard;&#10;SET @RowsInserted = @@ROWCOUNT;&#10;COMMIT TRANSACTION;&#10;&#10;SELECT @RowsInserted, COALESCE(SUM(Lines), 0) FROM #Scorecard;"
         SQLTask:ResultType="ResultSetType_SingleRow"
-        SQLTask:TimeOut="0"
+        SQLTask:TimeOut="3600"
         SQLTask:SqlStmtSourceType="DirectInput"
         SQLTask:IsStoredProc="False"
         xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::MinimumOrdersForScore" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
-        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::InsufficientDataCount" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::ScoringWindowDays" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="$Package::MinimumOrdersForScore" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsInserted" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsRead" />
       </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
@@ -582,47 +279,22 @@
       DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Truncate work_SupplierScorecard" />
+      DTS:To="Package\Refresh Supplier Scorecard" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Truncate work_SupplierScorecard"
+      DTS:From="Package\Refresh Supplier Scorecard"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Build Scorecard Measures" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Build Scorecard Measures"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Score Suppliers" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
-      DTS:CreationName=""
-      DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Score Suppliers"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 3"
-      DTS:Value="2"
-      DTS:To="Package\Count Unscored Suppliers" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
-      DTS:CreationName=""
-      DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Count Unscored Suppliers"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
-      DTS:CreationName=""
-      DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
+      DTS:ObjectName="Constraint 2"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>

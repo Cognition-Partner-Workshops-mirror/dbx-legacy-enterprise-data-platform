@@ -116,12 +116,8 @@ FACT_Load_SupplierTransaction,WWI_Facts,08_facts,fact,incremental_fact,high,SQL 
 FACT_Load_Transaction,WWI_Facts,08_facts,fact,incremental_fact,high,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/08_facts/FACT_Load_Transaction.dtsx,
 FACT_Load_WebSession,WWI_Facts,08_facts,fact,incremental_fact,high,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/08_facts/FACT_Load_WebSession.dtsx,
 FACT_NA_Load_Sale,WWI_Facts,08_facts,fact,incremental_fact,high,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/08_facts/FACT_NA_Load_Sale.dtsx,
-FIN_Close_PeriodLock,WWI_Finance,10_finance,finance,business_rule,high,SQL Server DW,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Close_PeriodLock.dtsx,Locks the period once close completes
-FIN_Currency_Revaluation,WWI_Finance,10_finance,finance,business_rule,high,SQL Server Staging,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Currency_Revaluation.dtsx,Month-end FX revaluation of open items
 FIN_Load_ApAging,WWI_Finance,10_finance,finance,business_rule,high,SQL Server Staging,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Load_ApAging.dtsx,Month-end AP aging refresh with 30/60/90 buckets
-FIN_Load_CostAllocation,WWI_Finance,10_finance,finance,business_rule,high,SQL Server Staging,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Load_CostAllocation.dtsx,Cost-centre allocation rules
 FIN_Load_GlPostings,WWI_Finance,10_finance,finance,business_rule,high,SQL Server Staging,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Load_GlPostings.dtsx,GL posting load with period-status gating
-FIN_Load_WithholdingTax,WWI_Finance,10_finance,finance,business_rule,high,SQL Server Staging,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Load_WithholdingTax.dtsx,Withholding tax split by jurisdiction
 FIN_Reconcile_SubledgerToGl,WWI_Finance,10_finance,finance,business_rule,high,SQL Server DW,SQL Server DW,Master_Finance_Close,yes,ssis/10_finance/FIN_Reconcile_SubledgerToGl.dtsx,Subledger vs GL tie-out
 ING_FILE_CarrierScan,WWI_Ingest_Files,03_file_ingestion,ingestion,file_ingest,medium,File share,SQL Server Staging,Master_Hourly_Incremental,yes,ssis/03_file_ingestion/ING_FILE_CarrierScan.dtsx,
 ING_FILE_FxOverride,WWI_Ingest_Files,03_file_ingestion,ingestion,file_ingest,medium,File share,SQL Server Staging,Master_Hourly_Incremental,yes,ssis/03_file_ingestion/ING_FILE_FxOverride.dtsx,
@@ -132,7 +128,7 @@ ING_FILE_QuarantineMalformed,WWI_Ingest_Files,03_file_ingestion,ingestion,file_i
 ING_FILE_SupplierCatalog,WWI_Ingest_Files,03_file_ingestion,ingestion,file_ingest,medium,File share,SQL Server Staging,Master_Hourly_Incremental,yes,ssis/03_file_ingestion/ING_FILE_SupplierCatalog.dtsx,
 INV_Load_CycleCountVariance,WWI_Inventory,12_inventory,inventory,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/12_inventory/INV_Load_CycleCountVariance.dtsx,Cycle-count variance posting
 INV_Load_DailySnapshot,WWI_Inventory,12_inventory,inventory,business_rule,medium,SQL Server DW,SQL Server DW,Master_Daily_ETL,yes,ssis/12_inventory/INV_Load_DailySnapshot.dtsx,Daily stock position snapshot
-INV_Load_Replenishment,WWI_Inventory,12_inventory,inventory,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/12_inventory/INV_Load_Replenishment.dtsx,Replenishment suggestion refresh
+INV_Load_Replenishment,WWI_Inventory,12_inventory,inventory,business_rule,medium,SQL Server DW,SQL Server DW,Master_Daily_ETL,yes,ssis/12_inventory/INV_Load_Replenishment.dtsx,Replenishment suggestion refresh
 INV_Load_StockTransfer,WWI_Inventory,12_inventory,inventory,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/12_inventory/INV_Load_StockTransfer.dtsx,Inter-site transfer movements
 INV_Reconcile_OnHand,WWI_Inventory,12_inventory,inventory,business_rule,medium,SQL Server DW,SQL Server DW,Master_Daily_ETL,yes,ssis/12_inventory/INV_Reconcile_OnHand.dtsx,DW on-hand vs OLTP on-hand tie-out
 MNT_Archive_ProcessedFiles,WWI_Maintenance,99_maintenance,maintenance,utility,low,SQL Server DW,SQL Server DW,Master_Weekly_Maintenance,yes,ssis/99_maintenance/MNT_Archive_ProcessedFiles.dtsx,Archives processed input files
@@ -151,10 +147,7 @@ Master_Intraday_Inventory,WWI_Orchestration,00_orchestration,orchestration,orche
 Master_Month_End,WWI_Orchestration,00_orchestration,orchestration,orchestration,high,n/a,n/a,,yes,ssis/00_orchestration/Master_Month_End.dtsx,"Month-end snapshot, corrections and aggregate rebuild"
 Master_Weekly_Maintenance,WWI_Orchestration,00_orchestration,orchestration,orchestration,high,n/a,n/a,,yes,ssis/00_orchestration/Master_Weekly_Maintenance.dtsx,Weekend maintenance window
 Master_Weekly_Reference_Load,WWI_Orchestration,00_orchestration,orchestration,orchestration,high,n/a,n/a,,yes,ssis/00_orchestration/Master_Weekly_Reference_Load.dtsx,Weekly full refresh of reference data
-PRC_Export_SupplierStatement,WWI_Procurement,13_procurement,procurement,business_rule,medium,SQL Server DW,SQL Server DW,Master_Daily_ETL,yes,ssis/13_procurement/PRC_Export_SupplierStatement.dtsx,Supplier statement extract
-PRC_Load_ContractCompliance,WWI_Procurement,13_procurement,procurement,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/13_procurement/PRC_Load_ContractCompliance.dtsx,Off-contract spend detection
 PRC_Load_PurchaseSpend,WWI_Procurement,13_procurement,procurement,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/13_procurement/PRC_Load_PurchaseSpend.dtsx,Spend cube load with contract linkage
-PRC_Load_ReceiptMatching,WWI_Procurement,13_procurement,procurement,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/13_procurement/PRC_Load_ReceiptMatching.dtsx,Three-way match variance
 PRC_Load_SupplierScorecard,WWI_Procurement,13_procurement,procurement,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/13_procurement/PRC_Load_SupplierScorecard.dtsx,Scorecard refresh
 REF_Load_Carrier,WWI_ReferenceData,06_reference_data,reference,full_refresh,medium,SQL Server Staging,SQL Server DW,Master_Weekly_Reference_Load,yes,ssis/06_reference_data/REF_Load_Carrier.dtsx,
 REF_Load_CodeTranslation,WWI_ReferenceData,06_reference_data,reference,full_refresh,medium,SQL Server Staging,SQL Server DW,Master_Weekly_Reference_Load,yes,ssis/06_reference_data/REF_Load_CodeTranslation.dtsx,
@@ -170,12 +163,8 @@ REF_Load_SalesChannel,WWI_ReferenceData,06_reference_data,reference,full_refresh
 REF_Load_TransactionType,WWI_ReferenceData,06_reference_data,reference,full_refresh,medium,SQL Server Staging,SQL Server DW,Master_Weekly_Reference_Load,yes,ssis/06_reference_data/REF_Load_TransactionType.dtsx,
 REF_Load_UnknownMembers,WWI_ReferenceData,06_reference_data,reference,full_refresh,high,SQL Server Staging,SQL Server DW,Master_Weekly_Reference_Load,yes,ssis/06_reference_data/REF_Load_UnknownMembers.dtsx,
 REF_Load_WarehouseSite,WWI_ReferenceData,06_reference_data,reference,full_refresh,medium,SQL Server Staging,SQL Server DW,Master_Weekly_Reference_Load,yes,ssis/06_reference_data/REF_Load_WarehouseSite.dtsx,
-SLS_APAC_Load_Commission,WWI_Sales,11_sales,sales,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/11_sales/SLS_APAC_Load_Commission.dtsx,APAC plan on a 4-4-5 reporting calendar
-SLS_EU_Load_Commission,WWI_Sales,11_sales,sales,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/11_sales/SLS_EU_Load_Commission.dtsx,EU commission plan with VAT-exclusive amounts
-SLS_Export_PartnerFeed,WWI_Sales,11_sales,sales,business_rule,medium,SQL Server DW,SQL Server DW,Master_Daily_ETL,yes,ssis/11_sales/SLS_Export_PartnerFeed.dtsx,Outbound partner sales feed
 SLS_Load_PromotionRedemption,WWI_Sales,11_sales,sales,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/11_sales/SLS_Load_PromotionRedemption.dtsx,Promotion redemption attribution
 SLS_Load_QuotaAttainment,WWI_Sales,11_sales,sales,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/11_sales/SLS_Load_QuotaAttainment.dtsx,Quota attainment by territory
-SLS_NA_Load_Commission,WWI_Sales,11_sales,sales,business_rule,medium,SQL Server Staging,SQL Server DW,Master_Daily_ETL,yes,ssis/11_sales/SLS_NA_Load_Commission.dtsx,"US commission plan, USD only"
 STG_Load_ApInvoice,WWI_Staging,04_staging,staging,incremental_append,high,SQL Server Staging (raw),SQL Server Staging,Master_Daily_ETL,yes,ssis/04_staging/STG_Load_ApInvoice.dtsx,
 STG_Load_CostCenter,WWI_Staging,04_staging,staging,truncate_reload,medium,SQL Server Staging (raw),SQL Server Staging,Master_Daily_ETL,yes,ssis/04_staging/STG_Load_CostCenter.dtsx,
 STG_Load_Currency,WWI_Staging,04_staging,staging,truncate_reload,medium,SQL Server Staging (raw),SQL Server Staging,Master_Daily_ETL,yes,ssis/04_staging/STG_Load_Currency.dtsx,

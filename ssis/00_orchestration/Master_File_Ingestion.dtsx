@@ -863,7 +863,7 @@
       DTS:From="Package\Count Expected Files Missing"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::MissingFileCount] == 0 || !@[$Package::RequirePartnerFiles]"
       DTS:To="Package\Partner Drops" />
     <DTS:PrecedenceConstraint
@@ -873,7 +873,7 @@
       DTS:From="Package\Count Expected Files Missing"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:EvalOp="2"
+      DTS:EvalOp="3"
       DTS:Expression="@[User::MissingFileCount] &gt; 0"
       DTS:To="Package\Missing File Notice" />
     <DTS:PrecedenceConstraint

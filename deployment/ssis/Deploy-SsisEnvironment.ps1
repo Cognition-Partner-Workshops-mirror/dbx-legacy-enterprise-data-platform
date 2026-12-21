@@ -34,7 +34,8 @@
 param(
     [switch] $DryRun,
     [switch] $Verify,
-    [switch] $IntegratedSecurity
+    [switch] $IntegratedSecurity,
+    [switch] $IntegratedPackageSecurity
 )
 
 . (Join-Path (Join-Path (Join-Path $PSScriptRoot '..') 'lib') 'Common.ps1')
@@ -76,7 +77,11 @@ foreach ($name in $variableMap.Keys) {
     $entry  = $variableMap[$name]
     $value  = [Environment]::GetEnvironmentVariable($entry.EnvVar)
     $source = $entry.EnvVar
-    if ([string]::IsNullOrWhiteSpace($value)) {
+    if ($IntegratedPackageSecurity -and $name -eq 'SqlServerUser') {
+        $value = ''
+        $source = 'Windows integrated authentication'
+    }
+    elseif ([string]::IsNullOrWhiteSpace($value)) {
         if ($entry.Secret) {
             Stop-WwiWithError "$($entry.EnvVar) is not set; it supplies the sensitive environment variable $name."
         }

@@ -27,10 +27,7 @@
         </SSIS:Properties>
         <SSIS:Packages>
           <SSIS:Package SSIS:Name="PRC_Load_PurchaseSpend.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="PRC_Load_ReceiptMatching.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="PRC_Load_SupplierScorecard.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="PRC_Load_ContractCompliance.dtsx" SSIS:EntryPoint="0" />
-          <SSIS:Package SSIS:Name="PRC_Export_SupplierStatement.dtsx" SSIS:EntryPoint="0" />
         </SSIS:Packages>
         <SSIS:ConnectionManagers>
           <SSIS:ConnectionManager SSIS:Name="WWI_Staging_DB.conmgr" />
@@ -175,21 +172,6 @@
               </SSIS:Properties>
               <SSIS:Parameters />
             </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="PRC_Load_ReceiptMatching.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{A51BE28F-EDEA-144F-66BE-6D6C073B991F}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">PRC_Load_ReceiptMatching</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{0B345B96-C758-D44E-85E6-C2AFBA058301}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
             <SSIS:PackageMetaData SSIS:Name="PRC_Load_SupplierScorecard.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{3FA57A21-35C1-97E5-0365-38CC3A664AFC}</SSIS:Property>
@@ -199,36 +181,6 @@
                 <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionGUID">{D57B580D-C82E-45DD-421E-44E3FA4D0676}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="PRC_Load_ContractCompliance.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{368B2C97-51CA-153A-CFFA-372515B0837E}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">PRC_Load_ContractCompliance</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{68C4742C-3419-4149-A788-ACD47362F4E9}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="PRC_Export_SupplierStatement.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{7D385A82-CB8C-E5B6-D318-B06B4CA8C850}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">PRC_Export_SupplierStatement</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{218F5C65-341F-9840-CC2C-866E9375AC12}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description"></SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>

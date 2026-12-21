@@ -277,7 +277,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{2BB319B7-7A7E-B779-78E6-6455B6FCA6FB}"
-        SQLTask:SqlStatementSource="SELECT COUNT(*) AS Refreshed,        SUM(CASE WHEN RefreshMode = N'FULLSCAN' THEN 1 ELSE 0 END) AS FullScans FROM   work.StatisticsRefreshPlan;"
+        SQLTask:SqlStatementSource="SELECT COUNT(*) AS Refreshed,        ISNULL(SUM(CASE WHEN RefreshMode = N'FULLSCAN' THEN 1 ELSE 0 END), 0) AS FullScans FROM   work.StatisticsRefreshPlan;"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"

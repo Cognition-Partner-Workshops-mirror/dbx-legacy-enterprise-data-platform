@@ -6,7 +6,7 @@
   DTS:CreatorComputerName="WWIBUILD01"
   DTS:CreatorName="WWI\etl_build"
   DTS:DTSID="{B1EAE129-F458-3934-C741-C8B290D30670}"
-  DTS:Description="Numeric-key incremental shipment header extract over Shipping.vw_ShipmentExtract, joined to the carrier, delivery route and freight rate. Customs declarations are attached for cross-border shipments only, which in practice means EU and APAC."
+  DTS:Description="Numeric-key incremental extract of Shipping.vw_ShipmentExtract into raw.SqlShipment."
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="13.0.4001.0"
   DTS:LocaleID="1033"
@@ -139,31 +139,8 @@
       DTS:ObjectName="ErrorMessage">
       <DTS:VariableValue DTS:DataType="8" xml:space="preserve"></DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:refId="Package.Variables[User::CrossBorderCount]"
-      DTS:CreationName=""
-      DTS:DTSID="{3557D0BE-3A9A-C24B-F762-7576CCDA62B6}"
-      DTS:IncludeInDebugDump="2345"
-      DTS:Namespace="User"
-      DTS:ObjectName="CrossBorderCount">
-      <DTS:VariableValue DTS:DataType="3" xml:space="preserve">0</DTS:VariableValue>
-    </DTS:Variable>
   </DTS:Variables>
   <DTS:Executables>
-    <DTS:Executable
-      DTS:refId="Package\Init Batch Variables"
-      DTS:CreationName="Microsoft.ExpressionTask"
-      DTS:Description="Expression Task"
-      DTS:DTSID="{647AE7A9-EE4E-0DAF-FBD6-04CEA9DB74E4}"
-      DTS:ExecutableType="Microsoft.ExpressionTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Init Batch Variables"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-      <ExpressionTask Expression="@[User::CrossBorderCount] = 0" />
-      </DTS:ObjectData>
-    </DTS:Executable>
     <DTS:Executable
       DTS:refId="Package\Log Package Start"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
@@ -202,7 +179,7 @@
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC etl.usp_GetWatermark @SourceSystemCode = ?, @ObjectName = N'Shipping.ShipmentHeaders', @ReloadFullHistory = ?, @WatermarkFrom = ? OUTPUT, @WatermarkTo = ? OUTPUT;"
+        SQLTask:SqlStatementSource="EXEC etl.usp_GetWatermark @SourceSystemCode = ?, @ObjectName = N'Shipping.Shipments', @ReloadFullHistory = ?, @WatermarkFrom = ? OUTPUT, @WatermarkTo = ? OUTPUT;"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -216,19 +193,19 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Read Source Max ShipmentHeaderID"
+      DTS:refId="Package\Read Source Max ShipmentID"
       DTS:CreationName="Microsoft.ExecuteSQLTask"
       DTS:Description="Execute SQL Task"
-      DTS:DTSID="{99AA916B-1EFB-1ADB-0537-6382D20E70E3}"
+      DTS:DTSID="{EC03312B-AE9D-B53F-C99E-37E181501E51}"
       DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Read Source Max ShipmentHeaderID"
+      DTS:ObjectName="Read Source Max ShipmentID"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}"
-        SQLTask:SqlStatementSource="SELECT ISNULL(MAX(ShipmentHeaderID), 0) AS MaxKey FROM Shipping.ShipmentHeaders WITH (NOLOCK);"
+        SQLTask:SqlStatementSource="SELECT CAST(ISNULL(MAX(ShipmentID), 0) AS nvarchar(64)) AS MaxKey FROM Shipping.vw_ShipmentExtract WITH (NOLOCK);"
         SQLTask:ResultType="ResultSetType_SingleRow"
         SQLTask:TimeOut="300"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -239,333 +216,32 @@
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
-      DTS:refId="Package\Extract Shipments"
-      DTS:CreationName="Microsoft.Pipeline"
-      DTS:Description="Data Flow Task"
-      DTS:DTSID="{1D79BEDA-4E49-8117-6D9A-7AA90A82889F}"
-      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:refId="Package\Extract Shipping_Shipments"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{331392A3-A3C1-3223-FEA9-BFEB2283631F}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Extract Shipments"
+      DTS:ObjectName="Extract Shipping_Shipments"
       DTS:ThreadHint="0">
       <DTS:Variables />
       <DTS:ObjectData>
-      <pipeline version="1">
-        <components>
-          <component refId="Package\Extract Shipments\OLTP vw_ShipmentExtract" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source" description="OLE DB Source" name="OLTP vw_ShipmentExtract" usesDispositions="true" version="7">
-            <properties>
-              <property dataType="System.Int32" description="The number of seconds before a command times out." name="CommandTimeout">3600</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
-              <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand">SELECT  s.ShipmentHeaderID,
-        s.ShipmentReference,
-        s.InvoiceID,
-        s.CustomerID,
-        s.CarrierID,
-        c.CarrierCode,
-        s.ServiceLevelCode,
-        dr.DeliveryRouteCode,
-        s.RegionCode,
-        s.OriginCountryCode,
-        s.DestinationCountryCode,
-        s.ShipmentWeightKg,
-        fr.FreightCharge,
-        fr.FreightCurrencyCode,
-        cd.CustomsDeclarationNumber,
-        s.ShipmentStatusCode,
-        s.DispatchedWhen,
-        s.DeliveredWhen,
-        s.LastEditedWhen
-FROM    Shipping.vw_ShipmentExtract AS s WITH (NOLOCK)
-        INNER JOIN Shipping.Carriers AS c WITH (NOLOCK)
-            ON c.CarrierID = s.CarrierID
-        LEFT OUTER JOIN Shipping.DeliveryRoutes AS dr WITH (NOLOCK)
-            ON dr.DeliveryRouteID = s.DeliveryRouteID
-        LEFT OUTER JOIN Shipping.FreightRates AS fr WITH (NOLOCK)
-            ON fr.CarrierID = s.CarrierID
-           AND fr.ServiceLevelCode = s.ServiceLevelCode
-           AND s.DispatchedWhen &gt;= fr.EffectiveFrom
-           AND s.DispatchedWhen &lt;  fr.EffectiveTo
-        LEFT OUTER JOIN Shipping.CustomsDeclarations AS cd WITH (NOLOCK)
-            ON cd.ShipmentHeaderID = s.ShipmentHeaderID
-WHERE   s.ShipmentHeaderID &gt; ?
-  AND   s.ShipmentHeaderID &lt;= ?
-  AND   s.ShipmentStatusCode &lt;&gt; N'VOID'
-ORDER BY s.ShipmentHeaderID;</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">2</property>
-              <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Connections[OleDbConnection]" connectionManagerID="{6013BF6D-BE65-C752-81B9-00A20CDE3DE7}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Source_DB]" description="The connection used to access the source." name="OleDbConnection" />
-            </connections>
-            <outputs>
-              <output refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentHeaderID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentHeaderID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentHeaderID]" name="ShipmentHeaderID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentReference]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentReference]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentReference]" name="ShipmentReference" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CarrierID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CarrierID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CarrierID]" name="CarrierID" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CarrierCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CarrierCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CarrierCode]" name="CarrierCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ServiceLevelCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ServiceLevelCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ServiceLevelCode]" name="ServiceLevelCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DeliveryRouteCode]" dataType="wstr" length="10" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DeliveryRouteCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DeliveryRouteCode]" name="DeliveryRouteCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" dataType="wstr" length="8" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[OriginCountryCode]" dataType="wstr" length="3" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[OriginCountryCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[OriginCountryCode]" name="OriginCountryCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DestinationCountryCode]" dataType="wstr" length="3" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DestinationCountryCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DestinationCountryCode]" name="DestinationCountryCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentWeightKg]" dataType="numeric" precision="18" scale="3" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentWeightKg]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentWeightKg]" name="ShipmentWeightKg" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[FreightCharge]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[FreightCharge]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[FreightCharge]" name="FreightCharge" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[FreightCurrencyCode]" dataType="wstr" length="3" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[FreightCurrencyCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[FreightCurrencyCode]" name="FreightCurrencyCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CustomsDeclarationNumber]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomsDeclarationNumber]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CustomsDeclarationNumber]" name="CustomsDeclarationNumber" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentStatusCode]" dataType="wstr" length="6" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentStatusCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentStatusCode]" name="ShipmentStatusCode" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DispatchedWhen]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DispatchedWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DispatchedWhen]" name="DispatchedWhen" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DeliveredWhen]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DeliveredWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DeliveredWhen]" name="DeliveredWhen" truncationRowDisposition="RedirectRow" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" errorOrTruncationOperation="Conversion" errorRowDisposition="RedirectRow" externalMetadataColumnId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" truncationRowDisposition="RedirectRow" />
-                </outputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentHeaderID]" dataType="i4" name="ShipmentHeaderID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentReference]" dataType="wstr" length="20" name="ShipmentReference" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CarrierID]" dataType="i4" name="CarrierID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CarrierCode]" dataType="wstr" length="10" name="CarrierCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ServiceLevelCode]" dataType="wstr" length="8" name="ServiceLevelCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DeliveryRouteCode]" dataType="wstr" length="10" name="DeliveryRouteCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[OriginCountryCode]" dataType="wstr" length="3" name="OriginCountryCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DestinationCountryCode]" dataType="wstr" length="3" name="DestinationCountryCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentWeightKg]" dataType="numeric" precision="18" scale="3" name="ShipmentWeightKg" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[FreightCharge]" dataType="numeric" precision="18" scale="2" name="FreightCharge" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[FreightCurrencyCode]" dataType="wstr" length="3" name="FreightCurrencyCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[CustomsDeclarationNumber]" dataType="wstr" length="30" name="CustomsDeclarationNumber" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[ShipmentStatusCode]" dataType="wstr" length="6" name="ShipmentStatusCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DispatchedWhen]" dataType="dbTimeStamp" name="DispatchedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[DeliveredWhen]" dataType="dbTimeStamp" name="DeliveredWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                </externalMetadataColumns>
-              </output>
-              <output refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentHeaderID]" dataType="i4" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentHeaderID]" name="ShipmentHeaderID" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentReference]" dataType="wstr" length="20" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentReference]" name="ShipmentReference" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" dataType="i4" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" dataType="i4" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CarrierID]" dataType="i4" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CarrierID]" name="CarrierID" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CarrierCode]" dataType="wstr" length="10" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CarrierCode]" name="CarrierCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ServiceLevelCode]" dataType="wstr" length="8" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ServiceLevelCode]" name="ServiceLevelCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DeliveryRouteCode]" dataType="wstr" length="10" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DeliveryRouteCode]" name="DeliveryRouteCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" dataType="wstr" length="8" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[OriginCountryCode]" dataType="wstr" length="3" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[OriginCountryCode]" name="OriginCountryCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DestinationCountryCode]" dataType="wstr" length="3" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DestinationCountryCode]" name="DestinationCountryCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentWeightKg]" dataType="numeric" precision="18" scale="3" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentWeightKg]" name="ShipmentWeightKg" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[FreightCharge]" dataType="numeric" precision="18" scale="2" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[FreightCharge]" name="FreightCharge" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[FreightCurrencyCode]" dataType="wstr" length="3" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[FreightCurrencyCode]" name="FreightCurrencyCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CustomsDeclarationNumber]" dataType="wstr" length="30" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CustomsDeclarationNumber]" name="CustomsDeclarationNumber" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentStatusCode]" dataType="wstr" length="6" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentStatusCode]" name="ShipmentStatusCode" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DispatchedWhen]" dataType="dbTimeStamp" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DispatchedWhen]" name="DispatchedWhen" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DeliveredWhen]" dataType="dbTimeStamp" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DeliveredWhen]" name="DeliveredWhen" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" dataType="dbTimeStamp" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
-                  <outputColumn refId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="1" />
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Extract Shipments\Derive Delivery Performance" componentClassID="Microsoft.DerivedColumn" description="Derived Column" name="Derive Delivery Performance" usesDispositions="true">
-            <inputs>
-              <input refId="Package\Extract Shipments\Derive Delivery Performance.Inputs[Derived Column Input]" name="Derived Column Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output]" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Extract Shipments\Derive Delivery Performance.Inputs[Derived Column Input]">
-                <outputColumns>
-                  <outputColumn refId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[TransitHours]" dataType="i4" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[TransitHours]" name="TransitHours">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">ISNULL(DeliveredWhen) ? -1 : DATEDIFF("hh", DispatchedWhen, DeliveredWhen)</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">ISNULL(DeliveredWhen) ? -1 : DATEDIFF("hh", DispatchedWhen, DeliveredWhen)</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[CrossBorderFlag]" dataType="wstr" length="1" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[CrossBorderFlag]" name="CrossBorderFlag">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">OriginCountryCode == DestinationCountryCode ? "N" : "Y"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">OriginCountryCode == DestinationCountryCode ? "N" : "Y"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[SourceSystemCode]" dataType="wstr" length="20" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">"WWI_OLTP"</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">"WWI_OLTP"</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" dataType="dbTimeStamp" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">GETUTCDATE()</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">GETUTCDATE()</property>
-                    </properties>
-                  </outputColumn>
-                  <outputColumn refId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[PackageExecutionId]" dataType="i8" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId">
-                    <properties>
-                      <property dataType="System.String" description="The expression used to compute this column." name="Expression">@[User::PackageExecutionId]</property>
-                      <property dataType="System.String" description="The expression as displayed in the designer." name="FriendlyExpression">@[User::PackageExecutionId]</property>
-                    </properties>
-                  </outputColumn>
-                </outputColumns>
-                <externalMetadataColumns />
-              </output>
-            </outputs>
-          </component>
-          <component refId="Package\Extract Shipments\Count Shipments" componentClassID="Microsoft.RowCount" description="Row Count" name="Count Shipments">
-            <properties>
-              <property dataType="System.String" description="The variable that receives the row count." name="VariableName">User::RowsRead</property>
-            </properties>
-            <inputs>
-              <input refId="Package\Extract Shipments\Count Shipments.Inputs[Row Count Input]" name="Row Count Input" />
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Shipments\Count Shipments.Outputs[Row Count Output]" name="Row Count Output" synchronousInputId="Package\Extract Shipments\Count Shipments.Inputs[Row Count Input]" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Shipments\raw SqlShipment" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="raw SqlShipment" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">raw.SqlShipment</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">3</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">100000</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Shipments\raw SqlShipment.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="RedirectRow" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[ShipmentHeaderID]" cachedDataType="i4" cachedName="ShipmentHeaderID" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentHeaderID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentHeaderID]" name="ShipmentHeaderID" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[ShipmentReference]" cachedDataType="wstr" cachedLength="20" cachedName="ShipmentReference" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentReference]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentReference]" name="ShipmentReference" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[InvoiceID]" cachedDataType="i4" cachedName="InvoiceID" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[CarrierID]" cachedDataType="i4" cachedName="CarrierID" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CarrierID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CarrierID]" name="CarrierID" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[CarrierCode]" cachedDataType="wstr" cachedLength="10" cachedName="CarrierCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CarrierCode]" name="CarrierCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[ServiceLevelCode]" cachedDataType="wstr" cachedLength="8" cachedName="ServiceLevelCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ServiceLevelCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ServiceLevelCode]" name="ServiceLevelCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[DeliveryRouteCode]" cachedDataType="wstr" cachedLength="10" cachedName="DeliveryRouteCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryRouteCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DeliveryRouteCode]" name="DeliveryRouteCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[OriginCountryCode]" cachedDataType="wstr" cachedLength="3" cachedName="OriginCountryCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[OriginCountryCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[OriginCountryCode]" name="OriginCountryCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[DestinationCountryCode]" cachedDataType="wstr" cachedLength="3" cachedName="DestinationCountryCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DestinationCountryCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DestinationCountryCode]" name="DestinationCountryCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[ShipmentWeightKg]" cachedDataType="numeric" cachedPrecision="18" cachedScale="3" cachedName="ShipmentWeightKg" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentWeightKg]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentWeightKg]" name="ShipmentWeightKg" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[FreightCharge]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="FreightCharge" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[FreightCharge]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[FreightCharge]" name="FreightCharge" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[FreightCurrencyCode]" cachedDataType="wstr" cachedLength="3" cachedName="FreightCurrencyCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[FreightCurrencyCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[FreightCurrencyCode]" name="FreightCurrencyCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[CustomsDeclarationNumber]" cachedDataType="wstr" cachedLength="30" cachedName="CustomsDeclarationNumber" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CustomsDeclarationNumber]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[CustomsDeclarationNumber]" name="CustomsDeclarationNumber" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[ShipmentStatusCode]" cachedDataType="wstr" cachedLength="6" cachedName="ShipmentStatusCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentStatusCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[ShipmentStatusCode]" name="ShipmentStatusCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[DispatchedWhen]" cachedDataType="dbTimeStamp" cachedName="DispatchedWhen" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DispatchedWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DispatchedWhen]" name="DispatchedWhen" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[DeliveredWhen]" cachedDataType="dbTimeStamp" cachedName="DeliveredWhen" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DeliveredWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[DeliveredWhen]" name="DeliveredWhen" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[TransitHours]" cachedDataType="i4" cachedName="TransitHours" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[TransitHours]" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[TransitHours]" name="TransitHours" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[CrossBorderFlag]" cachedDataType="wstr" cachedLength="1" cachedName="CrossBorderFlag" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CrossBorderFlag]" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[CrossBorderFlag]" name="CrossBorderFlag" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[SourceSystemCode]" cachedDataType="wstr" cachedLength="20" cachedName="SourceSystemCode" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[SourceSystemCode]" name="SourceSystemCode" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[ExtractedAtUtc]" cachedDataType="dbTimeStamp" cachedName="ExtractedAtUtc" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[ExtractedAtUtc]" name="ExtractedAtUtc" />
-                  <inputColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].Columns[PackageExecutionId]" cachedDataType="i8" cachedName="PackageExecutionId" externalMetadataColumnId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" lineageId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output].Columns[PackageExecutionId]" name="PackageExecutionId" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentHeaderID]" dataType="i4" name="ShipmentHeaderID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentReference]" dataType="wstr" length="20" name="ShipmentReference" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CarrierID]" dataType="i4" name="CarrierID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" dataType="wstr" length="10" name="CarrierCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ServiceLevelCode]" dataType="wstr" length="8" name="ServiceLevelCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryRouteCode]" dataType="wstr" length="10" name="DeliveryRouteCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[OriginCountryCode]" dataType="wstr" length="3" name="OriginCountryCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DestinationCountryCode]" dataType="wstr" length="3" name="DestinationCountryCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentWeightKg]" dataType="numeric" precision="18" scale="3" name="ShipmentWeightKg" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[FreightCharge]" dataType="numeric" precision="18" scale="2" name="FreightCharge" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[FreightCurrencyCode]" dataType="wstr" length="3" name="FreightCurrencyCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CustomsDeclarationNumber]" dataType="wstr" length="30" name="CustomsDeclarationNumber" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentStatusCode]" dataType="wstr" length="6" name="ShipmentStatusCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DispatchedWhen]" dataType="dbTimeStamp" name="DispatchedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[DeliveredWhen]" dataType="dbTimeStamp" name="DeliveredWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[TransitHours]" dataType="i4" name="TransitHours" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[CrossBorderFlag]" dataType="wstr" length="1" name="CrossBorderFlag" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[SourceSystemCode]" dataType="wstr" length="20" name="SourceSystemCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[ExtractedAtUtc]" dataType="dbTimeStamp" name="ExtractedAtUtc" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input].ExternalColumns[PackageExecutionId]" dataType="i8" name="PackageExecutionId" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Shipments\raw SqlShipment.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-          <component refId="Package\Extract Shipments\err RejectedConstraintViolation" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination" description="OLE DB Destination" name="err RejectedConstraintViolation" usesDispositions="true" version="4">
-            <properties>
-              <property dataType="System.Int32" description="Command timeout in seconds." name="CommandTimeout">0</property>
-              <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">err.RejectedConstraintViolation</property>
-              <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode">0</property>
-              <property dataType="System.Boolean" description="Keep identity values." name="FastLoadKeepIdentity">false</property>
-              <property dataType="System.String" description="Options used with fast load." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
-              <property dataType="System.Int32" description="Commit size during data insertion." name="FastLoadMaxInsertCommitSize">0</property>
-              <property dataType="System.Int32" description="Default code page." name="DefaultCodePage">1252</property>
-            </properties>
-            <connections>
-              <connection refId="Package\Extract Shipments\err RejectedConstraintViolation.Connections[OleDbConnection]" connectionManagerID="{E4540100-D4C7-0578-F0D3-C329706F8FFE}:external" connectionManagerRefId="Project.ConnectionManagers[WWI_Staging_DB]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
-            </connections>
-            <inputs>
-              <input refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
-                <inputColumns>
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[ShipmentHeaderID]" cachedDataType="i4" cachedName="ShipmentHeaderID" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentHeaderID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentHeaderID]" name="ShipmentHeaderID" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[ShipmentReference]" cachedDataType="wstr" cachedLength="20" cachedName="ShipmentReference" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentReference]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentReference]" name="ShipmentReference" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[InvoiceID]" cachedDataType="i4" cachedName="InvoiceID" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[InvoiceID]" name="InvoiceID" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CustomerID]" cachedDataType="i4" cachedName="CustomerID" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CustomerID]" name="CustomerID" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CarrierID]" cachedDataType="i4" cachedName="CarrierID" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CarrierID]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CarrierID]" name="CarrierID" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CarrierCode]" cachedDataType="wstr" cachedLength="10" cachedName="CarrierCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CarrierCode]" name="CarrierCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[ServiceLevelCode]" cachedDataType="wstr" cachedLength="8" cachedName="ServiceLevelCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ServiceLevelCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ServiceLevelCode]" name="ServiceLevelCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[DeliveryRouteCode]" cachedDataType="wstr" cachedLength="10" cachedName="DeliveryRouteCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryRouteCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DeliveryRouteCode]" name="DeliveryRouteCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[RegionCode]" cachedDataType="wstr" cachedLength="8" cachedName="RegionCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[RegionCode]" name="RegionCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[OriginCountryCode]" cachedDataType="wstr" cachedLength="3" cachedName="OriginCountryCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[OriginCountryCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[OriginCountryCode]" name="OriginCountryCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[DestinationCountryCode]" cachedDataType="wstr" cachedLength="3" cachedName="DestinationCountryCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DestinationCountryCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DestinationCountryCode]" name="DestinationCountryCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[ShipmentWeightKg]" cachedDataType="numeric" cachedPrecision="18" cachedScale="3" cachedName="ShipmentWeightKg" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentWeightKg]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentWeightKg]" name="ShipmentWeightKg" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[FreightCharge]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="FreightCharge" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[FreightCharge]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[FreightCharge]" name="FreightCharge" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[FreightCurrencyCode]" cachedDataType="wstr" cachedLength="3" cachedName="FreightCurrencyCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[FreightCurrencyCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[FreightCurrencyCode]" name="FreightCurrencyCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[CustomsDeclarationNumber]" cachedDataType="wstr" cachedLength="30" cachedName="CustomsDeclarationNumber" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CustomsDeclarationNumber]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[CustomsDeclarationNumber]" name="CustomsDeclarationNumber" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[ShipmentStatusCode]" cachedDataType="wstr" cachedLength="6" cachedName="ShipmentStatusCode" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentStatusCode]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[ShipmentStatusCode]" name="ShipmentStatusCode" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[DispatchedWhen]" cachedDataType="dbTimeStamp" cachedName="DispatchedWhen" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DispatchedWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DispatchedWhen]" name="DispatchedWhen" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[DeliveredWhen]" cachedDataType="dbTimeStamp" cachedName="DeliveredWhen" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DeliveredWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[DeliveredWhen]" name="DeliveredWhen" />
-                  <inputColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].Columns[LastEditedWhen]" cachedDataType="dbTimeStamp" cachedName="LastEditedWhen" externalMetadataColumnId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" lineageId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output].Columns[LastEditedWhen]" name="LastEditedWhen" />
-                </inputColumns>
-                <externalMetadataColumns isUsed="True">
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentHeaderID]" dataType="i4" name="ShipmentHeaderID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentReference]" dataType="wstr" length="20" name="ShipmentReference" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[InvoiceID]" dataType="i4" name="InvoiceID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CustomerID]" dataType="i4" name="CustomerID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CarrierID]" dataType="i4" name="CarrierID" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CarrierCode]" dataType="wstr" length="10" name="CarrierCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ServiceLevelCode]" dataType="wstr" length="8" name="ServiceLevelCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryRouteCode]" dataType="wstr" length="10" name="DeliveryRouteCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[RegionCode]" dataType="wstr" length="8" name="RegionCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[OriginCountryCode]" dataType="wstr" length="3" name="OriginCountryCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DestinationCountryCode]" dataType="wstr" length="3" name="DestinationCountryCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentWeightKg]" dataType="numeric" precision="18" scale="3" name="ShipmentWeightKg" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[FreightCharge]" dataType="numeric" precision="18" scale="2" name="FreightCharge" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[FreightCurrencyCode]" dataType="wstr" length="3" name="FreightCurrencyCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[CustomsDeclarationNumber]" dataType="wstr" length="30" name="CustomsDeclarationNumber" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[ShipmentStatusCode]" dataType="wstr" length="6" name="ShipmentStatusCode" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DispatchedWhen]" dataType="dbTimeStamp" name="DispatchedWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[DeliveredWhen]" dataType="dbTimeStamp" name="DeliveredWhen" />
-                  <externalMetadataColumn refId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input].ExternalColumns[LastEditedWhen]" dataType="dbTimeStamp" name="LastEditedWhen" />
-                </externalMetadataColumns>
-              </input>
-            </inputs>
-            <outputs>
-              <output refId="Package\Extract Shipments\err RejectedConstraintViolation.Outputs[OLE DB Destination Error Output]" isErrorOut="true" name="OLE DB Destination Error Output" />
-            </outputs>
-          </component>
-        </components>
-        <paths>
-          <path refId="Package\Extract Shipments.Paths[OLE DB Source Output]" endId="Package\Extract Shipments\Derive Delivery Performance.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Output]" />
-          <path refId="Package\Extract Shipments.Paths[Derived Column Output]" endId="Package\Extract Shipments\Count Shipments.Inputs[Row Count Input]" name="Derived Column Output" startId="Package\Extract Shipments\Derive Delivery Performance.Outputs[Derived Column Output]" />
-          <path refId="Package\Extract Shipments.Paths[Row Count Output]" endId="Package\Extract Shipments\raw SqlShipment.Inputs[OLE DB Destination Input]" name="Row Count Output" startId="Package\Extract Shipments\Count Shipments.Outputs[Row Count Output]" />
-          <path refId="Package\Extract Shipments.Paths[OLE DB Source Error Output]" endId="Package\Extract Shipments\err RejectedConstraintViolation.Inputs[OLE DB Destination Input]" name="OLE DB Source Error Output" startId="Package\Extract Shipments\OLTP vw_ShipmentExtract.Outputs[OLE DB Source Error Output]" />
-        </paths>
-      </pipeline>
+      <SQLTask:SqlTaskData
+        SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
+        SQLTask:SqlStatementSource="DECLARE @BatchId bigint = ?;&#10;DECLARE @ExecId bigint = ?;&#10;DECLARE @FromKey bigint = ISNULL(TRY_CAST(? AS bigint), 0);&#10;DECLARE @ToKey bigint = ISNULL(TRY_CAST(? AS bigint), 0);&#10;DECLARE @Reload bit = ?;&#10;&#10;IF @Reload = 1&#10;    SET @FromKey = 0;&#10;&#10;IF @FromKey = 0&#10;    DELETE FROM raw.SqlShipment WHERE SourceSystemCode = N'WWI_OLTP';&#10;&#10;INSERT INTO raw.SqlShipment (&#10;    ShipmentID, ShipmentReference, InvoiceID, CustomerID, CarrierCode,&#10;    ServiceLevelCode, ShippedWhen, PromisedDeliveryWhen, DeliveredWhen,&#10;    ShipFromWarehouseCode, TotalWeightKg, FreightChargeAmount, FreightCurrencyCode,&#10;    ShipmentStatusCode, LastEditedWhen, BatchId, PackageExecutionId, LoadedAtUtc,&#10;    SourceSystemCode, SourceRowNumber&#10;)&#10;SELECT&#10;    CAST(s.ShipmentID AS nvarchar(64)),&#10;    s.ShipmentReference,&#10;    CAST(s.InvoiceID AS nvarchar(64)),&#10;    CAST(s.CustomerID AS nvarchar(64)),&#10;    s.CarrierCode,&#10;    s.ServiceLevelCode,&#10;    CONVERT(nvarchar(30), s.DespatchedWhen, 126),&#10;    CONVERT(nvarchar(30), s.PromisedDeliveryWhen, 126),&#10;    CONVERT(nvarchar(30), s.DeliveredWhen, 126),&#10;    s.SiteCode,&#10;    CAST(s.TotalGrossWeightKg AS nvarchar(64)),&#10;    CAST(s.FreightChargeAmount AS nvarchar(64)),&#10;    RTRIM(s.FreightCurrencyCode),&#10;    s.ShipmentStatus,&#10;    CONVERT(nvarchar(30), s.ChangedWhen, 126),&#10;    @BatchId,&#10;    @ExecId,&#10;    SYSUTCDATETIME(),&#10;    N'WWI_OLTP',&#10;    ROW_NUMBER() OVER (ORDER BY s.ShipmentID)&#10;FROM WideWorldImporters.Shipping.vw_ShipmentExtract AS s WITH (NOLOCK)&#10;WHERE s.ShipmentID &gt; @FromKey AND s.ShipmentID &lt;= @ToKey;&#10;&#10;DECLARE @cnt int = @@ROWCOUNT;&#10;SELECT @cnt AS RowsRead, @cnt AS RowsInserted;"
+        SQLTask:ResultType="ResultSetType_SingleRow"
+        SQLTask:TimeOut="1800"
+        SQLTask:SqlStmtSourceType="DirectInput"
+        SQLTask:IsStoredProc="False"
+        xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::PackageExecutionId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="User::WatermarkFrom" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="3" SQLTask:DtsVariableName="User::WatermarkTo" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        <SQLTask:ParameterBinding SQLTask:ParameterName="4" SQLTask:DtsVariableName="$Package::ReloadFullHistory" SQLTask:ParameterDirection="Input" SQLTask:DataType="17" SQLTask:ParameterSize="-1" />
+        <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RowsRead" />
+        <SQLTask:ResultBinding SQLTask:ResultName="1" SQLTask:DtsVariableName="User::RowsInserted" />
+      </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
     <DTS:Executable
@@ -581,7 +257,7 @@ ORDER BY s.ShipmentHeaderID;</property>
       <DTS:ObjectData>
       <SQLTask:SqlTaskData
         SQLTask:Connection="{E4540100-D4C7-0578-F0D3-C329706F8FFE}"
-        SQLTask:SqlStatementSource="EXEC etl.usp_SetWatermark @SourceSystemCode = ?, @ObjectName = N'Shipping.ShipmentHeaders', @WatermarkTo = ?, @PackageExecutionId = ?;"
+        SQLTask:SqlStatementSource="EXEC etl.usp_SetWatermark @SourceSystemCode = ?, @ObjectName = N'Shipping.Shipments', @WatermarkTo = ?, @PackageExecutionId = ?;"
         SQLTask:ResultType="ResultSetType_None"
         SQLTask:TimeOut="0"
         SQLTask:SqlStmtSourceType="DirectInput"
@@ -652,57 +328,49 @@ ORDER BY s.ShipmentHeaderID;</property>
       DTS:refId="Package.PrecedenceConstraints[Constraint]"
       DTS:CreationName=""
       DTS:DTSID="{6D77F5A9-0525-BBBD-494A-136BE9C5FA87}"
-      DTS:From="Package\Init Batch Variables"
+      DTS:From="Package\Log Package Start"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint"
-      DTS:To="Package\Log Package Start" />
+      DTS:To="Package\Get Watermark" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
       DTS:CreationName=""
       DTS:DTSID="{0D182C67-8760-D56F-50B8-77E142FFEE5D}"
-      DTS:From="Package\Log Package Start"
+      DTS:From="Package\Get Watermark"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 1"
-      DTS:To="Package\Get Watermark" />
+      DTS:To="Package\Read Source Max ShipmentID" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
       DTS:CreationName=""
       DTS:DTSID="{B3534BC6-13C3-33E1-C627-B4DBDEEEA5CC}"
-      DTS:From="Package\Get Watermark"
+      DTS:From="Package\Read Source Max ShipmentID"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 2"
-      DTS:To="Package\Read Source Max ShipmentHeaderID" />
+      DTS:To="Package\Extract Shipping_Shipments" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
       DTS:CreationName=""
       DTS:DTSID="{5B897FA5-BE11-1E41-AA50-6A2FE5F67F36}"
-      DTS:From="Package\Read Source Max ShipmentHeaderID"
+      DTS:From="Package\Extract Shipping_Shipments"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 3"
-      DTS:To="Package\Extract Shipments" />
+      DTS:To="Package\Set Watermark" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
       DTS:CreationName=""
       DTS:DTSID="{ECE947C3-894C-50BE-8D5D-A80F2E4D9C27}"
-      DTS:From="Package\Extract Shipments"
+      DTS:From="Package\Set Watermark"
       DTS:LogicalAnd="True"
       DTS:ObjectName="Constraint 4"
-      DTS:To="Package\Set Watermark" />
+      DTS:To="Package\Log Row Counts" />
     <DTS:PrecedenceConstraint
       DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
       DTS:CreationName=""
       DTS:DTSID="{3E9E830A-DA85-9299-811C-DE7CC8FB0EE5}"
-      DTS:From="Package\Set Watermark"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 5"
-      DTS:To="Package\Log Row Counts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[Constraint 6]"
-      DTS:CreationName=""
-      DTS:DTSID="{58F3CD31-28FB-C976-F52A-57F58EEC490F}"
       DTS:From="Package\Log Row Counts"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="Constraint 6"
+      DTS:ObjectName="Constraint 5"
       DTS:To="Package\Log Package Success" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
