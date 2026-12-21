@@ -78,9 +78,8 @@ SQL access to SSISDB and the WWI databases. Deploy the SSIS environment with
 
 The SQL-only plan records Oracle extract and unavailable inbound feeds as
 skipped. The SQL Server and staging paths still honor their other precedence
-conditions. The Daily Sales snapshot and summary packages are skipped because
-their SQL calls do not match the deployed procedures. No skipped package is
-created or counted as an SSIS execution.
+conditions, and the Daily Sales snapshot and summary packages run in their
+normal phases. No skipped package is created or counted as an SSIS execution.
 
 ## Dry run
 
