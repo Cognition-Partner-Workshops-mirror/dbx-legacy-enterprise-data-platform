@@ -37,49 +37,101 @@ def bool_col(name):
 # ---------------------------------------------------------------------------
 
 SNAPSHOT_SQL = """
-SELECT  p.StockItemId
-,       p.WarehouseSiteCode
-,       p.BinLocationCode
-,       p.SnapshotDate
-,       p.QuantityOnHand
-,       p.QuantityAllocated
-,       p.QuantityOnOrder
-,       p.QuantityInTransit
-,       p.QuantityOnHand - p.QuantityAllocated          AS QuantityAvailable
-,       p.LastMovementDate
-,       si.UnitCost
-,       si.IsChillerStock
-,       si.ShelfLifeDays
-,       (p.QuantityOnHand * si.UnitCost)                AS OnHandValue
-        /* Ageing bands were agreed with the finance team in 2008 and are still
-           what the obsolescence provision is calculated from. */
-,       CASE
-            WHEN p.LastMovementDate IS NULL                              THEN 'NEVER'
-            WHEN DATEDIFF(DAY, p.LastMovementDate, p.SnapshotDate) > 365 THEN 'D365P'
-            WHEN DATEDIFF(DAY, p.LastMovementDate, p.SnapshotDate) > 180 THEN 'D180'
-            WHEN DATEDIFF(DAY, p.LastMovementDate, p.SnapshotDate) > 90  THEN 'D090'
-            ELSE 'FRESH'
-        END                                             AS AgeBandCode
-,       CASE WHEN si.IsChillerStock = 1
-                  AND DATEDIFF(DAY, p.ReceiptDate, p.SnapshotDate) > si.ShelfLifeDays
-             THEN 1 ELSE 0 END                          AS IsExpiredChillerStock
-FROM    work.InventoryPositionDaily AS p
-INNER JOIN stg.StockItem AS si
-        ON  si.StockItemId = p.StockItemId
-WHERE   p.SnapshotDate = CAST(? AS date)
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @SnapshotDate date = CONVERT(date, NULLIF(?, N'1900-01-01'));
+DECLARE @Rewrite bit = ?, @BatchId bigint = ?;
+DECLARE @RowsInserted int, @RowsRejected int;
+SELECT @SnapshotDate = COALESCE(@SnapshotDate, BusinessDate)
+FROM WideWorldImporters_Staging.etl.Batch WHERE BatchId = @BatchId;
+
+WITH position AS (
+    SELECT p.*,
+           ROW_NUMBER() OVER (PARTITION BY p.StockItemBusinessKey, p.WarehouseCode
+                              ORDER BY p.PositionDate DESC, p.WorkRowId DESC) AS rn
+    FROM WideWorldImporters_Staging.work.InventoryPositionDaily AS p
+    WHERE p.PositionDate <= @SnapshotDate
+)
+SELECT p.StockItemBusinessKey, p.WarehouseCode, p.OpeningQuantity,
+       p.ClosingQuantity, p.ReceiptQuantity, p.IssueQuantity, p.AdjustmentQuantity,
+       p.PositionDate, p.AverageUnitCostUsd, p.ClosingValueUsd, p.DaysOfCoverEstimate,
+       item.[Stock Item Key], item.[Primary Supplier Key], item.[Product Category Key],
+       site.[Warehouse Site Key], site.[Region Code]
+INTO #Position
+FROM position AS p
+OUTER APPLY (
+    SELECT TOP (1) s.OltpStockItemId
+    FROM WideWorldImporters_Staging.stg.StockItem AS s
+    WHERE s.StockItemBusinessKey = p.StockItemBusinessKey
+    ORDER BY s.StagingStockItemId DESC
+) AS sourceItem
+OUTER APPLY (
+    SELECT TOP (1) d.[Stock Item Key], d.[Primary Supplier Key], d.[Product Category Key]
+    FROM Dimension.[Stock Item] AS d
+    WHERE d.[WWI Stock Item ID] = sourceItem.OltpStockItemId
+      AND @SnapshotDate >= d.[Valid From]
+      AND @SnapshotDate < d.[Valid To]
+    ORDER BY d.[Valid From] DESC
+) AS item
+LEFT JOIN Dimension.[Warehouse Site] AS site ON site.[Warehouse Site Code] = p.WarehouseCode COLLATE DATABASE_DEFAULT
+WHERE p.rn = 1;
+
+BEGIN TRANSACTION;
+IF @Rewrite = 1 AND EXISTS (
+    SELECT 1 FROM #Position
+    WHERE [Stock Item Key] IS NOT NULL AND [Warehouse Site Key] IS NOT NULL
+      AND [Region Code] IS NOT NULL AND ClosingQuantity IS NOT NULL
+)
+    DELETE FROM Fact.[Daily Inventory Snapshot] WHERE [Snapshot Date Key] = @SnapshotDate;
+
+INSERT INTO Fact.[Daily Inventory Snapshot] (
+    [Snapshot Date Key], [Stock Item Key], [Warehouse Site Key], [Supplier Key],
+    [Product Category Key], [Region Code], [Opening Quantity], [Quantity On Hand],
+    [Quantity Received Today], [Quantity Issued Today],
+    [Quantity Adjusted Today], [Unit Cost At Snapshot], [Stock Value Reporting],
+    [Days Of Cover], [Stockout Flag], [Lineage Key], [Batch Id], [Load Datetime]
+)
+SELECT @SnapshotDate, p.[Stock Item Key], p.[Warehouse Site Key], p.[Primary Supplier Key],
+       p.[Product Category Key], p.[Region Code],
+       CASE WHEN p.PositionDate = @SnapshotDate THEN p.OpeningQuantity ELSE p.ClosingQuantity END,
+       p.ClosingQuantity,
+       CASE WHEN p.PositionDate = @SnapshotDate THEN p.ReceiptQuantity ELSE 0 END,
+       CASE WHEN p.PositionDate = @SnapshotDate THEN p.IssueQuantity ELSE 0 END,
+       CASE WHEN p.PositionDate = @SnapshotDate THEN p.AdjustmentQuantity ELSE 0 END,
+       p.AverageUnitCostUsd, p.ClosingValueUsd, p.DaysOfCoverEstimate,
+       CASE WHEN p.ClosingQuantity <= 0 THEN 1 ELSE 0 END, 0, @BatchId, SYSUTCDATETIME()
+FROM #Position AS p
+WHERE p.[Stock Item Key] IS NOT NULL AND p.[Warehouse Site Key] IS NOT NULL
+  AND p.[Region Code] IS NOT NULL AND p.ClosingQuantity IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM Fact.[Daily Inventory Snapshot] AS f
+      WHERE f.[Snapshot Date Key] = @SnapshotDate AND f.[Stock Item Key] = p.[Stock Item Key]
+        AND f.[Warehouse Site Key] = p.[Warehouse Site Key]
+  );
+SET @RowsInserted = @@ROWCOUNT;
+
+INSERT INTO WideWorldImporters_Staging.etl.RejectedRecord
+    (BatchId, ObjectName, BusinessKey, RejectReasonCode, RejectReason, RejectStage)
+SELECT @BatchId, N'Fact.Daily Inventory Snapshot', CONCAT(StockItemBusinessKey, N'|', WarehouseCode),
+       N'INCOMPLETE_POSITION', N'Stock item, warehouse site, region or closing quantity unavailable', N'Fact'
+FROM #Position
+WHERE [Stock Item Key] IS NULL OR [Warehouse Site Key] IS NULL
+   OR [Region Code] IS NULL OR ClosingQuantity IS NULL;
+SET @RowsRejected = @@ROWCOUNT;
+COMMIT TRANSACTION;
+
+SELECT @RowsInserted AS RowsInserted, @RowsRejected AS RowsRejected,
+       (SELECT COUNT(*) FROM #Position) AS RowsRead;
 """.strip()
 
 
 def build_inv_load_dailysnapshot():
     pkg = new_package(
         "INV_Load_DailySnapshot",
-        "Full daily rewrite of the inventory position snapshot. Every stock item and site "
-        "combination is snapshotted whether or not it moved, because the turns calculation needs a "
-        "dense series; chiller stock past its shelf life is flagged so the write-off report can "
-        "pick it up.",
+        "Builds the daily stock item and site snapshot from the latest conformed position "
+        "on or before the snapshot date.",
         source_system="WWIOLTP",
         connections=(CONN_DW,),
-        extra_variables=[("SnapshotDate", "1900-01-01", "string"), ("ExpiredChillerCount", 0, "int")],
     )
     pkg.add_parameter("SnapshotBusinessDate", "1900-01-01", dtype="string",
                       description="Snapshot date; the master passes the batch business date.")
@@ -87,64 +139,21 @@ def build_inv_load_dailysnapshot():
                       description="Reruns delete the day's rows first rather than double-counting.")
 
     start = pkg.add(log_package_start(pkg))
-    resolve = pkg.add(Expression("Resolve Snapshot Date",
-                                 "@[User::SnapshotDate] = @[$Package::SnapshotBusinessDate]"))
-    delete_existing = pkg.add(ExecuteSql(
-        "Delete Existing Snapshot",
-        CONN_DW,
-        "DELETE FROM Fact.[Daily Inventory Snapshot] WHERE [Snapshot Date] = CAST(? AS date);",
-        parameter_bindings=[("User::SnapshotDate", 0, "NVARCHAR")],
-    ))
-
-    columns = [
-        int_col("StockItemId"), str_col("WarehouseSiteCode", 10), str_col("BinLocationCode", 12),
-        date_col("SnapshotDate"), int_col("QuantityOnHand"), int_col("QuantityAllocated"),
-        int_col("QuantityOnOrder"), int_col("QuantityInTransit"), int_col("QuantityAvailable"),
-        date_col("LastMovementDate"), money_col("UnitCost"), bool_col("IsChillerStock"),
-        int_col("ShelfLifeDays"), money_col("OnHandValue"), str_col("AgeBandCode", 6),
-        int_col("IsExpiredChillerStock"),
-    ]
-    flow = DataFlow("Load Inventory Snapshot")
-    flow.oledb_source("work InventoryPositionDaily", CONN_STAGING, SNAPSHOT_SQL, columns, timeout=3600)
-    flow.lookup("Lookup Stock Item Key", CONN_DW,
-                "SELECT [Stock Item Key] AS StockItemKey, [WWI Stock Item ID] AS StockItemId "
-                "FROM Dimension.[Stock Item] WHERE [Valid To] > SYSDATETIME();",
-                ["StockItemId"], [int_col("StockItemKey")], no_match="RD")
-    flow.derived_column("Derive Snapshot Measures", [
-        ("DaysCoverAtCurrentRate",
-         "QuantityAvailable <= 0 ? (DT_I4)0 : QuantityAvailable",
-         int_col("DaysCoverAtCurrentRate")),
-        ("ObsolescenceProvisionAmount",
-         'AgeBandCode == "D365P" ? OnHandValue : (AgeBandCode == "D180" ? OnHandValue / 2 : '
-         '(DT_NUMERIC,18,2)0)',
-         money_col("ObsolescenceProvisionAmount")),
-    ])
-    flow.row_count("Count Snapshot Rows", "User::RowsInserted")
-    flow.oledb_destination("Fact Daily Inventory Snapshot", CONN_DW,
-                           "[Fact].[Daily Inventory Snapshot]", batch_size=100000)
-    flow.reject_destination("Reject Unknown Stock Items", CONN_STAGING,
-                            "[err].[InventorySnapshotReject]", "Lookup Stock Item Key",
-                            "Lookup No Match Output")
-    load = pkg.add(DataFlowTask(flow))
-
-    expired = pkg.add(ExecuteSql(
-        "Count Expired Chiller Stock",
-        CONN_DW,
-        "SELECT COUNT(*) AS ExpiredChillerRows FROM Fact.[Daily Inventory Snapshot] "
-        "WHERE [Snapshot Date] = CAST(? AS date) AND [Is Expired Chiller Stock] = 1;",
+    load = pkg.add(ExecuteSql(
+        "Load Inventory Snapshot", CONN_DW, SNAPSHOT_SQL,
         result_type="ResultSetType_SingleRow",
-        parameter_bindings=[("User::SnapshotDate", 0, "NVARCHAR")],
-        result_bindings=[("0", "User::ExpiredChillerCount")],
+        parameter_bindings=[
+            ("$Package::SnapshotBusinessDate", 0, "NVARCHAR"),
+            ("$Package::DeleteExistingSnapshot", 1, "BYTE"),
+            ("$Package::BatchId", 2, "LONG"),
+        ],
+        result_bindings=[("0", "User::RowsInserted"), ("1", "User::RowsRejected"), ("2", "User::RowsRead")],
     ))
     counts = pkg.add(log_row_count("Fact.Daily Inventory Snapshot"))
     done = pkg.add(log_package_success())
 
-    pkg.link(start, resolve)
-    pkg.link(resolve, delete_existing, expression="@[$Package::DeleteExistingSnapshot]")
-    pkg.link(resolve, load, expression="!@[$Package::DeleteExistingSnapshot]")
-    pkg.link(delete_existing, load)
-    pkg.link(load, expired)
-    pkg.link(expired, counts)
+    pkg.link(start, load)
+    pkg.link(load, counts)
     pkg.link(counts, done)
     return pkg
 
@@ -559,33 +568,53 @@ def build_inv_reconcile_onhand():
     build = pkg.add(ExecuteSql(
         "Build On Hand Comparison",
         CONN_DW,
-        "INSERT INTO etl.ReconciliationResult\n"
+        "WITH position AS (\n"
+        "    SELECT p.StockItemBusinessKey, p.WarehouseCode, p.ClosingQuantity,\n"
+        "           ROW_NUMBER() OVER (PARTITION BY p.StockItemBusinessKey, p.WarehouseCode\n"
+        "                              ORDER BY p.PositionDate DESC, p.WorkRowId DESC) AS rn\n"
+        "    FROM WideWorldImporters_Staging.work.InventoryPositionDaily AS p\n"
+        "), operational AS (\n"
+        "    SELECT s.OltpStockItemId AS StockItemId, p.WarehouseCode, p.ClosingQuantity, p.StockItemBusinessKey\n"
+        "    FROM position AS p\n"
+        "    CROSS APPLY (SELECT TOP (1) si.OltpStockItemId\n"
+        "                 FROM WideWorldImporters_Staging.stg.StockItem AS si\n"
+        "                 WHERE si.StockItemBusinessKey = p.StockItemBusinessKey\n"
+        "                 ORDER BY si.StagingStockItemId DESC) AS s\n"
+        "    WHERE p.rn = 1\n"
+        "), warehouse AS (\n"
+        "    SELECT item.[WWI Stock Item ID] AS StockItemId, site.[Warehouse Site Code] AS WarehouseCode,\n"
+        "           SUM(h.[Quantity On Hand]) AS QuantityOnHand\n"
+        "    FROM Fact.[Stock Holding] AS h\n"
+        "    JOIN Dimension.[Stock Item] AS item ON item.[Stock Item Key] = h.[Stock Item Key]\n"
+        "    LEFT JOIN Dimension.[Warehouse Site] AS site ON site.[Warehouse Site Key] = h.[Warehouse Site Key]\n"
+        "    GROUP BY item.[WWI Stock Item ID], site.[Warehouse Site Code]\n"
+        ")\n"
+        "INSERT INTO WideWorldImporters_Staging.etl.ReconciliationResult\n"
         "    (BatchId, ReconciliationName, ObjectName, SourceKey, SourceAmount, TargetAmount,\n"
         "     VarianceAmount, VarianceStatus, EvaluatedAtUtc)\n"
         "SELECT  ?\n"
         ",       N'DW on-hand vs operational on-hand'\n"
         ",       N'Fact.Stock Holding'\n"
-        ",       CONCAT(pos.WarehouseSiteCode, N'|', CAST(pos.StockItemId AS nvarchar(20)))\n"
-        ",       ISNULL(pos.QuantityOnHand, 0)\n"
-        ",       ISNULL(dw.[Quantity On Hand], 0)\n"
-        ",       ISNULL(pos.QuantityOnHand, 0) - ISNULL(dw.[Quantity On Hand], 0)\n"
+        ",       CONCAT(COALESCE(pos.WarehouseCode COLLATE DATABASE_DEFAULT, dw.WarehouseCode), N'|', COALESCE(pos.StockItemId, dw.StockItemId))\n"
+        ",       ISNULL(pos.ClosingQuantity, 0)\n"
+        ",       ISNULL(dw.QuantityOnHand, 0)\n"
+        ",       ISNULL(pos.ClosingQuantity, 0) - ISNULL(dw.QuantityOnHand, 0)\n"
         ",       CASE\n"
-        "            WHEN ISNULL(pos.QuantityOnHand, 0) = ISNULL(dw.[Quantity On Hand], 0)\n"
+        "            WHEN ISNULL(pos.ClosingQuantity, 0) = ISNULL(dw.QuantityOnHand, 0)\n"
         "                THEN N'Matched'\n"
-        "            WHEN EXISTS (SELECT 1 FROM stg.StockMovement AS m\n"
-        "                         WHERE m.StockItemId = pos.StockItemId\n"
-        "                           AND m.WarehouseSiteCode = pos.WarehouseSiteCode\n"
-        "                           AND m.MovementAtUtc >= DATEADD(MINUTE, -?, SYSUTCDATETIME()))\n"
+        "            WHEN EXISTS (SELECT 1 FROM WideWorldImporters_Staging.stg.StockMovement AS m\n"
+        "                         WHERE m.StockItemBusinessKey = pos.StockItemBusinessKey\n"
+        "                           AND m.WarehouseCode = pos.WarehouseCode\n"
+        "                           AND m.MovementDateTimeUtc >= DATEADD(MINUTE, -?, SYSUTCDATETIME()))\n"
         "                THEN N'Timing'\n"
-        "            WHEN ISNULL(pos.QuantityOnHand, 0) < 0 THEN N'Negative on hand'\n"
+        "            WHEN pos.ClosingQuantity < 0 THEN N'Negative on hand'\n"
         "            ELSE N'Variance'\n"
         "        END\n"
         ",       SYSUTCDATETIME()\n"
-        "FROM    work.InventoryPositionDaily AS pos\n"
-        "FULL OUTER JOIN Fact.[Stock Holding] AS dw\n"
-        "        ON  dw.[WWI Stock Item ID] = pos.StockItemId\n"
-        "        AND dw.[Warehouse Site Code] = pos.WarehouseSiteCode\n"
-        "WHERE   ? = N'ALL' OR pos.WarehouseSiteCode = ?;",
+        "FROM    operational AS pos\n"
+        "FULL OUTER JOIN warehouse AS dw ON dw.StockItemId = pos.StockItemId\n"
+        "                               AND dw.WarehouseCode = pos.WarehouseCode COLLATE DATABASE_DEFAULT\n"
+        "WHERE   ? = N'ALL' OR COALESCE(pos.WarehouseCode COLLATE DATABASE_DEFAULT, dw.WarehouseCode) = ?;",
         parameter_bindings=[
             ("$Package::BatchId", 0, "LONG"),
             ("$Package::TimingWindowMinutes", 1, "LONG"),
@@ -595,9 +624,9 @@ def build_inv_reconcile_onhand():
     ))
     measure = pkg.add(ExecuteSql(
         "Classify Differences",
-        CONN_DW,
-        "SELECT SUM(CASE WHEN VarianceStatus = N'Variance' THEN 1 ELSE 0 END) AS GenuineDifferences, "
-        "       SUM(CASE WHEN VarianceStatus = N'Timing' THEN 1 ELSE 0 END) AS TimingDifferences "
+        CONN_STAGING,
+        "SELECT COUNT(CASE WHEN VarianceStatus = N'Variance' THEN 1 END) AS GenuineDifferences, "
+        "       COUNT(CASE WHEN VarianceStatus = N'Timing' THEN 1 END) AS TimingDifferences "
         "FROM etl.ReconciliationResult "
         "WHERE BatchId = ? AND ObjectName = N'Fact.Stock Holding';",
         result_type="ResultSetType_SingleRow",
@@ -624,8 +653,8 @@ def build_inv_reconcile_onhand():
     pkg.link(start, build)
     pkg.link(build, measure)
     pkg.link(measure, escalate, expression="@[User::GenuineDifferenceCount] > 0")
-    pkg.link(measure, counts, expression="@[User::GenuineDifferenceCount] == 0")
-    pkg.link(escalate, counts)
+    pkg.link(measure, counts, expression="@[User::GenuineDifferenceCount] == 0", logical_and=False)
+    pkg.link(escalate, counts, logical_and=False)
     pkg.link(counts, done)
     return pkg
 
